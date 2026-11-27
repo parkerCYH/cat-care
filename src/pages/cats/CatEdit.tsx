@@ -1,4 +1,3 @@
-import { useEffect } from 'react';
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -43,18 +42,11 @@ export function CatEdit() {
   const {
     register,
     handleSubmit,
-    reset,
     formState: { errors },
-  } = useForm<FormValues>({ resolver: zodResolver(formSchema) });
-
-  useEffect(() => {
-    if (!cat) return;
-    reset({
-      name: cat.name,
-      birthdate: cat.birthdate ?? '',
-      notes: cat.notes ?? '',
-    });
-  }, [cat, reset]);
+  } = useForm<FormValues>({
+    resolver: zodResolver(formSchema),
+    values: cat ? { name: cat.name, birthdate: cat.birthdate ?? '', notes: cat.notes ?? '' } : undefined,
+  });
 
   const patchMutation = usePatchApiV1CatCareCatsCatId({
     mutation: {

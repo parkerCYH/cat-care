@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import { useForm } from 'react-hook-form';
@@ -74,15 +74,18 @@ export function BloodworkDetail() {
   const {
     register,
     handleSubmit,
-    reset,
     formState: { errors },
-  } = useForm<ConfirmFormValues>({ resolver: zodResolver(confirmFormSchema) });
-
-  useEffect(() => {
-    if (!record) return;
-    const recordValues = record as unknown as Record<string, number | null | undefined>;
-    reset(Object.fromEntries(BIOCHEM_FIELDS.concat(CBC_FIELDS).map((field) => [field.key, recordValues[field.key]])));
-  }, [record, reset]);
+  } = useForm<ConfirmFormValues>({
+    resolver: zodResolver(confirmFormSchema),
+    values: record
+      ? (Object.fromEntries(
+          BIOCHEM_FIELDS.concat(CBC_FIELDS).map((field) => [
+            field.key,
+            (record as unknown as Record<string, number | null | undefined>)[field.key],
+          ]),
+        ) as ConfirmFormValues)
+      : undefined,
+  });
 
   const confirmMutation = usePatchApiV1CatCareCatsCatIdBloodworkRecordsId({
     mutation: {

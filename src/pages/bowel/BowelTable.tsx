@@ -47,9 +47,20 @@ export function BowelTable() {
     );
   }, [records, abnormalFilter]);
 
-  useEffect(() => {
+  const changeAbnormalFilter = (value: AbnormalFilter) => {
+    setAbnormalFilter(value);
     setVisibleCount(PAGE_SIZE);
-  }, [abnormalFilter, fromDate, toDate]);
+  };
+
+  const changeFromDate = (value: string) => {
+    setFromDate(value);
+    setVisibleCount(PAGE_SIZE);
+  };
+
+  const changeToDate = (value: string) => {
+    setToDate(value);
+    setVisibleCount(PAGE_SIZE);
+  };
 
   const visible = filteredSorted.slice(0, visibleCount);
   const hasMore = visibleCount < filteredSorted.length;
@@ -121,7 +132,7 @@ export function BowelTable() {
             <button
               key={opt.value}
               type="button"
-              onClick={() => setAbnormalFilter(opt.value)}
+              onClick={() => changeAbnormalFilter(opt.value)}
               className={`flex-1 rounded-full px-3 py-2 text-sm font-medium ${
                 abnormalFilter === opt.value ? 'bg-gray-900 text-white' : 'bg-white text-gray-600'
               }`}
@@ -136,7 +147,7 @@ export function BowelTable() {
             aria-label="起始日期"
             value={fromDate}
             max={toDate}
-            onChange={(e) => setFromDate(e.target.value)}
+            onChange={(e) => changeFromDate(e.target.value)}
             className="min-w-0 flex-1 rounded-lg border border-gray-200 px-2 py-1.5"
           />
           <span>–</span>
@@ -145,7 +156,7 @@ export function BowelTable() {
             aria-label="結束日期"
             value={toDate}
             min={fromDate}
-            onChange={(e) => setToDate(e.target.value)}
+            onChange={(e) => changeToDate(e.target.value)}
             className="min-w-0 flex-1 rounded-lg border border-gray-200 px-2 py-1.5"
           />
         </div>

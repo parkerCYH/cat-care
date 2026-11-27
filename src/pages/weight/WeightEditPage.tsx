@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from 'react';
+import { useMemo } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import { useForm } from 'react-hook-form';
@@ -54,21 +54,18 @@ export function WeightEditPage() {
   const {
     register,
     handleSubmit,
-    reset,
     formState: { errors },
   } = useForm<EditFormValues>({
     resolver: zodResolver(editSchema),
+    values: record
+      ? {
+          measuredAt: toDatetimeLocalValue(record.measuredAt),
+          weightKg: Number((record.weightGrams / 1000).toFixed(2)),
+          method: record.method ?? 'other',
+          notes: record.notes ?? '',
+        }
+      : undefined,
   });
-
-  useEffect(() => {
-    if (!record) return;
-    reset({
-      measuredAt: toDatetimeLocalValue(record.measuredAt),
-      weightKg: Number((record.weightGrams / 1000).toFixed(2)),
-      method: record.method ?? 'other',
-      notes: record.notes ?? '',
-    });
-  }, [record, reset]);
 
   const patchMutation = usePatchApiV1CatCareCatsCatIdWeightRecordsId({
     mutation: {

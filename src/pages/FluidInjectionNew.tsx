@@ -1,4 +1,3 @@
-import { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -58,15 +57,6 @@ export function FluidInjectionNew() {
   const site = watch('site');
   const fluidType = watch('fluidType');
 
-  // 票 03 定案:切走「其他」時自動清空已填的自由文字,避免殘留未送出的文字造成使用者誤以為已儲存。
-  useEffect(() => {
-    if (site !== 'other') setValue('siteOther', '');
-  }, [site, setValue]);
-
-  useEffect(() => {
-    if (fluidType !== 'other') setValue('fluidTypeOther', '');
-  }, [fluidType, setValue]);
-
   const { pendingLeave, confirmLeave, cancelLeave } = useConfirmBackNavigation(true);
 
   const mutation = usePostApiV1CatCareCatsCatIdFluidInjections({
@@ -115,7 +105,10 @@ export function FluidInjectionNew() {
               <button
                 key={option}
                 type="button"
-                onClick={() => setValue('site', option, { shouldValidate: true })}
+                onClick={() => {
+                  setValue('site', option, { shouldValidate: true });
+                  if (option !== 'other') setValue('siteOther', '');
+                }}
                 aria-pressed={site === option}
                 className={`rounded-full border px-4 py-2 text-sm font-medium ${
                   site === option ? 'border-gray-900 bg-gray-900 text-white' : 'border-gray-300 text-gray-700'
@@ -155,7 +148,11 @@ export function FluidInjectionNew() {
         <div className="flex flex-col gap-1.5">
           <span className="text-sm font-medium text-gray-700">輸液種類</span>
           <select
-            {...register('fluidType')}
+            {...register('fluidType', {
+              onChange: (event) => {
+                if (event.target.value !== 'other') setValue('fluidTypeOther', '');
+              },
+            })}
             defaultValue=""
             className="rounded-lg border border-gray-300 px-3 py-2.5 text-base"
           >

@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from 'react';
+import { useMemo } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import { useForm } from 'react-hook-form';
@@ -57,35 +57,27 @@ export function FluidInjectionEdit() {
   const {
     register,
     handleSubmit,
-    reset,
     watch,
     setValue,
     formState: { errors },
-  } = useForm<FormValues>({ resolver: zodResolver(formSchema) });
-
-  useEffect(() => {
-    if (!record) return;
-    reset({
-      injectedAt: toDateTimeLocalValue(record.injectedAt),
-      site: record.site,
-      siteOther: record.siteOther ?? '',
-      volumeMl: record.volumeMl,
-      fluidType: record.fluidType,
-      fluidTypeOther: record.fluidTypeOther ?? '',
-      notes: record.notes ?? '',
-    });
-  }, [record, reset]);
+  } = useForm<FormValues>({
+    resolver: zodResolver(formSchema),
+    values: record
+      ? {
+          injectedAt: toDateTimeLocalValue(record.injectedAt),
+          site: record.site,
+          siteOther: record.siteOther ?? '',
+          volumeMl: record.volumeMl,
+          fluidType: record.fluidType,
+          fluidTypeOther: record.fluidTypeOther ?? '',
+          notes: record.notes ?? '',
+        }
+      : undefined,
+  });
 
   const site = watch('site');
   const fluidType = watch('fluidType');
 
-  useEffect(() => {
-    if (site !== 'other') setValue('siteOther', '');
-  }, [site, setValue]);
-
-  useEffect(() => {
-    if (fluidType !== 'other') setValue('fluidTypeOther', '');
-  }, [fluidType, setValue]);
 
   const patchMutation = usePatchApiV1CatCareCatsCatIdFluidInjectionsId({
     mutation: {
@@ -161,7 +153,10 @@ export function FluidInjectionEdit() {
             <button
               key={option}
               type="button"
-              onClick={() => setValue('site', option, { shouldValidate: true })}
+              onClick={() => {
+                setValue('site', option, { shouldValidate: true });
+                if (option !== 'other') setValue('siteOther', '');
+              }}
               aria-pressed={site === option}
               className={`rounded-full border px-4 py-2 text-sm font-medium ${
                 site === option ? 'border-gray-900 bg-gray-900 text-white' : 'border-gray-300 text-gray-700'
@@ -207,7 +202,11 @@ export function FluidInjectionEdit() {
         </label>
         <select
           id="fluidType"
-          {...register('fluidType')}
+          {...register('fluidType', {
+              onChange: (event) => {
+                if (event.target.value !== 'other') setValue('fluidTypeOther', '');
+              },
+            })}
           className="min-h-[44px] rounded-lg border border-gray-300 px-3 text-base"
         >
           {FLUID_TYPE_OPTIONS.map((option) => (

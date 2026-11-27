@@ -1,4 +1,3 @@
-import { useEffect } from 'react';
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -57,20 +56,18 @@ export function BowelEdit() {
   const {
     register,
     handleSubmit,
-    reset,
     formState: { errors, isSubmitting },
-  } = useForm<FormValues>({ resolver: zodResolver(formSchema) });
-
-  useEffect(() => {
-    if (record) {
-      reset({
-        recordedAt: toDateTimeLocalValue(record.recordedAt),
-        stoolType: record.stoolType ?? undefined,
-        isAbnormal: record.isAbnormal,
-        notes: record.notes ?? '',
-      });
-    }
-  }, [record, reset]);
+  } = useForm<FormValues>({
+    resolver: zodResolver(formSchema),
+    values: record
+      ? {
+          recordedAt: toDateTimeLocalValue(record.recordedAt),
+          stoolType: record.stoolType ?? undefined,
+          isAbnormal: record.isAbnormal,
+          notes: record.notes ?? '',
+        }
+      : undefined,
+  });
 
   if (isCatLoading || isLoading) {
     return <div className="px-4 py-6 text-sm text-gray-500">載入中…</div>;
