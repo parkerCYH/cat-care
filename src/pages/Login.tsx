@@ -1,4 +1,5 @@
 import { API_BASE_URL } from '@/stores/authStore';
+import { HousePlayerLoginForm } from '@/components/HousePlayerLoginForm';
 
 // Login is a backend-driven redirect OAuth flow (issue #3): this page just kicks the
 // browser to GET /api/v1/auth/google. All token handling happens in AuthCallback.
@@ -12,6 +13,7 @@ export function Login() {
       >
         使用 Google 登入
       </a>
+      {import.meta.env.DEV && <HousePlayerLoginForm />}
     </div>
   );
 }
