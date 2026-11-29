@@ -27,7 +27,11 @@ test.describe('登入後:切換貓咪與體重', () => {
     await page.goto('/weight/new');
     await page.getByLabel('體重 (kg)').fill('4.37');
     await page.getByLabel('備註').fill(`新增備註-${tag}`);
+    const saved = page.waitForResponse(
+      (response) => response.request().method() === 'POST' && response.url().includes('/weight'),
+    );
     await page.getByRole('button', { name: '儲存' }).click();
+    expect((await saved).ok()).toBe(true);
 
     await page.goto('/weight/table');
     await expect(page.getByText('4.37')).toBeVisible();

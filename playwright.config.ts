@@ -30,6 +30,7 @@ export default defineConfig({
         PARKER_API_BASE_URL: apiUrl.origin,
         AUTH_APP_DOMAINS: JSON.stringify({
           [webUrl.host]: { app: 'catCare', redirectUrl: `${webUrl.origin}/auth/callback` },
+          [previewUrl.host]: { app: 'catCare', redirectUrl: `${previewUrl.origin}/auth/callback` },
         }),
       },
     },
