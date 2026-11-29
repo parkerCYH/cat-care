@@ -25,6 +25,9 @@ export default defineConfig({
       env: {
         PORT: apiUrl.port,
         HOUSE_PLAYER_ENABLED: 'true',
+        EVE_DOUBLE_ENABLED: 'true',
+        EVE_TO_PARKER_KEY: 'e2e-fake-eve-to-parker-key-not-real',
+        PARKER_API_BASE_URL: apiUrl.origin,
         AUTH_APP_DOMAINS: JSON.stringify({
           [webUrl.host]: { app: 'catCare', redirectUrl: `${webUrl.origin}/auth/callback` },
         }),

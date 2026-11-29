@@ -1,0 +1,46 @@
+import { API_URL, assertLocalApiUrl } from './local-api';
+import type { HousePlayerSession } from './fixtures';
+
+export async function apiRequest<T>(
+  session: HousePlayerSession,
+  method: string,
+  path: string,
+  body?: unknown,
+): Promise<T> {
+  const apiUrl = assertLocalApiUrl(API_URL);
+  const response = await fetch(`${apiUrl.origin}/api/v1/cat-care${path}`, {
+    method,
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${session.accessToken}`,
+    },
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
+  if (!response.ok) {
+    throw new Error(`${method} ${path} 失敗:${response.status} ${await response.text()}`);
+  }
+  return (response.status === 204 ? undefined : await response.json()) as T;
+}
+
+export interface CatRef {
+  id: string;
+  name: string;
+}
+
+export function createCat(session: HousePlayerSession, name: string): Promise<CatRef> {
+  return apiRequest<CatRef>(session, 'POST', '/cats', { name });
+}
+
+export function createWeight(
+  session: HousePlayerSession,
+  catId: string,
+  weightGrams: number,
+  notes: string,
+) {
+  return apiRequest<{ id: string }>(session, 'POST', `/cats/${catId}/weight-records`, {
+    measuredAt: new Date().toISOString(),
+    weightGrams,
+    method: 'catScale',
+    notes,
+  });
+}

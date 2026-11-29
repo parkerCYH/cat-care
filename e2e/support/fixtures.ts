@@ -46,6 +46,12 @@ export async function loginThroughForm(page: Page, player: Pick<HousePlayer, 'em
   await page.getByRole('button', { name: '測試身份登入' }).click();
 }
 
+export async function signInPageWith(page: Page, session: HousePlayerSession) {
+  await page.addInitScript((refreshToken) => {
+    localStorage.setItem('cat-care-auth', JSON.stringify({ state: { refreshToken }, version: 0 }));
+  }, session.refreshToken);
+}
+
 export const test = base.extend<{
   housePlayer: HousePlayer;
   session: HousePlayerSession;

@@ -1,0 +1,62 @@
+import { randomUUID } from 'node:crypto';
+import { test, expect } from './support/fixtures';
+import { createCat, createWeight } from './support/api';
+
+test.describe('登入後:切換貓咪與體重', () => {
+  test('切換貓咪後,體重紀錄頁換成那隻貓的紀錄', async ({ signedInPage: page, session }) => {
+    const tag = randomUUID().slice(0, 8);
+    const first = await createCat(session, `切換甲-${tag}`);
+    const second = await createCat(session, `切換乙-${tag}`);
+    await createWeight(session, first.id, 4100, `甲的備註-${tag}`);
+    await createWeight(session, second.id, 5200, `乙的備註-${tag}`);
+
+    await page.goto('/weight/table');
+    await page.getByLabel('切換貓咪').selectOption({ label: first.name });
+    await expect(page.getByText('4.1')).toBeVisible();
+    await expect(page.getByText('5.2')).toHaveCount(0);
+
+    await page.getByLabel('切換貓咪').selectOption({ label: second.name });
+    await expect(page.getByText('5.2')).toBeVisible();
+    await expect(page.getByText('4.1')).toHaveCount(0);
+  });
+
+  test('體重新增存檔後出現在表格', async ({ signedInPage: page, session }) => {
+    const tag = randomUUID().slice(0, 8);
+    await createCat(session, `體重新增-${tag}`);
+
+    await page.goto('/weight/new');
+    await page.getByLabel('體重 (kg)').fill('4.37');
+    await page.getByLabel('備註').fill(`新增備註-${tag}`);
+    await page.getByRole('button', { name: '儲存' }).click();
+
+    await page.goto('/weight/table');
+    await expect(page.getByText('4.37')).toBeVisible();
+  });
+
+  test('體重編輯帶入原值並可存檔', async ({ signedInPage: page, session }) => {
+    const tag = randomUUID().slice(0, 8);
+    const cat = await createCat(session, `體重編輯-${tag}`);
+    const record = await createWeight(session, cat.id, 3900, `原備註-${tag}`);
+
+    await page.goto(`/weight/${record.id}/edit`);
+    await expect(page.locator('#weightKg')).toHaveValue('3.9');
+    await expect(page.locator('#notes')).toHaveValue(`原備註-${tag}`);
+    await expect(page.locator('#method')).toHaveValue('catScale');
+
+    await page.locator('#weightKg').fill('4.25');
+    await page.getByRole('button', { name: '儲存' }).click();
+    await expect(page).toHaveURL(new RegExp(`/weight/${record.id}$`));
+    await expect(page.getByText('4.25')).toBeVisible();
+  });
+
+  test('體重圖表頁畫出圖表', async ({ signedInPage: page, session }) => {
+    const tag = randomUUID().slice(0, 8);
+    const cat = await createCat(session, `圖表-${tag}`);
+    await createWeight(session, cat.id, 4000, `圖一-${tag}`);
+    await createWeight(session, cat.id, 4200, `圖二-${tag}`);
+
+    await page.goto('/weight/chart');
+    await expect(page.locator('.recharts-line-curve')).toBeVisible();
+    await expect(page.locator('.recharts-line-dot').first()).toBeVisible();
+  });
+});
