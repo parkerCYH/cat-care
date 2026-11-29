@@ -62,3 +62,14 @@ export function createFluid(
     ...fields,
   });
 }
+
+export function createBowel(
+  session: HousePlayerSession,
+  catId: string,
+  fields: { recordedAt?: string; stoolType?: string; isAbnormal: boolean; notes?: string },
+) {
+  return apiRequest<{ id: string }>(session, 'POST', `/cats/${catId}/bowel-movements`, {
+    recordedAt: new Date().toISOString(),
+    ...fields,
+  });
+}
