@@ -44,3 +44,21 @@ export function createWeight(
     notes,
   });
 }
+
+export function createFluid(
+  session: HousePlayerSession,
+  catId: string,
+  fields: {
+    site: string;
+    siteOther?: string;
+    fluidType: string;
+    fluidTypeOther?: string;
+    volumeMl: number;
+    notes?: string;
+  },
+) {
+  return apiRequest<{ id: string }>(session, 'POST', `/cats/${catId}/fluid-injections`, {
+    injectedAt: new Date().toISOString(),
+    ...fields,
+  });
+}
