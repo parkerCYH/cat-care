@@ -9,6 +9,22 @@ interface HousePlayerSession {
   refreshToken: string;
 }
 
+function loginErrorMessage(error: unknown) {
+  if (!axios.isAxiosError(error) || !error.response) {
+    return '連不上登入服務,請確認 parker-api 有啟動';
+  }
+  switch (error.response.status) {
+    case 401:
+      return '帳號或密碼錯誤';
+    case 404:
+      return 'parker-api 沒有開啟 House Player(HOUSE_PLAYER_ENABLED)';
+    case 403:
+      return '這個身份沒有 cat-care 的使用權限';
+    default:
+      return '登入失敗,請稍後再試';
+  }
+}
+
 export function HousePlayerLoginForm() {
   const navigate = useNavigate();
   const login = useAuthStore((state) => state.login);
@@ -29,15 +45,19 @@ export function HousePlayerLoginForm() {
       const redirectTo = sessionStorage.getItem(REDIRECT_AFTER_LOGIN_KEY);
       sessionStorage.removeItem(REDIRECT_AFTER_LOGIN_KEY);
       navigate(redirectTo || '/', { replace: true });
-    } catch {
-      setError('帳號或密碼錯誤');
+    } catch (caught) {
+      setError(loginErrorMessage(caught));
       setSubmitting(false);
     }
   }
 
   return (
     <div className="flex w-full max-w-xs flex-col gap-3">
-      <p className="text-xs text-gray-500">開發環境</p>
+      <div className="flex items-center gap-3 text-xs text-gray-500">
+        <span data-testid="dev-divider-line" className="h-px flex-1 bg-gray-300" />
+        <span>開發環境</span>
+        <span data-testid="dev-divider-line" className="h-px flex-1 bg-gray-300" />
+      </div>
       <form
         onSubmit={handleSubmit}
         aria-label="House Player 登入"

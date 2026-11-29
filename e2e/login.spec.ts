@@ -30,6 +30,44 @@ test.describe('House Player 登入表單', () => {
     await expect(page.getByRole('alert')).toHaveText('帳號或密碼錯誤');
   });
 
+  for (const [name, status, message] of [
+    ['404 沒開 House Player', 404, 'parker-api 沒有開啟 House Player'],
+    ['403 沒有 app 權限', 403, '沒有 cat-care 的使用權限'],
+    ['500 其他錯誤', 500, '登入失敗,請稍後再試'],
+  ] as const) {
+    test(`${name}時顯示對應訊息,不說密碼錯誤`, async ({ page }) => {
+      await page.route('**/api/v1/auth/house-player/login', (route) =>
+        route.fulfill({ status, contentType: 'application/json', body: '{}' }),
+      );
+      await page.goto('/login');
+      await loginThroughForm(page, { email: 'stub@example.test', password: 'stub-password' });
+
+      await expect(page.getByRole('alert')).toContainText(message);
+      await expect(page.getByRole('alert')).not.toContainText('帳號或密碼錯誤');
+    });
+  }
+
+  test('連不上時顯示連不上,不說密碼錯誤', async ({ page }) => {
+    await page.route('**/api/v1/auth/house-player/login', (route) => route.abort('connectionrefused'));
+    await page.goto('/login');
+    await loginThroughForm(page, { email: 'stub@example.test', password: 'stub-password' });
+
+    await expect(page.getByRole('alert')).toContainText('連不上登入服務');
+    await expect(page.getByRole('alert')).not.toContainText('帳號或密碼錯誤');
+  });
+
+  test('開發環境文字兩側有線', async ({ page }) => {
+    await page.goto('/login');
+
+    const lines = page.getByTestId('dev-divider-line');
+    await expect(lines).toHaveCount(2);
+    for (const line of await lines.all()) {
+      const box = await line.boundingBox();
+      expect(box?.width).toBeGreaterThan(10);
+      expect(box?.height).toBeGreaterThan(0);
+    }
+  });
+
   test('登入後回到原本要去的頁面', async ({ page, housePlayer }) => {
     await page.goto('/weight/new');
     await expect(page).toHaveURL(/\/login/);
@@ -55,5 +93,6 @@ test.describe('House Player 登入表單', () => {
     await expect(page.getByRole('link', { name: '使用 Google 登入' })).toBeVisible();
     await expect(page.getByRole('form', { name: 'House Player 登入' })).toHaveCount(0);
     await expect(page.getByText('開發環境')).toHaveCount(0);
+    await expect(page.getByTestId('dev-divider-line')).toHaveCount(0);
   });
 });
