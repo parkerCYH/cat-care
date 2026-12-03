@@ -75,4 +75,26 @@ test.describe('登入後:血檢', () => {
     await expect(page.getByText('[eve double] fixed recommended action')).toBeVisible();
     await expect(page.getByText('AI 正在分析驗血數據,請稍候…')).toHaveCount(0);
   });
+
+  test('照片辨識一直沒有草稿,逾時後顯示辨識失敗', async ({ signedInPage: page, session }) => {
+    const tag = randomUUID().slice(0, 8);
+    await createCat(session, `血檢逾時-${tag}`);
+
+    await page.route('**/bloodwork-records/recognize', (route) =>
+      route.fulfill({ status: 202, contentType: 'application/json', body: '{}' }),
+    );
+    await page.route('**/bloodwork-records', (route) =>
+      route.request().method() === 'GET'
+        ? route.fulfill({ status: 200, contentType: 'application/json', body: '[]' })
+        : route.continue(),
+    );
+    await page.clock.install();
+    await page.goto('/bloodwork/photo');
+    await page.locator('input[type=file]').setInputFiles(fakeImage);
+    await expect(page.getByText('AI 辨識中,請稍候…')).toBeVisible();
+
+    await page.clock.runFor(100_000);
+    await expect(page.getByText('辨識失敗,請改用手動填寫')).toBeVisible();
+    await expect(page.getByText('AI 辨識中,請稍候…')).toHaveCount(0);
+  });
 });

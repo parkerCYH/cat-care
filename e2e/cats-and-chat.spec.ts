@@ -37,4 +37,28 @@ test.describe('登入後:貓咪編輯與聊天', () => {
       page.getByText('[eve double] fixed chat reply for local testing.'),
     ).toBeVisible();
   });
+
+  test('重新整理後還原既有對話的歷史訊息', async ({ signedInPage: page, session }) => {
+    const tag = randomUUID().slice(0, 8);
+    await createCat(session, `聊天歷史-${tag}`);
+
+    await page.goto('/chat');
+    await page.getByRole('button', { name: '新建對話' }).click();
+    await expect(page).toHaveURL(/\/chat\/[^/]+\/[^/]+$/);
+    await page.getByPlaceholder('輸入訊息…').fill(`歷史-${tag}`);
+    await page.getByRole('button', { name: '送出' }).click();
+    await expect(
+      page.getByText('[eve double] fixed chat reply for local testing.'),
+    ).toBeVisible();
+
+    await page.reload();
+    await expect(page.getByText(`歷史-${tag}`, { exact: true })).toBeVisible();
+    await expect(
+      page.getByText('[eve double] fixed chat reply for local testing.'),
+    ).toBeVisible();
+    await page.getByPlaceholder('輸入訊息…').fill(`續聊-${tag}`);
+    await page.getByRole('button', { name: '送出' }).click();
+    await expect(page.getByText(`續聊-${tag}`, { exact: true })).toBeVisible();
+    await expect(page.getByText(`歷史-${tag}`, { exact: true })).toBeVisible();
+  });
 });
