@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
-import { test, expect, createHousePlayer, loginHousePlayerByApi, signInPageWith } from './support/fixtures';
+import { test, expect, loginHousePlayerByApi, signInPageWith } from './support/fixtures';
+import type { HousePlayer } from './support/fixtures';
 import { apiRequest, createCat, createWeight } from './support/api';
 
 interface Member {
@@ -7,18 +8,22 @@ interface Member {
   email: string;
 }
 
-async function secondMember(session: Parameters<typeof createCat>[0], catId: string) {
-  const other = await createHousePlayer();
+async function secondMember(
+  createPlayer: () => Promise<HousePlayer>,
+  session: Parameters<typeof createCat>[0],
+  catId: string,
+) {
+  const other = await createPlayer();
   const otherSession = await loginHousePlayerByApi(other);
   await apiRequest(session, 'POST', `/cats/${catId}/players`, { email: other.email });
   return { other, otherSession };
 }
 
 test.describe('權限', () => {
-  test('晶片登記人退出被擋下,看得到前往轉移,而且還是成員', async ({ signedInPage: page, session, housePlayer }) => {
+  test('晶片登記人退出被擋下,看得到前往轉移,而且還是成員', async ({ signedInPage: page, session, housePlayer, createPlayer }) => {
     const tag = randomUUID().slice(0, 8);
     const cat = await createCat(session, `晶片-${tag}`);
-    await secondMember(session, cat.id);
+    await secondMember(createPlayer, session, cat.id);
     await apiRequest(session, 'PUT', `/cats/${cat.id}/chip-player`, { email: housePlayer.email });
 
     await page.goto(`/cats/${cat.id}`);
@@ -31,10 +36,10 @@ test.describe('權限', () => {
     expect(members.map((member) => member.email)).toContain(housePlayer.email);
   });
 
-  test('不是晶片登記人的成員可以退出', async ({ page, session, housePlayer }) => {
+  test('不是晶片登記人的成員可以退出', async ({ page, session, housePlayer, createPlayer }) => {
     const tag = randomUUID().slice(0, 8);
     const cat = await createCat(session, `退出-${tag}`);
-    const { other, otherSession } = await secondMember(session, cat.id);
+    const { other, otherSession } = await secondMember(createPlayer, session, cat.id);
     await apiRequest(session, 'PUT', `/cats/${cat.id}/chip-player`, { email: housePlayer.email });
     await signInPageWith(page, otherSession);
 
@@ -50,11 +55,11 @@ test.describe('權限', () => {
       .not.toContain(other.email);
   });
 
-  test('別人建立的體重紀錄沒有編輯刪除按鈕,直接開編輯網址回到詳細頁', async ({ page, session }) => {
+  test('別人建立的體重紀錄沒有編輯刪除按鈕,直接開編輯網址回到詳細頁', async ({ page, session, createPlayer }) => {
     const tag = randomUUID().slice(0, 8);
     const cat = await createCat(session, `他人紀錄-${tag}`);
     const record = await createWeight(session, cat.id, 4400, `別人的-${tag}`);
-    const { otherSession } = await secondMember(session, cat.id);
+    const { otherSession } = await secondMember(createPlayer, session, cat.id);
     await signInPageWith(page, otherSession);
 
     await page.goto(`/weight/${record.id}`);

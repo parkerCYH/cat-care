@@ -7,6 +7,7 @@ const previewUrl = new URL(PREVIEW_URL);
 
 export default defineConfig({
   testDir: './e2e',
+  fullyParallel: true,
   globalSetup: './e2e/global-setup.ts',
   outputDir: './test-results',
   reporter: [['list'], ['html', { open: 'never', outputFolder: 'playwright-report' }]],

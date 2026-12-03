@@ -30,7 +30,7 @@ npm run test:e2e
 
 - 自動啟動 parker-api(`:3011`,`HOUSE_PLAYER_ENABLED=true`)、cat-care dev server(`:5273`)、build 版的 preview(`:5274`,用來確認看不到表單);port 被占用會直接失敗。可用 `E2E_API_URL`、`E2E_WEB_URL`、`E2E_PREVIEW_URL` 改。
 - `E2E_API_URL` 不是本機網址時,載入設定就停下,不會建立任何資料。
-- 每個測試自己建立 House Player;執行期間會在 `$TMPDIR/parker-api-test-runs/` 放鎖,parker-api 的 `pnpm db:reset` 會拒絕清空,結束或中斷後鎖失效。
+- 每個測試自己建立 House Player,結束後(失敗也一樣)用 parker-api 的刪除 API 刪掉自己建立的全部 House Player 與相關資料;清理失敗時測試也會失敗。強制停止(kill -9、斷電)不會清理,會留下資料。檔案內的測試同時跑(`fullyParallel`)。執行期間會在 `$TMPDIR/parker-api-test-runs/` 放鎖,parker-api 的 `pnpm db:reset` 會拒絕清空,結束或中斷後鎖失效。
 - 測試結果、截圖、trace、`dist-e2e` 都在 gitignore 內。
 
 ## API client codegen — why generated output is committed

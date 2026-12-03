@@ -40,6 +40,24 @@ export async function loginHousePlayerByApi(player: HousePlayer): Promise<HouseP
   return (await response.json()) as HousePlayerSession;
 }
 
+export async function deleteHousePlayers(players: HousePlayer[]): Promise<void> {
+  if (players.length === 0) {
+    return;
+  }
+  const apiUrl = assertLocalApiUrl(API_URL);
+  const response = await fetch(`${apiUrl.origin}/api/v1/auth/house-player/delete`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ playerIds: players.map((player) => player.playerId) }),
+  });
+  if (!response.ok) {
+    const body = (await response.json().catch(() => ({}))) as { error?: string; reason?: string };
+    throw new Error(
+      `清理測試資料失敗:${response.status} ${body.error ?? ''} ${body.reason ?? ''}`.trim(),
+    );
+  }
+}
+
 export async function loginThroughForm(page: Page, player: Pick<HousePlayer, 'email' | 'password'>) {
   await page.getByLabel('帳號').fill(player.email);
   await page.getByLabel('密碼').fill(player.password);
@@ -53,13 +71,23 @@ export async function signInPageWith(page: Page, session: HousePlayerSession) {
 }
 
 export const test = base.extend<{
+  createPlayer: () => Promise<HousePlayer>;
   housePlayer: HousePlayer;
   session: HousePlayerSession;
   signedInPage: Page;
 }>({
-  housePlayer: async ({ baseURL }, provide) => {
+  createPlayer: async ({ baseURL }, provide) => {
     expect(baseURL).toBeTruthy();
-    await provide(await createHousePlayer());
+    const created: HousePlayer[] = [];
+    await provide(async () => {
+      const player = await createHousePlayer();
+      created.push(player);
+      return player;
+    });
+    await deleteHousePlayers(created);
+  },
+  housePlayer: async ({ createPlayer }, provide) => {
+    await provide(await createPlayer());
   },
   session: async ({ housePlayer }, provide) => {
     await provide(await loginHousePlayerByApi(housePlayer));
