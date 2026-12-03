@@ -37,6 +37,21 @@ test.describe('登入後:切換貓咪與體重', () => {
     await expect(page.getByText('4.37')).toBeVisible();
   });
 
+  test('新增體重頁游標在體重欄,按瀏覽器返回會跳確認框,取消後留在原頁', async ({ signedInPage: page, session }) => {
+    await createCat(session, `返回確認-${randomUUID().slice(0, 8)}`);
+
+    await page.goto('/weight/table');
+    await page.goto('/weight/new');
+    await expect(page.getByLabel('體重 (kg)')).toBeFocused();
+
+    await page.goBack();
+    const dialog = page.locator('dialog[open]');
+    await expect(dialog).toBeVisible();
+    await dialog.getByRole('button', { name: '繼續填寫' }).click();
+    await expect(page.locator('dialog[open]')).toHaveCount(0);
+    await expect(page).toHaveURL(/\/weight\/new/);
+  });
+
   test('體重編輯帶入原值並可存檔', async ({ signedInPage: page, session }) => {
     const tag = randomUUID().slice(0, 8);
     const cat = await createCat(session, `體重編輯-${tag}`);

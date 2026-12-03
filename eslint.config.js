@@ -22,4 +22,25 @@ export default tseslint.config(
       'react-refresh/only-export-components': ['warn', { allowConstantExport: true }],
     },
   },
+  {
+    files: ['**/*.{ts,tsx}'],
+    ignores: ['src/hooks/useMountEffect.ts'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          paths: [
+            { name: 'react', importNames: ['useEffect', 'useLayoutEffect'], message: 'useMountEffect 或其他寫法取代 useEffect' },
+          ],
+        },
+      ],
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector: "MemberExpression[object.name='React'][property.name=/^(useEffect|useLayoutEffect)$/]",
+          message: 'useMountEffect 或其他寫法取代 useEffect',
+        },
+      ],
+    },
+  },
 );

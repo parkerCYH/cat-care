@@ -52,7 +52,7 @@ export function BloodworkNew() {
     },
   });
 
-  const { pendingLeave, confirmLeave, cancelLeave } = useConfirmBackNavigation(true);
+  const { pendingLeave, confirmLeave, cancelLeave } = useConfirmBackNavigation();
 
   const mutation = usePostApiV1CatCareCatsCatIdBloodworkRecords({
     mutation: {

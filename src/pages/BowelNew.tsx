@@ -23,7 +23,7 @@ export function BowelNew() {
   const [isAbnormal, setIsAbnormal] = useState(false);
   const [notes, setNotes] = useState('');
 
-  const { pendingLeave, confirmLeave, cancelLeave } = useConfirmBackNavigation(true);
+  const { pendingLeave, confirmLeave, cancelLeave } = useConfirmBackNavigation();
 
   const mutation = usePostApiV1CatCareCatsCatIdBowelMovements({
     mutation: {

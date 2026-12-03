@@ -57,7 +57,7 @@ export function FluidInjectionNew() {
   const site = watch('site');
   const fluidType = watch('fluidType');
 
-  const { pendingLeave, confirmLeave, cancelLeave } = useConfirmBackNavigation(true);
+  const { pendingLeave, confirmLeave, cancelLeave } = useConfirmBackNavigation();
 
   const mutation = usePostApiV1CatCareCatsCatIdFluidInjections({
     mutation: {

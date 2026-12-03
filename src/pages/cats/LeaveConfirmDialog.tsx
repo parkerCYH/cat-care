@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 
 export interface LeaveConfirmDialogProps {
@@ -31,15 +31,16 @@ export function LeaveConfirmDialog({
   onConfirm,
   onCancel,
 }: LeaveConfirmDialogProps) {
-  const dialogRef = useRef<HTMLDialogElement>(null);
   const navigate = useNavigate();
 
-  useEffect(() => {
-    const dialog = dialogRef.current;
-    if (!dialog) return;
-    if (open && !dialog.open) dialog.showModal();
-    if (!open && dialog.open) dialog.close();
-  }, [open]);
+  const dialogRef = useCallback(
+    (dialog: HTMLDialogElement | null) => {
+      if (!dialog) return;
+      if (open && !dialog.open) dialog.showModal();
+      if (!open && dialog.open) dialog.close();
+    },
+    [open],
+  );
 
   return (
     <dialog

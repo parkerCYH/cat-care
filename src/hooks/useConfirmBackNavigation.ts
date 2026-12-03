@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
+import { useMountEffect } from './useMountEffect';
 
 /**
  * Confirms before leaving a page via the browser back button (issue #6 resolution:
@@ -13,12 +14,10 @@ import { useEffect, useState } from 'react';
  * re-plants the guard; confirming pops two entries so the *next* back lands on the real
  * previous page.
  */
-export function useConfirmBackNavigation(active: boolean) {
+export function useConfirmBackNavigation() {
   const [pendingLeave, setPendingLeave] = useState(false);
 
-  useEffect(() => {
-    if (!active) return;
-
+  useMountEffect(() => {
     window.history.pushState(null, '', window.location.href);
 
     function handlePopState() {
@@ -28,7 +27,7 @@ export function useConfirmBackNavigation(active: boolean) {
 
     window.addEventListener('popstate', handlePopState);
     return () => window.removeEventListener('popstate', handlePopState);
-  }, [active]);
+  });
 
   function confirmLeave() {
     setPendingLeave(false);

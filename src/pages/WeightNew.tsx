@@ -1,4 +1,3 @@
-import { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -42,7 +41,6 @@ export function WeightNew() {
     register,
     handleSubmit,
     formState: { errors },
-    setFocus,
   } = useForm<WeightFormValues>({
     resolver: zodResolver(weightFormSchema),
     defaultValues: {
@@ -52,11 +50,7 @@ export function WeightNew() {
     },
   });
 
-  useEffect(() => {
-    setFocus('weightKg');
-  }, [setFocus]);
-
-  const { pendingLeave, confirmLeave, cancelLeave } = useConfirmBackNavigation(true);
+  const { pendingLeave, confirmLeave, cancelLeave } = useConfirmBackNavigation();
 
   const mutation = usePostApiV1CatCareCatsCatIdWeightRecords();
 
@@ -104,6 +98,7 @@ export function WeightNew() {
             type="number"
             inputMode="decimal"
             step="0.01"
+            autoFocus
             {...register('weightKg')}
             className="rounded-lg border border-gray-300 px-3 py-2.5 text-base"
           />

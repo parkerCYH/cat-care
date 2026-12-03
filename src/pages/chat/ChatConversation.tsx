@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useGetApiV1CatCareCatsCatIdConversationsIdMessages } from '@/api/generated/cat-care/cat-care';
 import { RetryButton } from '@/components/RetryState/RetryButton';
@@ -70,11 +70,13 @@ function ChatConversationView({
   const [isSending, setIsSending] = useState(false);
   const [error, setError] = useState<ChatStreamError | null>(null);
   const [lastFailedContent, setLastFailedContent] = useState<string | null>(null);
-  const bottomRef = useRef<HTMLDivElement>(null);
+  const scrolledMessagesRef = useRef<DisplayMessage[] | null>(null);
 
-  useEffect(() => {
-    bottomRef.current?.scrollIntoView({ block: 'end' });
-  }, [messages]);
+  function bottomRef(node: HTMLDivElement | null) {
+    if (!node || scrolledMessagesRef.current === messages) return;
+    scrolledMessagesRef.current = messages;
+    node.scrollIntoView({ block: 'end' });
+  }
 
   // 刻意不傳 AbortSignal、也不在 unmount 時中斷這個 fetch:parker-api 在呼叫 eve 之前就已經
   // 同步把使用者訊息寫進 DB,離開畫面不該連帶砍斷這次送出或 assistant 回覆的持久化(票 25 AC)。

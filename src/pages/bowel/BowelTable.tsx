@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useGetApiV1CatCareCatsCatIdBowelMovements } from '@/api/generated/cat-care/cat-care';
 import type { GetApiV1CatCareCatsCatIdBowelMovements200Item } from '@/api/generated/model';
@@ -79,12 +79,8 @@ export function BowelTable() {
     return ordered;
   }, [visible]);
 
-  const sentinelRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const sentinel = sentinelRef.current;
-    if (!sentinel || !hasMore) return;
-
+  const sentinelRef = useCallback((sentinel: HTMLDivElement | null) => {
+    if (!sentinel) return;
     const observer = new IntersectionObserver((entries) => {
       if (entries[0]?.isIntersecting) {
         setVisibleCount((c) => c + PAGE_SIZE);
@@ -92,7 +88,7 @@ export function BowelTable() {
     });
     observer.observe(sentinel);
     return () => observer.disconnect();
-  }, [hasMore]);
+  }, []);
 
   if (isCatLoading) {
     return <div className="px-4 py-6 text-sm text-gray-500">載入中…</div>;
