@@ -19,6 +19,11 @@ import type { AxiosError } from 'axios';
  * button, player list with "(你)" / custodian badge, invite button, archive ("刪除") and
  * leave actions.
  */
+const LEAVE_ERROR_MESSAGES: Record<string, string> = {
+  chip_holder: '你是這隻貓咪的晶片登記人,請先轉移晶片登記人才能退出',
+  would_orphan: '你是這隻貓咪唯一的成員,無法退出',
+};
+
 export function CatDetail() {
   const { id } = useParams<{ id: string }>();
   const catId = id ?? '';
@@ -64,7 +69,8 @@ export function CatDetail() {
         },
         onError: (error) => {
           const axiosError = error as AxiosError<DeleteApiV1CatCareCatsCatIdPlayersMe409>;
-          setLeaveError(axiosError.response?.data?.error ?? '退出失敗,請再試一次');
+          const code = axiosError.response?.data?.error;
+          setLeaveError((code && LEAVE_ERROR_MESSAGES[code]) ?? '退出失敗,請再試一次');
         },
       },
     );

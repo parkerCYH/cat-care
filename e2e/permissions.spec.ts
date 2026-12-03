@@ -32,6 +32,23 @@ test.describe('權限', () => {
     await page.getByRole('button', { name: '確定退出' }).click();
 
     await expect(page.getByRole('button', { name: '前往轉移晶片登記人' })).toBeVisible();
+    await expect(page.getByText('你是這隻貓咪的晶片登記人,請先轉移晶片登記人才能退出')).toBeVisible();
+    await expect(page.getByText('chip_holder')).toHaveCount(0);
+    const members = await apiRequest<Member[]>(session, 'GET', `/cats/${cat.id}/players`);
+    expect(members.map((member) => member.email)).toContain(housePlayer.email);
+  });
+
+  test('沒有登記人的貓只剩自己時退出被擋下,看得到原因,而且還是成員', async ({ signedInPage: page, session, housePlayer }) => {
+    const tag = randomUUID().slice(0, 8);
+    const cat = await createCat(session, `唯一成員-${tag}`);
+
+    await page.goto(`/cats/${cat.id}`);
+    await page.getByRole('button', { name: '退出', exact: true }).click();
+    await page.getByRole('button', { name: '確定退出' }).click();
+
+    await expect(page.getByText('你是這隻貓咪唯一的成員,無法退出')).toBeVisible();
+    await expect(page.getByText('would_orphan')).toHaveCount(0);
+    await expect(page.getByRole('button', { name: '前往轉移晶片登記人' })).toHaveCount(0);
     const members = await apiRequest<Member[]>(session, 'GET', `/cats/${cat.id}/players`);
     expect(members.map((member) => member.email)).toContain(housePlayer.email);
   });
