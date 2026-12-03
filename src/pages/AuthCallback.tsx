@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuthStore } from '@/stores/authStore';
+import { useMountEffect } from '@/hooks/useMountEffect';
 import { REDIRECT_AFTER_LOGIN_KEY } from '@/routes/ProtectedRoute';
 
 /**
@@ -13,30 +13,21 @@ export function AuthCallback() {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const login = useAuthStore((state) => state.login);
-  const [status, setStatus] = useState<'pending' | 'error'>('pending');
+  const accessToken = searchParams.get('accessToken');
+  const refreshToken = searchParams.get('refreshToken');
+  const hasError = !!searchParams.get('error') || !accessToken || !refreshToken;
 
-  useEffect(() => {
-    const error = searchParams.get('error');
-    if (error) {
-      setStatus('error');
-      return;
-    }
-
-    const accessToken = searchParams.get('accessToken');
-    const refreshToken = searchParams.get('refreshToken');
-    if (!accessToken || !refreshToken) {
-      setStatus('error');
-      return;
-    }
+  useMountEffect(() => {
+    if (hasError) return;
 
     login({ accessToken, refreshToken });
 
     const redirectTo = sessionStorage.getItem(REDIRECT_AFTER_LOGIN_KEY);
     sessionStorage.removeItem(REDIRECT_AFTER_LOGIN_KEY);
     navigate(redirectTo || '/', { replace: true });
-  }, [searchParams, login, navigate]);
+  });
 
-  if (status === 'error') {
+  if (hasError) {
     return (
       <div className="flex min-h-full flex-col items-center justify-center gap-3 px-6 text-center">
         <p className="text-sm font-medium text-red-600">登入失敗或已取消</p>

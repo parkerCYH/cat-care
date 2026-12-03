@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useRef, useState } from 'react';
+import { Navigate, useNavigate } from 'react-router-dom';
 import {
   useGetApiV1CatCareCatsCatIdBloodworkRecords,
   usePostApiV1CatCareCatsCatIdBloodworkRecordsRecognize,
@@ -13,6 +13,10 @@ const POLL_TIMEOUT_MS = 90_000;
 const CLOCK_SKEW_BUFFER_MS = 5000;
 
 type Phase = 'entry' | 'processing' | 'failed';
+
+function isPollTimedOut(startedAt: number | null, dataUpdatedAt: number) {
+  return startedAt !== null && dataUpdatedAt - startedAt >= POLL_TIMEOUT_MS;
+}
 
 /**
  * `/bloodwork/photo` — 票 21:把票 12 選定的 UI 變體 A「拍照辨識」分支落地到正式路由,串接
@@ -38,26 +42,20 @@ export function BloodworkPhoto() {
   const pollQuery = useGetApiV1CatCareCatsCatIdBloodworkRecords(catId ?? '', undefined, {
     query: {
       enabled: !!catId && phase === 'processing',
-      refetchInterval: phase === 'processing' ? POLL_INTERVAL_MS : false,
+      refetchInterval: (query) =>
+        phase === 'processing' && !isPollTimedOut(startedAt, query.state.dataUpdatedAt) ? POLL_INTERVAL_MS : false,
     },
   });
 
-  useEffect(() => {
-    if (phase !== 'processing' || !startedAt) return;
-
-    const draft = pollQuery.data?.find(
-      (record) =>
-        record.status === 'draft' && new Date(record.createdAt).getTime() >= startedAt - CLOCK_SKEW_BUFFER_MS,
-    );
-    if (draft) {
-      navigate(`/bloodwork/${draft.id}`, { replace: true });
-      return;
-    }
-
-    if (Date.now() - startedAt >= POLL_TIMEOUT_MS) {
-      setPhase('failed');
-    }
-  }, [phase, startedAt, pollQuery.data, navigate]);
+  const draft =
+    phase === 'processing' && startedAt
+      ? pollQuery.data?.find(
+          (record) =>
+            record.status === 'draft' && new Date(record.createdAt).getTime() >= startedAt - CLOCK_SKEW_BUFFER_MS,
+        )
+      : undefined;
+  const displayPhase: Phase =
+    phase === 'processing' && isPollTimedOut(startedAt, pollQuery.dataUpdatedAt) ? 'failed' : phase;
 
   function handleFileChange(event: React.ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];
@@ -68,6 +66,10 @@ export function BloodworkPhoto() {
     recognizeMutation.mutate({ catId, data: { photo: file } });
   }
 
+  if (draft) {
+    return <Navigate to={`/bloodwork/${draft.id}`} replace />;
+  }
+
   if (isCatLoading || !catId) {
     return <div className="px-4 py-6 text-sm text-gray-500">載入中…</div>;
   }
@@ -76,15 +78,9 @@ export function BloodworkPhoto() {
     <div className="mx-auto flex max-w-md flex-col gap-6 px-4 py-6">
       <h1 className="text-lg font-semibold text-gray-900">拍照辨識驗血報告</h1>
 
-      <input
-        ref={fileInputRef}
-        type="file"
-        accept="image/*"
-        className="hidden"
-        onChange={handleFileChange}
-      />
+      <input ref={fileInputRef} type="file" accept="image/*" className="hidden" onChange={handleFileChange} />
 
-      {phase === 'entry' && (
+      {displayPhase === 'entry' && (
         <button
           type="button"
           onClick={() => fileInputRef.current?.click()}
@@ -95,7 +91,7 @@ export function BloodworkPhoto() {
         </button>
       )}
 
-      {phase === 'processing' && (
+      {displayPhase === 'processing' && (
         <div className="mt-4 flex flex-col items-center gap-4 rounded-xl bg-[#FAECE7] px-6 py-10 text-center">
           <div className="flex h-16 w-16 animate-pulse items-center justify-center rounded-full bg-[#F0997B] text-3xl">
             🩸
@@ -105,7 +101,7 @@ export function BloodworkPhoto() {
         </div>
       )}
 
-      {phase === 'failed' && (
+      {displayPhase === 'failed' && (
         <div className="mt-4 flex flex-col items-center gap-4 rounded-xl bg-red-50 px-6 py-10 text-center">
           <p className="text-sm font-medium text-red-600">辨識失敗,請改用手動填寫</p>
           <button

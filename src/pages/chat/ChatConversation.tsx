@@ -23,79 +23,6 @@ export function ChatConversation() {
     query: { enabled: !!catId && !!id },
   });
 
-  const [messages, setMessages] = useState<DisplayMessage[]>([]);
-  const [hydrated, setHydrated] = useState(false);
-  const [draft, setDraft] = useState('');
-  const [isSending, setIsSending] = useState(false);
-  const [error, setError] = useState<ChatStreamError | null>(null);
-  const [lastFailedContent, setLastFailedContent] = useState<string | null>(null);
-  const bottomRef = useRef<HTMLDivElement>(null);
-  const mountedRef = useRef(true);
-
-  useEffect(() => {
-    mountedRef.current = true;
-    return () => {
-      mountedRef.current = false;
-    };
-  }, []);
-
-  useEffect(() => {
-    if (historyQuery.data && !hydrated) {
-      setMessages(
-        historyQuery.data.map((message) => ({ id: message.id, role: message.role, content: message.content })),
-      );
-      setHydrated(true);
-    }
-  }, [historyQuery.data, hydrated]);
-
-  useEffect(() => {
-    bottomRef.current?.scrollIntoView({ block: 'end' });
-  }, [messages]);
-
-  // 刻意不傳 AbortSignal、也不在 unmount 時中斷這個 fetch:parker-api 在呼叫 eve 之前就已經
-  // 同步把使用者訊息寫進 DB,離開畫面不該連帶砍斷這次送出或 assistant 回覆的持久化(票 25 AC)。
-  async function sendContent(content: string) {
-    setError(null);
-    setLastFailedContent(null);
-    setIsSending(true);
-
-    const userMessageId = `local-user-${Date.now()}`;
-    const assistantMessageId = `local-assistant-${Date.now()}`;
-    setMessages((current) => [
-      ...current,
-      { id: userMessageId, role: 'user', content },
-      { id: assistantMessageId, role: 'assistant', content: '' },
-    ]);
-
-    const result = await streamChatMessage(catId, id, content, (chunk) => {
-      if (!mountedRef.current) return;
-      setMessages((current) =>
-        current.map((message) =>
-          message.id === assistantMessageId ? { ...message, content: message.content + chunk } : message,
-        ),
-      );
-    });
-
-    if (!mountedRef.current) return;
-    setIsSending(false);
-    if (!result.ok) {
-      setError(result.error);
-      setLastFailedContent(content);
-    }
-  }
-
-  function handleSubmit(event: React.FormEvent) {
-    event.preventDefault();
-    const content = draft.trim();
-    if (!content || isSending) return;
-    setDraft('');
-    void sendContent(content);
-  }
-
-  function handleRetry() {
-    if (lastFailedContent) void sendContent(lastFailedContent);
-  }
-
   if (historyQuery.isLoading) {
     return (
       <div className="fixed inset-0 z-40 flex items-center justify-center bg-white text-sm text-gray-500">
@@ -117,6 +44,78 @@ export function ChatConversation() {
         </button>
       </div>
     );
+  }
+
+  const initialMessages: DisplayMessage[] = (historyQuery.data ?? []).map((message) => ({
+    id: message.id,
+    role: message.role,
+    content: message.content,
+  }));
+
+  return <ChatConversationView catId={catId} id={id} initialMessages={initialMessages} />;
+}
+
+function ChatConversationView({
+  catId,
+  id,
+  initialMessages,
+}: {
+  catId: string;
+  id: string;
+  initialMessages: DisplayMessage[];
+}) {
+  const navigate = useNavigate();
+  const [messages, setMessages] = useState<DisplayMessage[]>(initialMessages);
+  const [draft, setDraft] = useState('');
+  const [isSending, setIsSending] = useState(false);
+  const [error, setError] = useState<ChatStreamError | null>(null);
+  const [lastFailedContent, setLastFailedContent] = useState<string | null>(null);
+  const bottomRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    bottomRef.current?.scrollIntoView({ block: 'end' });
+  }, [messages]);
+
+  // 刻意不傳 AbortSignal、也不在 unmount 時中斷這個 fetch:parker-api 在呼叫 eve 之前就已經
+  // 同步把使用者訊息寫進 DB,離開畫面不該連帶砍斷這次送出或 assistant 回覆的持久化(票 25 AC)。
+  async function sendContent(content: string) {
+    setError(null);
+    setLastFailedContent(null);
+    setIsSending(true);
+
+    const userMessageId = `local-user-${Date.now()}`;
+    const assistantMessageId = `local-assistant-${Date.now()}`;
+    setMessages((current) => [
+      ...current,
+      { id: userMessageId, role: 'user', content },
+      { id: assistantMessageId, role: 'assistant', content: '' },
+    ]);
+
+    const result = await streamChatMessage(catId, id, content, (chunk) => {
+      setMessages((current) =>
+        current.map((message) =>
+          message.id === assistantMessageId ? { ...message, content: message.content + chunk } : message,
+        ),
+      );
+    });
+
+    setIsSending(false);
+    if (!result.ok) {
+      setError(result.error);
+      setLastFailedContent(content);
+    }
+  }
+
+  function handleSubmit(event: React.FormEvent) {
+    event.preventDefault();
+    const content = draft.trim();
+    if (!content || isSending) return;
+    setDraft('');
+    void sendContent(content);
+  }
+
+  function handleRetry() {
+    if (lastFailedContent) void sendContent(lastFailedContent);
   }
 
   const lastMessageId = messages[messages.length - 1]?.id;

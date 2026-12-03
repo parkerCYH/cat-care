@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useSyncExternalStore } from 'react';
 import { useAuthStore } from '@/stores/authStore';
 import { useGetApiV1CatCareCats } from '@/api/generated/cat-care/cat-care';
 
@@ -22,12 +22,10 @@ export interface AppReadyState {
  * tick 誤判成「已完成」而讓載入畫面提早消失又閃現貓咪清單的區域性 loading 狀態。
  */
 export function useAppReady(): AppReadyState {
-  const [hydrated, setHydrated] = useState(() => useAuthStore.persist.hasHydrated());
-
-  useEffect(() => {
-    if (hydrated) return;
-    return useAuthStore.persist.onFinishHydration(() => setHydrated(true));
-  }, [hydrated]);
+  const hydrated = useSyncExternalStore(
+    (onChange) => useAuthStore.persist.onFinishHydration(onChange),
+    () => useAuthStore.persist.hasHydrated(),
+  );
 
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
 
