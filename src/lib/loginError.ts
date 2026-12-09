@@ -12,8 +12,8 @@ export function loginErrorMessage(code: string | null): string {
   return LOGIN_ERROR_MESSAGES[code] ?? UNKNOWN_LOGIN_ERROR_MESSAGE;
 }
 
-export const HOUSE_PLAYER_NETWORK_ERROR_MESSAGE = '連不上登入服務,請確認 parker-api 有啟動';
-export const EXCHANGE_NETWORK_ERROR_MESSAGE = '連不上登入服務,請稍後再試';
+const HOUSE_PLAYER_NETWORK_ERROR_MESSAGE = '連不上登入服務,請確認 parker-api 有啟動';
+const EXCHANGE_NETWORK_ERROR_MESSAGE = '連不上登入服務,請稍後再試';
 
 export function housePlayerLoginErrorMessage(status: number | null): string {
   switch (status) {
