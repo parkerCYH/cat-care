@@ -5,6 +5,6 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type GetApiV1AuthGoogleCallback400 = {
+export type GetApiV1AdminMe401 = {
   error: string;
 };

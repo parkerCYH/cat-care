@@ -5,6 +5,6 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type GetApiV1AuthGoogle400 = {
-  error: string;
+export type PostApiV1AuthExchangeBody = {
+  code: string;
 };

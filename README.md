@@ -50,11 +50,10 @@ truth over any cached assumption.
 
 ## Layout
 
-- `src/stores/authStore.ts` — Zustand `useAuthStore`. `accessToken` is memory-only,
-  `refreshToken` persists to localStorage and is treated as never-expiring. Refresh is
-  passive (401-triggered), never on a timer.
+- `src/stores/authStore.ts` — Zustand `useAuthStore`. `sessionToken` and `playerId`
+  persist to localStorage. The session token is opaque; there is no refresh flow.
 - `src/api/mutator.ts` — axios instance + orval's `client: 'react-query'` mutator. Attaches
-  the bearer token, and on a 401 does exactly one refresh-and-retry.
+  the bearer token, and on any 401 clears the session so the router sends the user to `/login`.
 - `src/routes/router.tsx` — route table. Convention: any screen with an input field is a
   standalone route; a pure yes/no confirmation is `<ConfirmDialog>`
   (`src/components/ConfirmDialog.tsx`), never a route.

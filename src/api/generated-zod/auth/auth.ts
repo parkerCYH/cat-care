@@ -8,22 +8,24 @@ import * as zod from 'zod';
 
 
 /**
- * @summary Google OAuth callback: finds/creates the Player, checks <app>.access, redirects back to the app's URL with tokens
+ * @summary Exchange a one-time login code (from the OAuth callback redirect) for a session token
  */
-export const getApiV1AuthGoogleCallbackQueryParams = zod.object({
-  "code": zod.string().optional(),
-  "state": zod.string().optional(),
-  "error": zod.string().optional()
+export const postApiV1AuthExchangeBody = zod.object({
+  "code": zod.string()
+})
+
+export const postApiV1AuthExchangeResponse = zod.object({
+  "playerId": zod.string().uuid(),
+  "sessionToken": zod.string()
 })
 
 /**
- * @summary Exchange a refresh token for a new access token
+ * @summary Return the Player behind the bearer token
  */
-export const postApiV1AuthRefreshBody = zod.object({
-  "refreshToken": zod.string()
-})
-
-export const postApiV1AuthRefreshResponse = zod.object({
-  "accessToken": zod.string()
+export const getApiV1AuthMeResponse = zod.object({
+  "id": zod.string().uuid(),
+  "email": zod.string(),
+  "name": zod.string(),
+  "avatarUrl": zod.string().nullable()
 })
 

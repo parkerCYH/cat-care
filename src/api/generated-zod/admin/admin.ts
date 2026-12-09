@@ -8,23 +8,14 @@ import * as zod from 'zod';
 
 
 /**
- * @summary Google OAuth callback: redirects to Admin Dashboard with a pending userId, or a one-time exchange code (ADR-0008)
- */
-export const getApiV1AdminLoginGoogleCallbackQueryParams = zod.object({
-  "code": zod.string().optional(),
-  "state": zod.string().optional()
-})
-
-/**
- * @summary Exchange a one-time login code (from the OAuth callback redirect) for real access/refresh tokens (ADR-0008)
+ * @summary Exchange a one-time login code (from the OAuth callback redirect) for a session token (ADR-0008)
  */
 export const postApiV1AdminLoginExchangeBody = zod.object({
   "code": zod.string()
 })
 
 export const postApiV1AdminLoginExchangeResponse = zod.object({
-  "accessToken": zod.string(),
-  "refreshToken": zod.string(),
+  "sessionToken": zod.string(),
   "user": zod.object({
   "id": zod.string().uuid(),
   "email": zod.string().email(),
@@ -35,14 +26,14 @@ export const postApiV1AdminLoginExchangeResponse = zod.object({
 })
 
 /**
- * @summary Exchange a refresh token for a new access token
+ * @summary Return the approved User behind the bearer token (same shape as login/exchange user)
  */
-export const postApiV1AdminRefreshBody = zod.object({
-  "refreshToken": zod.string()
-})
-
-export const postApiV1AdminRefreshResponse = zod.object({
-  "accessToken": zod.string()
+export const getApiV1AdminMeResponse = zod.object({
+  "id": zod.string().uuid(),
+  "email": zod.string().email(),
+  "name": zod.string(),
+  "avatarUrl": zod.string().nullish(),
+  "status": zod.enum(['pending', 'approved', 'rejected'])
 })
 
 /**

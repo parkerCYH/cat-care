@@ -25,6 +25,8 @@ export default defineConfig({
       timeout: 60_000,
       env: {
         PORT: apiUrl.port,
+        BETTER_AUTH_SECRET: 'e2e-fake-better-auth-secret-not-real-0000',
+        BETTER_AUTH_URL: apiUrl.origin,
         HOUSE_PLAYER_ENABLED: 'true',
         EVE_DOUBLE_ENABLED: 'true',
         EVE_TO_PARKER_KEY: 'e2e-fake-eve-to-parker-key-not-real',

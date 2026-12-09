@@ -5,6 +5,6 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type PostApiV1AuthRefresh401 = {
+export type GetApiV1AuthMe401 = {
   error: string;
 };

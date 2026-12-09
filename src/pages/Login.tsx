@@ -1,8 +1,6 @@
 import { API_BASE_URL } from '@/stores/authStore';
 import { HousePlayerLoginForm } from '@/components/HousePlayerLoginForm';
 
-
-
 export function Login() {
   return (
     <div className="flex min-h-full flex-col items-center justify-center gap-4 px-6 text-center">

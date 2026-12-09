@@ -12,7 +12,7 @@ export async function apiRequest<T>(
     method,
     headers: {
       'Content-Type': 'application/json',
-      Authorization: `Bearer ${session.accessToken}`,
+      Authorization: `Bearer ${session.sessionToken}`,
     },
     body: body === undefined ? undefined : JSON.stringify(body),
   });

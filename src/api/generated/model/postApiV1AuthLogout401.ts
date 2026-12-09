@@ -5,6 +5,6 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type GetApiV1AdminLoginGoogleCallback400 = {
+export type PostApiV1AuthLogout401 = {
   error: string;
 };

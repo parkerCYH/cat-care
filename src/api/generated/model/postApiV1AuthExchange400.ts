@@ -5,6 +5,6 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type PostApiV1AuthRefresh200 = {
-  accessToken: string;
+export type PostApiV1AuthExchange400 = {
+  error: string;
 };

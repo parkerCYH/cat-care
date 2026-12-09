@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { test, expect } from './support/fixtures';
+import { test, expect, signInPageWith } from './support/fixtures';
 import { PREVIEW_URL } from './support/local-api';
 
 const SW_PATH = path.resolve(process.cwd(), 'dist-e2e/sw.js');
@@ -9,10 +9,9 @@ test.describe('PWA 更新提示', () => {
   test('preview 版本有新的 service worker 時出現更新提示', async ({ page, session }) => {
     const originalSw = fs.readFileSync(SW_PATH, 'utf8');
     try {
-      await page.goto(
-        `${PREVIEW_URL}/auth/callback?accessToken=${session.accessToken}&refreshToken=${session.refreshToken}`,
-      );
-      await expect(page).not.toHaveURL(/\/auth\/callback/);
+      await signInPageWith(page, session);
+      await page.goto(`${PREVIEW_URL}/`);
+      await expect(page).not.toHaveURL(/\/login/);
 
       await page.evaluate(async () => {
         const registration = await navigator.serviceWorker.ready;

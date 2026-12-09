@@ -7,7 +7,6 @@
 import type { PostApiV1AdminLoginExchange200User } from './postApiV1AdminLoginExchange200User';
 
 export type PostApiV1AdminLoginExchange200 = {
-  accessToken: string;
-  refreshToken: string;
+  sessionToken: string;
   user: PostApiV1AdminLoginExchange200User;
 };

@@ -24,13 +24,12 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
-  GetApiV1AuthGoogle400,
-  GetApiV1AuthGoogleCallback400,
-  GetApiV1AuthGoogleCallback403,
-  GetApiV1AuthGoogleCallbackParams,
-  PostApiV1AuthRefresh200,
-  PostApiV1AuthRefresh401,
-  PostApiV1AuthRefreshBody
+  GetApiV1AuthMe200,
+  GetApiV1AuthMe401,
+  PostApiV1AuthExchange200,
+  PostApiV1AuthExchange400,
+  PostApiV1AuthExchangeBody,
+  PostApiV1AuthLogout401
 } from '.././model';
 
 import { customInstance } from '../../mutator';
@@ -40,214 +39,29 @@ import type { ErrorType } from '../../mutator';
 
 
 /**
- * @summary Redirect to Google's OAuth consent screen (app resolved from the Referer domain, ADR-0006)
+ * @summary Exchange a one-time login code (from the OAuth callback redirect) for a session token
  */
-export const getApiV1AuthGoogle = (
-    
+export const postApiV1AuthExchange = (
+    postApiV1AuthExchangeBody: PostApiV1AuthExchangeBody,
  signal?: AbortSignal
 ) => {
       
       
-      return customInstance<unknown>(
-      {url: `/api/v1/auth/google`, method: 'GET', signal
-    },
-      );
-    }
-  
-
-
-
-export const getGetApiV1AuthGoogleQueryKey = () => {
-    return [
-    `/api/v1/auth/google`
-    ] as const;
-    }
-
-    
-export const getGetApiV1AuthGoogleQueryOptions = <TData = Awaited<ReturnType<typeof getApiV1AuthGoogle>>, TError = ErrorType<void | GetApiV1AuthGoogle400>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV1AuthGoogle>>, TError, TData>>, }
-) => {
-
-const {query: queryOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getGetApiV1AuthGoogleQueryKey();
-
-  
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof getApiV1AuthGoogle>>> = ({ signal }) => getApiV1AuthGoogle(signal);
-
-      
-
-      
-
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getApiV1AuthGoogle>>, TError, TData> & { queryKey: DataTag<QueryKey, TData> }
-}
-
-export type GetApiV1AuthGoogleQueryResult = NonNullable<Awaited<ReturnType<typeof getApiV1AuthGoogle>>>
-export type GetApiV1AuthGoogleQueryError = ErrorType<void | GetApiV1AuthGoogle400>
-
-
-export function useGetApiV1AuthGoogle<TData = Awaited<ReturnType<typeof getApiV1AuthGoogle>>, TError = ErrorType<void | GetApiV1AuthGoogle400>>(
-  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV1AuthGoogle>>, TError, TData>> & Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof getApiV1AuthGoogle>>,
-          TError,
-          Awaited<ReturnType<typeof getApiV1AuthGoogle>>
-        > , 'initialData'
-      >, }
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> }
-export function useGetApiV1AuthGoogle<TData = Awaited<ReturnType<typeof getApiV1AuthGoogle>>, TError = ErrorType<void | GetApiV1AuthGoogle400>>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV1AuthGoogle>>, TError, TData>> & Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof getApiV1AuthGoogle>>,
-          TError,
-          Awaited<ReturnType<typeof getApiV1AuthGoogle>>
-        > , 'initialData'
-      >, }
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> }
-export function useGetApiV1AuthGoogle<TData = Awaited<ReturnType<typeof getApiV1AuthGoogle>>, TError = ErrorType<void | GetApiV1AuthGoogle400>>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV1AuthGoogle>>, TError, TData>>, }
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> }
-/**
- * @summary Redirect to Google's OAuth consent screen (app resolved from the Referer domain, ADR-0006)
- */
-
-export function useGetApiV1AuthGoogle<TData = Awaited<ReturnType<typeof getApiV1AuthGoogle>>, TError = ErrorType<void | GetApiV1AuthGoogle400>>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV1AuthGoogle>>, TError, TData>>, }
- , queryClient?: QueryClient 
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> } {
-
-  const queryOptions = getGetApiV1AuthGoogleQueryOptions(options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> };
-
-  query.queryKey = queryOptions.queryKey ;
-
-  return query;
-}
-
-
-
-
-/**
- * @summary Google OAuth callback: finds/creates the Player, checks <app>.access, redirects back to the app's URL with tokens
- */
-export const getApiV1AuthGoogleCallback = (
-    params?: GetApiV1AuthGoogleCallbackParams,
- signal?: AbortSignal
-) => {
-      
-      
-      return customInstance<unknown>(
-      {url: `/api/v1/auth/google/callback`, method: 'GET',
-        params, signal
-    },
-      );
-    }
-  
-
-
-
-export const getGetApiV1AuthGoogleCallbackQueryKey = (params?: GetApiV1AuthGoogleCallbackParams,) => {
-    return [
-    `/api/v1/auth/google/callback`, ...(params ? [params]: [])
-    ] as const;
-    }
-
-    
-export const getGetApiV1AuthGoogleCallbackQueryOptions = <TData = Awaited<ReturnType<typeof getApiV1AuthGoogleCallback>>, TError = ErrorType<void | GetApiV1AuthGoogleCallback400 | GetApiV1AuthGoogleCallback403>>(params?: GetApiV1AuthGoogleCallbackParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV1AuthGoogleCallback>>, TError, TData>>, }
-) => {
-
-const {query: queryOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getGetApiV1AuthGoogleCallbackQueryKey(params);
-
-  
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof getApiV1AuthGoogleCallback>>> = ({ signal }) => getApiV1AuthGoogleCallback(params, signal);
-
-      
-
-      
-
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getApiV1AuthGoogleCallback>>, TError, TData> & { queryKey: DataTag<QueryKey, TData> }
-}
-
-export type GetApiV1AuthGoogleCallbackQueryResult = NonNullable<Awaited<ReturnType<typeof getApiV1AuthGoogleCallback>>>
-export type GetApiV1AuthGoogleCallbackQueryError = ErrorType<void | GetApiV1AuthGoogleCallback400 | GetApiV1AuthGoogleCallback403>
-
-
-export function useGetApiV1AuthGoogleCallback<TData = Awaited<ReturnType<typeof getApiV1AuthGoogleCallback>>, TError = ErrorType<void | GetApiV1AuthGoogleCallback400 | GetApiV1AuthGoogleCallback403>>(
- params: undefined |  GetApiV1AuthGoogleCallbackParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV1AuthGoogleCallback>>, TError, TData>> & Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof getApiV1AuthGoogleCallback>>,
-          TError,
-          Awaited<ReturnType<typeof getApiV1AuthGoogleCallback>>
-        > , 'initialData'
-      >, }
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> }
-export function useGetApiV1AuthGoogleCallback<TData = Awaited<ReturnType<typeof getApiV1AuthGoogleCallback>>, TError = ErrorType<void | GetApiV1AuthGoogleCallback400 | GetApiV1AuthGoogleCallback403>>(
- params?: GetApiV1AuthGoogleCallbackParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV1AuthGoogleCallback>>, TError, TData>> & Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof getApiV1AuthGoogleCallback>>,
-          TError,
-          Awaited<ReturnType<typeof getApiV1AuthGoogleCallback>>
-        > , 'initialData'
-      >, }
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> }
-export function useGetApiV1AuthGoogleCallback<TData = Awaited<ReturnType<typeof getApiV1AuthGoogleCallback>>, TError = ErrorType<void | GetApiV1AuthGoogleCallback400 | GetApiV1AuthGoogleCallback403>>(
- params?: GetApiV1AuthGoogleCallbackParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV1AuthGoogleCallback>>, TError, TData>>, }
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> }
-/**
- * @summary Google OAuth callback: finds/creates the Player, checks <app>.access, redirects back to the app's URL with tokens
- */
-
-export function useGetApiV1AuthGoogleCallback<TData = Awaited<ReturnType<typeof getApiV1AuthGoogleCallback>>, TError = ErrorType<void | GetApiV1AuthGoogleCallback400 | GetApiV1AuthGoogleCallback403>>(
- params?: GetApiV1AuthGoogleCallbackParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV1AuthGoogleCallback>>, TError, TData>>, }
- , queryClient?: QueryClient 
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> } {
-
-  const queryOptions = getGetApiV1AuthGoogleCallbackQueryOptions(params,options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> };
-
-  query.queryKey = queryOptions.queryKey ;
-
-  return query;
-}
-
-
-
-
-/**
- * @summary Exchange a refresh token for a new access token
- */
-export const postApiV1AuthRefresh = (
-    postApiV1AuthRefreshBody: PostApiV1AuthRefreshBody,
- signal?: AbortSignal
-) => {
-      
-      
-      return customInstance<PostApiV1AuthRefresh200>(
-      {url: `/api/v1/auth/refresh`, method: 'POST',
+      return customInstance<PostApiV1AuthExchange200>(
+      {url: `/api/v1/auth/exchange`, method: 'POST',
       headers: {'Content-Type': 'application/json', },
-      data: postApiV1AuthRefreshBody, signal
+      data: postApiV1AuthExchangeBody, signal
     },
       );
     }
   
 
 
-export const getPostApiV1AuthRefreshMutationOptions = <TError = ErrorType<PostApiV1AuthRefresh401>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postApiV1AuthRefresh>>, TError,{data: PostApiV1AuthRefreshBody}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof postApiV1AuthRefresh>>, TError,{data: PostApiV1AuthRefreshBody}, TContext> => {
+export const getPostApiV1AuthExchangeMutationOptions = <TError = ErrorType<PostApiV1AuthExchange400>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postApiV1AuthExchange>>, TError,{data: PostApiV1AuthExchangeBody}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof postApiV1AuthExchange>>, TError,{data: PostApiV1AuthExchangeBody}, TContext> => {
 
-const mutationKey = ['postApiV1AuthRefresh'];
+const mutationKey = ['postApiV1AuthExchange'];
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -257,10 +71,10 @@ const {mutation: mutationOptions} = options ?
       
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof postApiV1AuthRefresh>>, {data: PostApiV1AuthRefreshBody}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof postApiV1AuthExchange>>, {data: PostApiV1AuthExchangeBody}> = (props) => {
           const {data} = props ?? {};
 
-          return  postApiV1AuthRefresh(data,)
+          return  postApiV1AuthExchange(data,)
         }
 
         
@@ -268,24 +82,177 @@ const {mutation: mutationOptions} = options ?
 
   return  { mutationFn, ...mutationOptions }}
 
-    export type PostApiV1AuthRefreshMutationResult = NonNullable<Awaited<ReturnType<typeof postApiV1AuthRefresh>>>
-    export type PostApiV1AuthRefreshMutationBody = PostApiV1AuthRefreshBody
-    export type PostApiV1AuthRefreshMutationError = ErrorType<PostApiV1AuthRefresh401>
+    export type PostApiV1AuthExchangeMutationResult = NonNullable<Awaited<ReturnType<typeof postApiV1AuthExchange>>>
+    export type PostApiV1AuthExchangeMutationBody = PostApiV1AuthExchangeBody
+    export type PostApiV1AuthExchangeMutationError = ErrorType<PostApiV1AuthExchange400>
 
     /**
- * @summary Exchange a refresh token for a new access token
+ * @summary Exchange a one-time login code (from the OAuth callback redirect) for a session token
  */
-export const usePostApiV1AuthRefresh = <TError = ErrorType<PostApiV1AuthRefresh401>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postApiV1AuthRefresh>>, TError,{data: PostApiV1AuthRefreshBody}, TContext>, }
+export const usePostApiV1AuthExchange = <TError = ErrorType<PostApiV1AuthExchange400>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postApiV1AuthExchange>>, TError,{data: PostApiV1AuthExchangeBody}, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof postApiV1AuthRefresh>>,
+        Awaited<ReturnType<typeof postApiV1AuthExchange>>,
         TError,
-        {data: PostApiV1AuthRefreshBody},
+        {data: PostApiV1AuthExchangeBody},
         TContext
       > => {
 
-      const mutationOptions = getPostApiV1AuthRefreshMutationOptions(options);
+      const mutationOptions = getPostApiV1AuthExchangeMutationOptions(options);
 
       return useMutation(mutationOptions, queryClient);
     }
+    /**
+ * @summary Revoke the session behind the bearer token
+ */
+export const postApiV1AuthLogout = (
     
+ signal?: AbortSignal
+) => {
+      
+      
+      return customInstance<void>(
+      {url: `/api/v1/auth/logout`, method: 'POST', signal
+    },
+      );
+    }
+  
+
+
+export const getPostApiV1AuthLogoutMutationOptions = <TError = ErrorType<PostApiV1AuthLogout401>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postApiV1AuthLogout>>, TError,void, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof postApiV1AuthLogout>>, TError,void, TContext> => {
+
+const mutationKey = ['postApiV1AuthLogout'];
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+      
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof postApiV1AuthLogout>>, void> = () => {
+          
+
+          return  postApiV1AuthLogout()
+        }
+
+        
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PostApiV1AuthLogoutMutationResult = NonNullable<Awaited<ReturnType<typeof postApiV1AuthLogout>>>
+    
+    export type PostApiV1AuthLogoutMutationError = ErrorType<PostApiV1AuthLogout401>
+
+    /**
+ * @summary Revoke the session behind the bearer token
+ */
+export const usePostApiV1AuthLogout = <TError = ErrorType<PostApiV1AuthLogout401>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postApiV1AuthLogout>>, TError,void, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof postApiV1AuthLogout>>,
+        TError,
+        void,
+        TContext
+      > => {
+
+      const mutationOptions = getPostApiV1AuthLogoutMutationOptions(options);
+
+      return useMutation(mutationOptions, queryClient);
+    }
+    /**
+ * @summary Return the Player behind the bearer token
+ */
+export const getApiV1AuthMe = (
+    
+ signal?: AbortSignal
+) => {
+      
+      
+      return customInstance<GetApiV1AuthMe200>(
+      {url: `/api/v1/auth/me`, method: 'GET', signal
+    },
+      );
+    }
+  
+
+
+
+export const getGetApiV1AuthMeQueryKey = () => {
+    return [
+    `/api/v1/auth/me`
+    ] as const;
+    }
+
+    
+export const getGetApiV1AuthMeQueryOptions = <TData = Awaited<ReturnType<typeof getApiV1AuthMe>>, TError = ErrorType<GetApiV1AuthMe401>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV1AuthMe>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetApiV1AuthMeQueryKey();
+
+  
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getApiV1AuthMe>>> = ({ signal }) => getApiV1AuthMe(signal);
+
+      
+
+      
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getApiV1AuthMe>>, TError, TData> & { queryKey: DataTag<QueryKey, TData> }
+}
+
+export type GetApiV1AuthMeQueryResult = NonNullable<Awaited<ReturnType<typeof getApiV1AuthMe>>>
+export type GetApiV1AuthMeQueryError = ErrorType<GetApiV1AuthMe401>
+
+
+export function useGetApiV1AuthMe<TData = Awaited<ReturnType<typeof getApiV1AuthMe>>, TError = ErrorType<GetApiV1AuthMe401>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV1AuthMe>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getApiV1AuthMe>>,
+          TError,
+          Awaited<ReturnType<typeof getApiV1AuthMe>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> }
+export function useGetApiV1AuthMe<TData = Awaited<ReturnType<typeof getApiV1AuthMe>>, TError = ErrorType<GetApiV1AuthMe401>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV1AuthMe>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getApiV1AuthMe>>,
+          TError,
+          Awaited<ReturnType<typeof getApiV1AuthMe>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> }
+export function useGetApiV1AuthMe<TData = Awaited<ReturnType<typeof getApiV1AuthMe>>, TError = ErrorType<GetApiV1AuthMe401>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV1AuthMe>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> }
+/**
+ * @summary Return the Player behind the bearer token
+ */
+
+export function useGetApiV1AuthMe<TData = Awaited<ReturnType<typeof getApiV1AuthMe>>, TError = ErrorType<GetApiV1AuthMe401>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV1AuthMe>>, TError, TData>>, }
+ , queryClient?: QueryClient 
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> } {
+
+  const queryOptions = getGetApiV1AuthMeQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> };
+
+  query.queryKey = queryOptions.queryKey ;
+
+  return query;
+}
+
+
+
+

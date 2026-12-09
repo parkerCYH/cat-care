@@ -9,7 +9,7 @@ test.describe('House Player 登入表單', () => {
     await expect(page).not.toHaveURL(/\/login/);
     await expect
       .poll(() => page.evaluate(() => localStorage.getItem('cat-care-auth')))
-      .toContain('refreshToken');
+      .toContain('sessionToken');
   });
 
   test('密碼錯誤時在表單顯示錯誤', async ({ page, housePlayer }) => {

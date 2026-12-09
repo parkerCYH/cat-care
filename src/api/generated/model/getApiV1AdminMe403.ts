@@ -5,6 +5,6 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type PostApiV1AdminRefreshBody = {
-  refreshToken: string;
+export type GetApiV1AdminMe403 = {
+  error: string;
 };

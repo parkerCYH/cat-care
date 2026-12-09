@@ -10,8 +10,8 @@ export interface HousePlayer {
 }
 
 export interface HousePlayerSession {
-  accessToken: string;
-  refreshToken: string;
+  sessionToken: string;
+  playerId: string;
 }
 
 export async function createHousePlayer(): Promise<HousePlayer> {
@@ -65,9 +65,42 @@ export async function loginThroughForm(page: Page, player: Pick<HousePlayer, 'em
 }
 
 export async function signInPageWith(page: Page, session: HousePlayerSession) {
-  await page.addInitScript((refreshToken) => {
-    localStorage.setItem('cat-care-auth', JSON.stringify({ state: { refreshToken }, version: 0 }));
-  }, session.refreshToken);
+  await page.addInitScript((stored) => {
+    localStorage.setItem('cat-care-auth', JSON.stringify({ state: stored, version: 0 }));
+  }, session);
+}
+
+export async function createLoginCode(): Promise<{ code: string; cleanup: () => Promise<void> }> {
+  const apiUrl = assertLocalApiUrl(API_URL);
+  const headers = { 'Content-Type': 'application/json' };
+  const created = await fetch(`${apiUrl.origin}/api/v1/admin/house-player`, {
+    method: 'POST',
+    headers,
+    body: JSON.stringify({ name: `e2e-${randomUUID()}` }),
+  });
+  if (!created.ok) {
+    throw new Error(`建立後台 House Player 失敗:${created.status}`);
+  }
+  const { userId } = (await created.json()) as { userId: string };
+  const issued = await fetch(`${apiUrl.origin}/api/v1/admin/house-player/login-code`, {
+    method: 'POST',
+    headers,
+    body: JSON.stringify({ userId }),
+  });
+  if (!issued.ok) {
+    throw new Error(`產生一次性代碼失敗:${issued.status}`);
+  }
+  const { code } = (await issued.json()) as { code: string };
+  return {
+    code,
+    cleanup: async () => {
+      await fetch(`${apiUrl.origin}/api/v1/admin/house-player/delete`, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({ userIds: [userId] }),
+      });
+    },
+  };
 }
 
 export const test = base.extend<{
@@ -93,12 +126,7 @@ export const test = base.extend<{
     await provide(await loginHousePlayerByApi(housePlayer));
   },
   signedInPage: async ({ page, session }, provide) => {
-    await page.addInitScript((refreshToken) => {
-      localStorage.setItem(
-        'cat-care-auth',
-        JSON.stringify({ state: { refreshToken }, version: 0 }),
-      );
-    }, session.refreshToken);
+    await signInPageWith(page, session);
     await provide(page);
   },
 });

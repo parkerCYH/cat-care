@@ -56,8 +56,9 @@ import type {
   GetApiV1AdminCatCarePlayersPlayerId401,
   GetApiV1AdminCatCarePlayersPlayerId403,
   GetApiV1AdminCatCarePlayersPlayerId404,
-  GetApiV1AdminLoginGoogleCallback400,
-  GetApiV1AdminLoginGoogleCallbackParams,
+  GetApiV1AdminMe200,
+  GetApiV1AdminMe401,
+  GetApiV1AdminMe403,
   GetApiV1AdminRoles200Item,
   GetApiV1AdminRoles401,
   GetApiV1AdminRoles403,
@@ -81,9 +82,6 @@ import type {
   PostApiV1AdminLoginExchange200,
   PostApiV1AdminLoginExchange400,
   PostApiV1AdminLoginExchangeBody,
-  PostApiV1AdminRefresh200,
-  PostApiV1AdminRefresh401,
-  PostApiV1AdminRefreshBody,
   PostApiV1AdminRoles201,
   PostApiV1AdminRoles401,
   PostApiV1AdminRoles403,
@@ -113,192 +111,7 @@ import type { ErrorType } from '../../mutator';
 
 
 /**
- * @summary Redirect to Google's OAuth consent screen for a User application/login
- */
-export const getApiV1AdminLoginGoogle = (
-    
- signal?: AbortSignal
-) => {
-      
-      
-      return customInstance<unknown>(
-      {url: `/api/v1/admin/login/google`, method: 'GET', signal
-    },
-      );
-    }
-  
-
-
-
-export const getGetApiV1AdminLoginGoogleQueryKey = () => {
-    return [
-    `/api/v1/admin/login/google`
-    ] as const;
-    }
-
-    
-export const getGetApiV1AdminLoginGoogleQueryOptions = <TData = Awaited<ReturnType<typeof getApiV1AdminLoginGoogle>>, TError = ErrorType<void>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV1AdminLoginGoogle>>, TError, TData>>, }
-) => {
-
-const {query: queryOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getGetApiV1AdminLoginGoogleQueryKey();
-
-  
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof getApiV1AdminLoginGoogle>>> = ({ signal }) => getApiV1AdminLoginGoogle(signal);
-
-      
-
-      
-
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getApiV1AdminLoginGoogle>>, TError, TData> & { queryKey: DataTag<QueryKey, TData> }
-}
-
-export type GetApiV1AdminLoginGoogleQueryResult = NonNullable<Awaited<ReturnType<typeof getApiV1AdminLoginGoogle>>>
-export type GetApiV1AdminLoginGoogleQueryError = ErrorType<void>
-
-
-export function useGetApiV1AdminLoginGoogle<TData = Awaited<ReturnType<typeof getApiV1AdminLoginGoogle>>, TError = ErrorType<void>>(
-  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV1AdminLoginGoogle>>, TError, TData>> & Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof getApiV1AdminLoginGoogle>>,
-          TError,
-          Awaited<ReturnType<typeof getApiV1AdminLoginGoogle>>
-        > , 'initialData'
-      >, }
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> }
-export function useGetApiV1AdminLoginGoogle<TData = Awaited<ReturnType<typeof getApiV1AdminLoginGoogle>>, TError = ErrorType<void>>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV1AdminLoginGoogle>>, TError, TData>> & Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof getApiV1AdminLoginGoogle>>,
-          TError,
-          Awaited<ReturnType<typeof getApiV1AdminLoginGoogle>>
-        > , 'initialData'
-      >, }
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> }
-export function useGetApiV1AdminLoginGoogle<TData = Awaited<ReturnType<typeof getApiV1AdminLoginGoogle>>, TError = ErrorType<void>>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV1AdminLoginGoogle>>, TError, TData>>, }
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> }
-/**
- * @summary Redirect to Google's OAuth consent screen for a User application/login
- */
-
-export function useGetApiV1AdminLoginGoogle<TData = Awaited<ReturnType<typeof getApiV1AdminLoginGoogle>>, TError = ErrorType<void>>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV1AdminLoginGoogle>>, TError, TData>>, }
- , queryClient?: QueryClient 
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> } {
-
-  const queryOptions = getGetApiV1AdminLoginGoogleQueryOptions(options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> };
-
-  query.queryKey = queryOptions.queryKey ;
-
-  return query;
-}
-
-
-
-
-/**
- * @summary Google OAuth callback: redirects to Admin Dashboard with a pending userId, or a one-time exchange code (ADR-0008)
- */
-export const getApiV1AdminLoginGoogleCallback = (
-    params?: GetApiV1AdminLoginGoogleCallbackParams,
- signal?: AbortSignal
-) => {
-      
-      
-      return customInstance<unknown>(
-      {url: `/api/v1/admin/login/google/callback`, method: 'GET',
-        params, signal
-    },
-      );
-    }
-  
-
-
-
-export const getGetApiV1AdminLoginGoogleCallbackQueryKey = (params?: GetApiV1AdminLoginGoogleCallbackParams,) => {
-    return [
-    `/api/v1/admin/login/google/callback`, ...(params ? [params]: [])
-    ] as const;
-    }
-
-    
-export const getGetApiV1AdminLoginGoogleCallbackQueryOptions = <TData = Awaited<ReturnType<typeof getApiV1AdminLoginGoogleCallback>>, TError = ErrorType<void | GetApiV1AdminLoginGoogleCallback400>>(params?: GetApiV1AdminLoginGoogleCallbackParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV1AdminLoginGoogleCallback>>, TError, TData>>, }
-) => {
-
-const {query: queryOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getGetApiV1AdminLoginGoogleCallbackQueryKey(params);
-
-  
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof getApiV1AdminLoginGoogleCallback>>> = ({ signal }) => getApiV1AdminLoginGoogleCallback(params, signal);
-
-      
-
-      
-
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getApiV1AdminLoginGoogleCallback>>, TError, TData> & { queryKey: DataTag<QueryKey, TData> }
-}
-
-export type GetApiV1AdminLoginGoogleCallbackQueryResult = NonNullable<Awaited<ReturnType<typeof getApiV1AdminLoginGoogleCallback>>>
-export type GetApiV1AdminLoginGoogleCallbackQueryError = ErrorType<void | GetApiV1AdminLoginGoogleCallback400>
-
-
-export function useGetApiV1AdminLoginGoogleCallback<TData = Awaited<ReturnType<typeof getApiV1AdminLoginGoogleCallback>>, TError = ErrorType<void | GetApiV1AdminLoginGoogleCallback400>>(
- params: undefined |  GetApiV1AdminLoginGoogleCallbackParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV1AdminLoginGoogleCallback>>, TError, TData>> & Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof getApiV1AdminLoginGoogleCallback>>,
-          TError,
-          Awaited<ReturnType<typeof getApiV1AdminLoginGoogleCallback>>
-        > , 'initialData'
-      >, }
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> }
-export function useGetApiV1AdminLoginGoogleCallback<TData = Awaited<ReturnType<typeof getApiV1AdminLoginGoogleCallback>>, TError = ErrorType<void | GetApiV1AdminLoginGoogleCallback400>>(
- params?: GetApiV1AdminLoginGoogleCallbackParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV1AdminLoginGoogleCallback>>, TError, TData>> & Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof getApiV1AdminLoginGoogleCallback>>,
-          TError,
-          Awaited<ReturnType<typeof getApiV1AdminLoginGoogleCallback>>
-        > , 'initialData'
-      >, }
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> }
-export function useGetApiV1AdminLoginGoogleCallback<TData = Awaited<ReturnType<typeof getApiV1AdminLoginGoogleCallback>>, TError = ErrorType<void | GetApiV1AdminLoginGoogleCallback400>>(
- params?: GetApiV1AdminLoginGoogleCallbackParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV1AdminLoginGoogleCallback>>, TError, TData>>, }
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> }
-/**
- * @summary Google OAuth callback: redirects to Admin Dashboard with a pending userId, or a one-time exchange code (ADR-0008)
- */
-
-export function useGetApiV1AdminLoginGoogleCallback<TData = Awaited<ReturnType<typeof getApiV1AdminLoginGoogleCallback>>, TError = ErrorType<void | GetApiV1AdminLoginGoogleCallback400>>(
- params?: GetApiV1AdminLoginGoogleCallbackParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV1AdminLoginGoogleCallback>>, TError, TData>>, }
- , queryClient?: QueryClient 
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> } {
-
-  const queryOptions = getGetApiV1AdminLoginGoogleCallbackQueryOptions(params,options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> };
-
-  query.queryKey = queryOptions.queryKey ;
-
-  return query;
-}
-
-
-
-
-/**
- * @summary Exchange a one-time login code (from the OAuth callback redirect) for real access/refresh tokens (ADR-0008)
+ * @summary Exchange a one-time login code (from the OAuth callback redirect) for a session token (ADR-0008)
  */
 export const postApiV1AdminLoginExchange = (
     postApiV1AdminLoginExchangeBody: PostApiV1AdminLoginExchangeBody,
@@ -346,7 +159,7 @@ const {mutation: mutationOptions} = options ?
     export type PostApiV1AdminLoginExchangeMutationError = ErrorType<PostApiV1AdminLoginExchange400>
 
     /**
- * @summary Exchange a one-time login code (from the OAuth callback redirect) for real access/refresh tokens (ADR-0008)
+ * @summary Exchange a one-time login code (from the OAuth callback redirect) for a session token (ADR-0008)
  */
 export const usePostApiV1AdminLoginExchange = <TError = ErrorType<PostApiV1AdminLoginExchange400>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postApiV1AdminLoginExchange>>, TError,{data: PostApiV1AdminLoginExchangeBody}, TContext>, }
@@ -362,70 +175,98 @@ export const usePostApiV1AdminLoginExchange = <TError = ErrorType<PostApiV1Admin
       return useMutation(mutationOptions, queryClient);
     }
     /**
- * @summary Exchange a refresh token for a new access token
+ * @summary Return the approved User behind the bearer token (same shape as login/exchange user)
  */
-export const postApiV1AdminRefresh = (
-    postApiV1AdminRefreshBody: PostApiV1AdminRefreshBody,
+export const getApiV1AdminMe = (
+    
  signal?: AbortSignal
 ) => {
       
       
-      return customInstance<PostApiV1AdminRefresh200>(
-      {url: `/api/v1/admin/refresh`, method: 'POST',
-      headers: {'Content-Type': 'application/json', },
-      data: postApiV1AdminRefreshBody, signal
+      return customInstance<GetApiV1AdminMe200>(
+      {url: `/api/v1/admin/me`, method: 'GET', signal
     },
       );
     }
   
 
 
-export const getPostApiV1AdminRefreshMutationOptions = <TError = ErrorType<PostApiV1AdminRefresh401>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postApiV1AdminRefresh>>, TError,{data: PostApiV1AdminRefreshBody}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof postApiV1AdminRefresh>>, TError,{data: PostApiV1AdminRefreshBody}, TContext> => {
 
-const mutationKey = ['postApiV1AdminRefresh'];
-const {mutation: mutationOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }};
+export const getGetApiV1AdminMeQueryKey = () => {
+    return [
+    `/api/v1/admin/me`
+    ] as const;
+    }
+
+    
+export const getGetApiV1AdminMeQueryOptions = <TData = Awaited<ReturnType<typeof getApiV1AdminMe>>, TError = ErrorType<GetApiV1AdminMe401 | GetApiV1AdminMe403>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV1AdminMe>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetApiV1AdminMeQueryKey();
+
+  
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getApiV1AdminMe>>> = ({ signal }) => getApiV1AdminMe(signal);
 
       
 
+      
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof postApiV1AdminRefresh>>, {data: PostApiV1AdminRefreshBody}> = (props) => {
-          const {data} = props ?? {};
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getApiV1AdminMe>>, TError, TData> & { queryKey: DataTag<QueryKey, TData> }
+}
 
-          return  postApiV1AdminRefresh(data,)
-        }
-
-        
+export type GetApiV1AdminMeQueryResult = NonNullable<Awaited<ReturnType<typeof getApiV1AdminMe>>>
+export type GetApiV1AdminMeQueryError = ErrorType<GetApiV1AdminMe401 | GetApiV1AdminMe403>
 
 
-  return  { mutationFn, ...mutationOptions }}
-
-    export type PostApiV1AdminRefreshMutationResult = NonNullable<Awaited<ReturnType<typeof postApiV1AdminRefresh>>>
-    export type PostApiV1AdminRefreshMutationBody = PostApiV1AdminRefreshBody
-    export type PostApiV1AdminRefreshMutationError = ErrorType<PostApiV1AdminRefresh401>
-
-    /**
- * @summary Exchange a refresh token for a new access token
+export function useGetApiV1AdminMe<TData = Awaited<ReturnType<typeof getApiV1AdminMe>>, TError = ErrorType<GetApiV1AdminMe401 | GetApiV1AdminMe403>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV1AdminMe>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getApiV1AdminMe>>,
+          TError,
+          Awaited<ReturnType<typeof getApiV1AdminMe>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> }
+export function useGetApiV1AdminMe<TData = Awaited<ReturnType<typeof getApiV1AdminMe>>, TError = ErrorType<GetApiV1AdminMe401 | GetApiV1AdminMe403>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV1AdminMe>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getApiV1AdminMe>>,
+          TError,
+          Awaited<ReturnType<typeof getApiV1AdminMe>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> }
+export function useGetApiV1AdminMe<TData = Awaited<ReturnType<typeof getApiV1AdminMe>>, TError = ErrorType<GetApiV1AdminMe401 | GetApiV1AdminMe403>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV1AdminMe>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> }
+/**
+ * @summary Return the approved User behind the bearer token (same shape as login/exchange user)
  */
-export const usePostApiV1AdminRefresh = <TError = ErrorType<PostApiV1AdminRefresh401>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postApiV1AdminRefresh>>, TError,{data: PostApiV1AdminRefreshBody}, TContext>, }
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof postApiV1AdminRefresh>>,
-        TError,
-        {data: PostApiV1AdminRefreshBody},
-        TContext
-      > => {
 
-      const mutationOptions = getPostApiV1AdminRefreshMutationOptions(options);
+export function useGetApiV1AdminMe<TData = Awaited<ReturnType<typeof getApiV1AdminMe>>, TError = ErrorType<GetApiV1AdminMe401 | GetApiV1AdminMe403>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV1AdminMe>>, TError, TData>>, }
+ , queryClient?: QueryClient 
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> } {
 
-      return useMutation(mutationOptions, queryClient);
-    }
-    /**
+  const queryOptions = getGetApiV1AdminMeQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> };
+
+  query.queryKey = queryOptions.queryKey ;
+
+  return query;
+}
+
+
+
+
+/**
  * @summary Approve a pending User application and assign a Role (requires admin.users.approve)
  */
 export const postApiV1AdminUsersIdApprove = (
