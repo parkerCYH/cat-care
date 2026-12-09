@@ -4,7 +4,7 @@ import { useAuthStore } from '@/stores/authStore';
 import { useMountEffect } from '@/hooks/useMountEffect';
 import { REDIRECT_AFTER_LOGIN_KEY } from '@/routes/ProtectedRoute';
 import { exchangeLoginCode, LoginRequestError } from '@/lib/session';
-import { loginErrorMessage } from '@/lib/loginError';
+import { exchangeErrorMessage, loginErrorMessage } from '@/lib/loginError';
 
 export function AuthCallback() {
   const navigate = useNavigate();
@@ -27,11 +27,10 @@ export function AuthCallback() {
         navigate(redirectTo || '/', { replace: true });
       })
       .catch((caught: unknown) => {
-        const failureCode = caught instanceof LoginRequestError ? caught.code : null;
         setExchangeFailure(
-          caught instanceof LoginRequestError && caught.status === null
-            ? '連不上登入服務,請稍後再試'
-            : loginErrorMessage(failureCode),
+          caught instanceof LoginRequestError
+            ? exchangeErrorMessage(caught.status, caught.code)
+            : loginErrorMessage(null),
         );
       });
   });

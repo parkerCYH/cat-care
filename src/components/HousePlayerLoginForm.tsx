@@ -2,23 +2,8 @@ import { useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuthStore } from '@/stores/authStore';
 import { loginHousePlayer, LoginRequestError } from '@/lib/session';
+import { housePlayerLoginErrorMessage } from '@/lib/loginError';
 import { REDIRECT_AFTER_LOGIN_KEY } from '@/routes/ProtectedRoute';
-
-function loginErrorMessage(error: unknown) {
-  if (!(error instanceof LoginRequestError) || error.status === null) {
-    return '連不上登入服務,請確認 parker-api 有啟動';
-  }
-  switch (error.status) {
-    case 401:
-      return '帳號或密碼錯誤';
-    case 404:
-      return 'parker-api 沒有開啟 House Player(HOUSE_PLAYER_ENABLED)';
-    case 403:
-      return '這個身份沒有 cat-care 的使用權限';
-    default:
-      return '登入失敗,請稍後再試';
-  }
-}
 
 export function HousePlayerLoginForm() {
   const navigate = useNavigate();
@@ -38,7 +23,7 @@ export function HousePlayerLoginForm() {
       sessionStorage.removeItem(REDIRECT_AFTER_LOGIN_KEY);
       navigate(redirectTo || '/', { replace: true });
     } catch (caught) {
-      setError(loginErrorMessage(caught));
+      setError(housePlayerLoginErrorMessage(caught instanceof LoginRequestError ? caught.status : null));
       setSubmitting(false);
     }
   }

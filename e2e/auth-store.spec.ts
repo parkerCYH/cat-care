@@ -48,3 +48,24 @@ test.describe('loginErrorMessage 單元測試', () => {
     expect(loginErrorMessage(null)).toBe(UNKNOWN_LOGIN_ERROR_MESSAGE);
   });
 });
+
+test.describe('loginError 訊息單元測試', () => {
+  test('Google 登入每種錯誤碼與連不上登入服務都有對應訊息', async () => {
+    const { loginErrorMessage, exchangeErrorMessage } = await import('../src/lib/loginError');
+
+    expect(loginErrorMessage('google_auth_failed')).toBe('Google 登入失敗,請再試一次');
+    expect(loginErrorMessage('invalid_exchange_code')).toBe('登入連結已失效或已使用過,請重新登入');
+    expect(exchangeErrorMessage(null, null)).toBe('連不上登入服務,請稍後再試');
+    expect(exchangeErrorMessage(400, 'invalid_exchange_code')).toBe('登入連結已失效或已使用過,請重新登入');
+  });
+
+  test('House Player 登入依狀態碼回對應訊息', async () => {
+    const { housePlayerLoginErrorMessage } = await import('../src/lib/loginError');
+
+    expect(housePlayerLoginErrorMessage(null)).toBe('連不上登入服務,請確認 parker-api 有啟動');
+    expect(housePlayerLoginErrorMessage(401)).toBe('帳號或密碼錯誤');
+    expect(housePlayerLoginErrorMessage(404)).toBe('parker-api 沒有開啟 House Player(HOUSE_PLAYER_ENABLED)');
+    expect(housePlayerLoginErrorMessage(403)).toBe('這個身份沒有 cat-care 的使用權限');
+    expect(housePlayerLoginErrorMessage(500)).toBe('登入失敗,請稍後再試');
+  });
+});
