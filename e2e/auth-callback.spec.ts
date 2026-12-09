@@ -91,14 +91,18 @@ test.describe('登入後的 session', () => {
     await page.goto('/');
     await expect(page).toHaveURL(/\/login/);
 
-    const response = await fetch(`${new URL(API_URL).origin}/api/v1/auth/me`, {
-      headers: { Authorization: `Bearer ${session.sessionToken}` },
-    });
-    expect(response.status).toBe(401);
+    await expect
+      .poll(async () => {
+        const response = await fetch(`${new URL(API_URL).origin}/api/v1/auth/me`, {
+          headers: { Authorization: `Bearer ${session.sessionToken}` },
+        });
+        return response.status;
+      })
+      .toBe(401);
   });
 
   test('任何 API 回 401 就清掉登入狀態並回登入頁', async ({ signedInPage: page }) => {
-    await page.route('**/api/v1/cats**', (route) =>
+    await page.route('**/api/v1/cat-care/cats**', (route) =>
       route.fulfill({ status: 401, contentType: 'application/json', body: '{"error":"unauthorized"}' }),
     );
     await page.goto('/');

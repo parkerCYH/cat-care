@@ -55,6 +55,7 @@ export async function signOut() {
     await fetch(`${API_BASE_URL}/api/v1/auth/logout`, {
       method: 'POST',
       headers: { Authorization: `Bearer ${sessionToken}` },
+      keepalive: true,
     });
   } catch {
     return;
