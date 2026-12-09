@@ -7,8 +7,7 @@ import {
   useGetApiV1CatCareCatsCatIdBowelMovements,
 } from '@/api/generated/cat-care/cat-care';
 import { useCurrentCat } from '@/hooks/useCurrentCat';
-import { useAuthStore } from '@/stores/authStore';
-import { getCurrentUserId } from '@/lib/currentUser';
+import { useCurrentUserId } from '@/lib/currentUser';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { RetryButton } from '@/components/RetryState/RetryButton';
 import { formatStoolType } from '@/lib/stoolType';
@@ -27,8 +26,7 @@ export function BowelDetail() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const { catId, isLoading: isCatLoading } = useCurrentCat();
-  const accessToken = useAuthStore((s) => s.accessToken);
-  const currentUserId = getCurrentUserId(accessToken);
+  const currentUserId = useCurrentUserId();
   const [confirmOpen, setConfirmOpen] = useState(false);
 
   const {

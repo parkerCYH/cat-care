@@ -15,7 +15,7 @@ export async function streamChatMessage(
   content: string,
   onChunk: (chunkText: string) => void,
 ): Promise<{ ok: true } | { ok: false; error: ChatStreamError }> {
-  const { accessToken } = useAuthStore.getState();
+  const { sessionToken } = useAuthStore.getState();
 
   let response: Response;
   try {
@@ -25,7 +25,7 @@ export async function streamChatMessage(
         method: 'POST',
         headers: {
           'content-type': 'application/json',
-          ...(accessToken ? { authorization: `Bearer ${accessToken}` } : {}),
+          ...(sessionToken ? { authorization: `Bearer ${sessionToken}` } : {}),
         },
         body: JSON.stringify({ content }),
       },

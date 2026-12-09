@@ -1,19 +1,14 @@
 import { useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
-import axios from 'axios';
-import { API_BASE_URL, useAuthStore } from '@/stores/authStore';
+import { useAuthStore } from '@/stores/authStore';
+import { loginHousePlayer, LoginRequestError } from '@/lib/session';
 import { REDIRECT_AFTER_LOGIN_KEY } from '@/routes/ProtectedRoute';
 
-interface HousePlayerSession {
-  accessToken: string;
-  refreshToken: string;
-}
-
 function loginErrorMessage(error: unknown) {
-  if (!axios.isAxiosError(error) || !error.response) {
+  if (!(error instanceof LoginRequestError) || error.status === null) {
     return '連不上登入服務,請確認 parker-api 有啟動';
   }
-  switch (error.response.status) {
+  switch (error.status) {
     case 401:
       return '帳號或密碼錯誤';
     case 404:
@@ -37,11 +32,8 @@ export function HousePlayerLoginForm() {
     setSubmitting(true);
     setError(null);
     try {
-      const response = await axios.post<HousePlayerSession>(
-        `${API_BASE_URL}/api/v1/auth/house-player/login`,
-        { email: form.get('email'), password: form.get('password') },
-      );
-      login(response.data);
+      const session = await loginHousePlayer(String(form.get('email')), String(form.get('password')));
+      login(session);
       const redirectTo = sessionStorage.getItem(REDIRECT_AFTER_LOGIN_KEY);
       sessionStorage.removeItem(REDIRECT_AFTER_LOGIN_KEY);
       navigate(redirectTo || '/', { replace: true });

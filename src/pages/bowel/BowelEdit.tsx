@@ -10,8 +10,7 @@ import {
 } from '@/api/generated/cat-care/cat-care';
 import { patchApiV1CatCareCatsCatIdBowelMovementsIdBody } from '@/api/generated-zod/cat-care/cat-care';
 import { useCurrentCat } from '@/hooks/useCurrentCat';
-import { useAuthStore } from '@/stores/authStore';
-import { getCurrentUserId } from '@/lib/currentUser';
+import { useCurrentUserId } from '@/lib/currentUser';
 import { RetryButton } from '@/components/RetryState/RetryButton';
 import { STOOL_TYPE_LABELS } from '@/lib/stoolType';
 import { fromDateTimeLocalValue, toDateTimeLocalValue } from '@/lib/date';
@@ -37,8 +36,7 @@ export function BowelEdit() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const { catId, isLoading: isCatLoading } = useCurrentCat();
-  const accessToken = useAuthStore((s) => s.accessToken);
-  const currentUserId = getCurrentUserId(accessToken);
+  const currentUserId = useCurrentUserId();
 
   const {
     data: records,

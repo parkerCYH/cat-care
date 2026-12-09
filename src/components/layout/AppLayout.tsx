@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { NavLink, Outlet } from 'react-router-dom';
 import { CatSwitcher } from './CatSwitcher';
 import { navItems } from '@/routes/navConfig';
+import { signOut } from '@/lib/session';
 
 /**
  * Hamburger-menu shell (issue #4 resolution): sticky top bar (48–56px) with the cat
@@ -52,6 +53,16 @@ export function AppLayout() {
                 </li>
               ))}
             </ul>
+            <button
+              type="button"
+              onClick={() => {
+                setMenuOpen(false);
+                void signOut();
+              }}
+              className="mt-4 block min-h-[48px] w-full rounded-lg px-3 py-3 text-left text-sm font-medium text-red-600"
+            >
+              登出
+            </button>
           </nav>
         </div>
       )}
