@@ -68,3 +68,11 @@ truth over any cached assumption.
 Phase 0 (this scaffold) intentionally has no real feature pages — home, bowel records,
 weight records, and cat management land in separate tickets/agents (#6–#9), see
 `docs/agents/init-frontend.md` for the split.
+
+## 正式站冒煙
+
+Better Auth 上線後對正式站 parker-api 與 cat-care 的只讀檢查,不進預設 `npm run test:e2e`。
+
+- 指令:`npx playwright test -c playwright.smoke.config.ts --workers=3`
+- 環境變數(都有預設值):`SMOKE_API_URL`(`https://parker-api.vercel.app`)、`SMOKE_CAT_CARE_URL`(`https://cat-care-hazel.vercel.app`)、`SMOKE_API_COMMIT`(有帶就核對 `/health` 的 commit 開頭)。
+- 留下的資料:不建立、不修改任何正式資料。只有未登入的 GET 與亂填 code 的 POST。

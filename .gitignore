@@ -32,3 +32,4 @@ test-results
 playwright-report
 blob-report
 dist-e2e
+test-results-smoke
