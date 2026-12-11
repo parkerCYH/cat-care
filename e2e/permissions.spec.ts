@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { test, expect, loginHousePlayerByApi, signInPageWith } from './support/fixtures';
+import { test, expect, signInPageWith } from './support/fixtures';
 import type { HousePlayer } from './support/fixtures';
 import { apiRequest, createCat, createWeight } from './support/api';
 
@@ -14,7 +14,7 @@ async function secondMember(
   catId: string,
 ) {
   const other = await createPlayer();
-  const otherSession = await loginHousePlayerByApi(other);
+  const otherSession = { sessionToken: other.sessionToken, playerId: other.playerId };
   await apiRequest(session, 'POST', `/cats/${catId}/players`, { email: other.email });
   return { other, otherSession };
 }

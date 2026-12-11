@@ -38,10 +38,6 @@ export function exchangeLoginCode(code: string): Promise<AuthSession> {
   return request;
 }
 
-export function loginHousePlayer(email: string, password: string): Promise<AuthSession> {
-  return postJson<AuthSession>('/api/v1/auth/house-player/login', { email, password });
-}
-
 export function clearSession() {
   useAuthStore.getState().logout();
   queryClient.clear();

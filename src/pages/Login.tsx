@@ -1,5 +1,4 @@
 import { API_BASE_URL } from '@/stores/authStore';
-import { HousePlayerLoginForm } from '@/components/HousePlayerLoginForm';
 
 export function Login() {
   return (
@@ -11,7 +10,6 @@ export function Login() {
       >
         使用 Google 登入
       </a>
-      {import.meta.env.DEV && <HousePlayerLoginForm />}
     </div>
   );
 }

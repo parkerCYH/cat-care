@@ -70,13 +70,10 @@ test.describe('登入回呼頁', () => {
 });
 
 test.describe('登入後的 session', () => {
-  test('House Player 登入後首頁看得到自己的貓', async ({ page, housePlayer, session }) => {
+  test('直接帶入登入狀態後首頁看得到自己的貓', async ({ signedInPage: page, session }) => {
     const { createCat } = await import('./support/api');
     await createCat(session, '首頁的貓');
-    await page.goto('/login');
-    await page.getByLabel('帳號').fill(housePlayer.email);
-    await page.getByLabel('密碼').fill(housePlayer.password);
-    await page.getByRole('button', { name: '測試身份登入' }).click();
+    await page.goto('/');
 
     await expect(page).not.toHaveURL(/\/login/);
     await expect(page.getByText('首頁的貓').first()).toBeVisible();

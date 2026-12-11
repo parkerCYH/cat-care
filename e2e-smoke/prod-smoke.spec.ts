@@ -55,9 +55,10 @@ test.describe('parker-api 正式站', () => {
 
   for (const path of [
     '/api/v1/auth/house-player',
-    '/api/v1/auth/house-player/login',
     '/api/v1/auth/house-player/delete',
+    '/api/v1/admin/house-player',
     '/api/v1/admin/house-player/login-code',
+    '/api/v1/admin/house-player/delete',
   ]) {
     test(`${path} 回 404`, async ({ request }) => {
       const res = await request.post(`${API_URL}${path}`, { headers: JSON_HEADERS, data: {} });
