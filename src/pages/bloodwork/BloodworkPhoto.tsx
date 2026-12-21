@@ -16,13 +16,12 @@ export function BloodworkPhoto() {
   const { catId, isLoading: isCatLoading } = useCurrentCat();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [phase, setPhase] = useState<Phase>('entry');
-  const [job, setJob] = useState<{ catId: string; jobId: string } | null>(null);
+  const [job, setJob] = useState<{ catId: string; jobId: string; deadline: number } | null>(null);
 
   const recognizeMutation = usePostApiV1CatCareCatsCatIdBloodworkRecordsRecognize({
     mutation: {
       onSuccess: ({ jobId }, variables) => {
-        setJob({ catId: variables.catId, jobId });
-        window.setTimeout(() => setPhase('failed'), RECOGNITION_TIMEOUT_MS);
+        setJob({ catId: variables.catId, jobId, deadline: Date.now() + RECOGNITION_TIMEOUT_MS });
       },
       onError: () => setPhase('failed'),
     },
@@ -30,12 +29,18 @@ export function BloodworkPhoto() {
 
   const jobQuery = useGetApiV1CatCareCatsCatIdBloodworkJobsJobId(job?.catId ?? '', job?.jobId ?? '', {
     query: {
-      enabled: !!job && phase === 'processing',
-      refetchInterval: POLL_INTERVAL_MS,
+      enabled: !!job,
+      networkMode: 'always',
+      refetchInterval: ({ state }) => {
+        const isFinished = !!state.data && state.data.status !== 'processing';
+        const isPastDeadline = !!job && Math.max(state.dataUpdatedAt, state.errorUpdatedAt) >= job.deadline;
+        return isFinished || isPastDeadline ? false : POLL_INTERVAL_MS;
+      },
     },
   });
   const jobResult = jobQuery.data;
-  const displayPhase: Phase = jobResult?.status === 'failed' ? 'failed' : phase;
+  const isTimedOut = !!job && Math.max(jobQuery.dataUpdatedAt, jobQuery.errorUpdatedAt) >= job.deadline;
+  const displayPhase: Phase = jobResult?.status === 'failed' || isTimedOut ? 'failed' : phase;
 
   function handleFileChange(event: React.ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];

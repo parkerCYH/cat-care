@@ -156,6 +156,32 @@ test.describe('登入後:血檢', () => {
     await expect(page.getByText('AI 辨識中,請稍候…')).toHaveCount(0);
   });
 
+  test('切到背景超過 90 秒,回到前景查到已成功就開啟草稿', async ({ signedInPage: page, session }) => {
+    const tag = randomUUID().slice(0, 8);
+    const cat = await createCat(session, `血檢背景-${tag}`);
+    const setVisibility = (state: DocumentVisibilityState) =>
+      page.evaluate((value) => {
+        Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => value });
+        window.dispatchEvent(new Event('visibilitychange'));
+      }, state);
+
+    await page.clock.install();
+    await page.goto('/bloodwork/photo');
+    await expect(page.getByText('選擇或拍攝驗血報告照片')).toBeVisible();
+    await setVisibility('hidden');
+    const firstPoll = page.waitForResponse('**/bloodwork-jobs/*');
+    await page.locator('input[type=file]').setInputFiles(fakeImage);
+    await firstPoll;
+    await expect.poll(async () => (await listBloodworkRecords(session, cat.id)).length).toBe(1);
+
+    await page.clock.runFor(95_000);
+    await expect(page).toHaveURL(/\/bloodwork\/photo$/);
+    await expect(page.getByText(failedMessage)).toHaveCount(0);
+
+    await setVisibility('visible');
+    await expect(page).toHaveURL(/\/bloodwork\/[0-9a-f-]{36}$/, { timeout: 30_000 });
+  });
+
   test('照片上傳請求失敗時顯示辨識失敗', async ({ signedInPage: page, session }) => {
     const tag = randomUUID().slice(0, 8);
     await createCat(session, `血檢上傳失敗-${tag}`);
