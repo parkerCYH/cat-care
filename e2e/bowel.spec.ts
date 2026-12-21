@@ -4,10 +4,11 @@ import { createCat, createBowel } from './support/api';
 
 const recordLinks = 'li a[href^="/bowel/"]';
 
+test.use({ timezoneId: 'Asia/Taipei' });
+
 function dateParam(offsetDays: number) {
-  const date = new Date(Date.now() + offsetDays * 86_400_000);
-  const pad = (n: number) => String(n).padStart(2, '0');
-  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+  const taipeiOffsetMs = 8 * 60 * 60 * 1000;
+  return new Date(Date.now() + offsetDays * 86_400_000 + taipeiOffsetMs).toISOString().slice(0, 10);
 }
 
 test.describe('登入後:排便', () => {

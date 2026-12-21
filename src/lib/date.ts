@@ -6,6 +6,11 @@ export function toDateParam(date: Date): string {
   return `${year}-${month}-${day}`;
 }
 
+export function toTaipeiDateParam(dateTimeString: string): string {
+  const taipeiOffsetMs = 8 * 60 * 60 * 1000;
+  return new Date(Date.parse(dateTimeString) + taipeiOffsetMs).toISOString().slice(0, 10);
+}
+
 export function startOfMonth(date: Date): Date {
   return new Date(date.getFullYear(), date.getMonth(), 1);
 }

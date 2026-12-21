@@ -5,7 +5,7 @@ import type { GetApiV1CatCareCatsCatIdBowelMovements200Item } from '@/api/genera
 import { useCurrentCat } from '@/hooks/useCurrentCat';
 import { RetryButton } from '@/components/RetryState/RetryButton';
 import { formatStoolType } from '@/lib/stoolType';
-import { addMonths, endOfMonth, formatTime, isSameDay, startOfMonth, toDateParam } from '@/lib/date';
+import { addMonths, endOfMonth, formatTime, isSameDay, startOfMonth, toDateParam, toTaipeiDateParam } from '@/lib/date';
 
 const WEEKDAY_LABELS = ['日', '一', '二', '三', '四', '五', '六'];
 
@@ -34,7 +34,7 @@ export function BowelCalendar() {
   const recordsByDay = useMemo(() => {
     const map = new Map<string, GetApiV1CatCareCatsCatIdBowelMovements200Item[]>();
     for (const record of records ?? []) {
-      const day = record.recordedAt.slice(0, 10);
+      const day = toTaipeiDateParam(record.recordedAt);
       const existing = map.get(day) ?? [];
       existing.push(record);
       map.set(day, existing);
