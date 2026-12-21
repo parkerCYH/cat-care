@@ -193,4 +193,44 @@ test.describe('登入後:血檢', () => {
 
     await expect(page.getByText(failedMessage)).toBeVisible();
   });
+
+  test('查作業時草稿已被刪掉,導到驗血歷史', async ({ signedInPage: page, session }) => {
+    const tag = randomUUID().slice(0, 8);
+    const cat = await createCat(session, `血檢草稿已刪-${tag}`);
+    let deleted = false;
+
+    await page.route('**/bloodwork-jobs/*', async (route) => {
+      const response = await route.fetch();
+      const job = (await response.json()) as { status: string; bloodworkRecordId: string | null };
+      if (job.status !== 'success' || deleted) {
+        await route.fulfill({ response });
+        return;
+      }
+      await apiRequest(session, 'DELETE', `/cats/${cat.id}/bloodwork-records/${job.bloodworkRecordId}`);
+      deleted = true;
+      const afterDelete = await route.fetch();
+      expect(await afterDelete.json()).toEqual({ status: 'success', bloodworkRecordId: null });
+      await route.fulfill({ response: afterDelete });
+    });
+
+    await startUpload(page);
+    await expect(page).toHaveURL(/\/bloodwork\/table$/, { timeout: 30_000 });
+    expect(deleted).toBe(true);
+  });
+
+  test('狀態查詢一直沒有回應,90 秒後仍顯示失敗訊息', async ({ signedInPage: page, session }) => {
+    test.setTimeout(60_000);
+    const tag = randomUUID().slice(0, 8);
+    await createCat(session, `血檢查詢卡住-${tag}`);
+
+    await page.route('**/bloodwork-jobs/*', () => {});
+    await page.clock.install();
+    const firstPoll = page.waitForRequest('**/bloodwork-jobs/*');
+    await startUpload(page);
+    await firstPoll;
+
+    await page.clock.runFor(120_000);
+    await expect(page.getByText(failedMessage)).toBeVisible({ timeout: 30_000 });
+    await expect(page.getByText('AI 辨識中,請稍候…')).toHaveCount(0);
+  });
 });
