@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
 import {
+  getApiV1CatCareCatsCatIdBloodworkJobsJobId,
   useGetApiV1CatCareCatsCatIdBloodworkJobsJobId,
   usePostApiV1CatCareCatsCatIdBloodworkRecordsRecognize,
 } from '@/api/generated/cat-care/cat-care';
@@ -8,6 +9,7 @@ import { useCurrentCat } from '@/hooks/useCurrentCat';
 
 const POLL_INTERVAL_MS = 2000;
 const RECOGNITION_TIMEOUT_MS = 90_000;
+const STATUS_REQUEST_TIMEOUT_MS = 10_000;
 
 type Phase = 'entry' | 'processing' | 'failed';
 
@@ -31,6 +33,13 @@ export function BloodworkPhoto() {
     query: {
       enabled: !!job,
       networkMode: 'always',
+      retry: false,
+      queryFn: () =>
+        getApiV1CatCareCatsCatIdBloodworkJobsJobId(
+          job?.catId ?? '',
+          job?.jobId ?? '',
+          AbortSignal.timeout(STATUS_REQUEST_TIMEOUT_MS),
+        ),
       refetchInterval: ({ state }) => {
         const isFinished = !!state.data && state.data.status !== 'processing';
         const isPastDeadline = !!job && Math.max(state.dataUpdatedAt, state.errorUpdatedAt) >= job.deadline;
