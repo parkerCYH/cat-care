@@ -51,6 +51,10 @@ import type {
   GetApiV1CatCareCatsCatId401,
   GetApiV1CatCareCatsCatId403,
   GetApiV1CatCareCatsCatId404,
+  GetApiV1CatCareCatsCatIdBloodworkJobsJobId200,
+  GetApiV1CatCareCatsCatIdBloodworkJobsJobId401,
+  GetApiV1CatCareCatsCatIdBloodworkJobsJobId403,
+  GetApiV1CatCareCatsCatIdBloodworkJobsJobId404,
   GetApiV1CatCareCatsCatIdBloodworkRecords200Item,
   GetApiV1CatCareCatsCatIdBloodworkRecords401,
   GetApiV1CatCareCatsCatIdBloodworkRecords403,
@@ -2338,6 +2342,105 @@ export const usePostApiV1CatCareEveCallbackBloodworkRecognitionJobId = <TError =
       return useMutation(mutationOptions, queryClient);
     }
     /**
+ * @summary Get the status of one photo-recognition job (caller must be a member)
+ */
+export const getApiV1CatCareCatsCatIdBloodworkJobsJobId = (
+    catId: string,
+    jobId: string,
+ signal?: AbortSignal
+) => {
+      
+      
+      return customInstance<GetApiV1CatCareCatsCatIdBloodworkJobsJobId200>(
+      {url: `/api/v1/cat-care/cats/${catId}/bloodwork-jobs/${jobId}`, method: 'GET', signal
+    },
+      );
+    }
+  
+
+
+
+export const getGetApiV1CatCareCatsCatIdBloodworkJobsJobIdQueryKey = (catId?: string,
+    jobId?: string,) => {
+    return [
+    `/api/v1/cat-care/cats/${catId}/bloodwork-jobs/${jobId}`
+    ] as const;
+    }
+
+    
+export const getGetApiV1CatCareCatsCatIdBloodworkJobsJobIdQueryOptions = <TData = Awaited<ReturnType<typeof getApiV1CatCareCatsCatIdBloodworkJobsJobId>>, TError = ErrorType<GetApiV1CatCareCatsCatIdBloodworkJobsJobId401 | GetApiV1CatCareCatsCatIdBloodworkJobsJobId403 | GetApiV1CatCareCatsCatIdBloodworkJobsJobId404>>(catId: string,
+    jobId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV1CatCareCatsCatIdBloodworkJobsJobId>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetApiV1CatCareCatsCatIdBloodworkJobsJobIdQueryKey(catId,jobId);
+
+  
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getApiV1CatCareCatsCatIdBloodworkJobsJobId>>> = ({ signal }) => getApiV1CatCareCatsCatIdBloodworkJobsJobId(catId,jobId, signal);
+
+      
+
+      
+
+   return  { queryKey, queryFn, enabled: !!(catId && jobId), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getApiV1CatCareCatsCatIdBloodworkJobsJobId>>, TError, TData> & { queryKey: DataTag<QueryKey, TData> }
+}
+
+export type GetApiV1CatCareCatsCatIdBloodworkJobsJobIdQueryResult = NonNullable<Awaited<ReturnType<typeof getApiV1CatCareCatsCatIdBloodworkJobsJobId>>>
+export type GetApiV1CatCareCatsCatIdBloodworkJobsJobIdQueryError = ErrorType<GetApiV1CatCareCatsCatIdBloodworkJobsJobId401 | GetApiV1CatCareCatsCatIdBloodworkJobsJobId403 | GetApiV1CatCareCatsCatIdBloodworkJobsJobId404>
+
+
+export function useGetApiV1CatCareCatsCatIdBloodworkJobsJobId<TData = Awaited<ReturnType<typeof getApiV1CatCareCatsCatIdBloodworkJobsJobId>>, TError = ErrorType<GetApiV1CatCareCatsCatIdBloodworkJobsJobId401 | GetApiV1CatCareCatsCatIdBloodworkJobsJobId403 | GetApiV1CatCareCatsCatIdBloodworkJobsJobId404>>(
+ catId: string,
+    jobId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV1CatCareCatsCatIdBloodworkJobsJobId>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getApiV1CatCareCatsCatIdBloodworkJobsJobId>>,
+          TError,
+          Awaited<ReturnType<typeof getApiV1CatCareCatsCatIdBloodworkJobsJobId>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> }
+export function useGetApiV1CatCareCatsCatIdBloodworkJobsJobId<TData = Awaited<ReturnType<typeof getApiV1CatCareCatsCatIdBloodworkJobsJobId>>, TError = ErrorType<GetApiV1CatCareCatsCatIdBloodworkJobsJobId401 | GetApiV1CatCareCatsCatIdBloodworkJobsJobId403 | GetApiV1CatCareCatsCatIdBloodworkJobsJobId404>>(
+ catId: string,
+    jobId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV1CatCareCatsCatIdBloodworkJobsJobId>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getApiV1CatCareCatsCatIdBloodworkJobsJobId>>,
+          TError,
+          Awaited<ReturnType<typeof getApiV1CatCareCatsCatIdBloodworkJobsJobId>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> }
+export function useGetApiV1CatCareCatsCatIdBloodworkJobsJobId<TData = Awaited<ReturnType<typeof getApiV1CatCareCatsCatIdBloodworkJobsJobId>>, TError = ErrorType<GetApiV1CatCareCatsCatIdBloodworkJobsJobId401 | GetApiV1CatCareCatsCatIdBloodworkJobsJobId403 | GetApiV1CatCareCatsCatIdBloodworkJobsJobId404>>(
+ catId: string,
+    jobId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV1CatCareCatsCatIdBloodworkJobsJobId>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> }
+/**
+ * @summary Get the status of one photo-recognition job (caller must be a member)
+ */
+
+export function useGetApiV1CatCareCatsCatIdBloodworkJobsJobId<TData = Awaited<ReturnType<typeof getApiV1CatCareCatsCatIdBloodworkJobsJobId>>, TError = ErrorType<GetApiV1CatCareCatsCatIdBloodworkJobsJobId401 | GetApiV1CatCareCatsCatIdBloodworkJobsJobId403 | GetApiV1CatCareCatsCatIdBloodworkJobsJobId404>>(
+ catId: string,
+    jobId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV1CatCareCatsCatIdBloodworkJobsJobId>>, TError, TData>>, }
+ , queryClient?: QueryClient 
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> } {
+
+  const queryOptions = getGetApiV1CatCareCatsCatIdBloodworkJobsJobIdQueryOptions(catId,jobId,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> };
+
+  query.queryKey = queryOptions.queryKey ;
+
+  return query;
+}
+
+
+
+
+/**
  * @summary List the Players (co-caretakers) currently on a cat (caller must be a member)
  */
 export const getApiV1CatCareCatsCatIdPlayers = (

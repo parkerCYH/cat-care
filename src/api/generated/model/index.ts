@@ -286,3 +286,8 @@ export * from './putApiV1CatCareCatsCatIdChipPlayer403';
 export * from './putApiV1CatCareCatsCatIdChipPlayer404';
 export * from './putApiV1CatCareCatsCatIdChipPlayer409';
 export * from './putApiV1CatCareCatsCatIdChipPlayerBody';
+export * from './getApiV1CatCareCatsCatIdBloodworkJobsJobId200';
+export * from './getApiV1CatCareCatsCatIdBloodworkJobsJobId200Status';
+export * from './getApiV1CatCareCatsCatIdBloodworkJobsJobId401';
+export * from './getApiV1CatCareCatsCatIdBloodworkJobsJobId403';
+export * from './getApiV1CatCareCatsCatIdBloodworkJobsJobId404';

@@ -1,61 +1,41 @@
 import { useRef, useState } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
 import {
-  useGetApiV1CatCareCatsCatIdBloodworkRecords,
+  useGetApiV1CatCareCatsCatIdBloodworkJobsJobId,
   usePostApiV1CatCareCatsCatIdBloodworkRecordsRecognize,
 } from '@/api/generated/cat-care/cat-care';
 import { useCurrentCat } from '@/hooks/useCurrentCat';
 
 const POLL_INTERVAL_MS = 2000;
-const POLL_TIMEOUT_MS = 90_000;
-// 用來抵銷 client/server 時鐘誤差,判斷「這筆 draft 是不是這次辨識產生的」時往前留一點餘裕,
-// 避免 job 送出瞬間就有的舊 draft(理論上不該存在,但保守起見不假設列表一定是空的)被誤判。
-const CLOCK_SKEW_BUFFER_MS = 5000;
+const RECOGNITION_TIMEOUT_MS = 90_000;
 
 type Phase = 'entry' | 'processing' | 'failed';
 
-function isPollTimedOut(startedAt: number | null, dataUpdatedAt: number) {
-  return startedAt !== null && dataUpdatedAt - startedAt >= POLL_TIMEOUT_MS;
-}
-
-/**
- * `/bloodwork/photo` — 票 21:把票 12 選定的 UI 變體 A「拍照辨識」分支落地到正式路由,串接
- * 票 20 的 `POST .../recognize` endpoint。沒有任何 push/webhook 機制通知前端辨識完成,只能
- * 在這頁還開著的時候輪詢驗血紀錄列表(票 21 描述裡明確列為可行選項之一),抓到辨識產生的
- * `draft` 紀錄就導去 `/bloodwork/:id`(票 21 擴充過的確認流程)。輪詢逾時或 recognize 本身
- * 就失敗(502 eve 未接受)都當作辨識失敗,導向票 19 的手動填寫入口。
- */
 export function BloodworkPhoto() {
   const navigate = useNavigate();
   const { catId, isLoading: isCatLoading } = useCurrentCat();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [phase, setPhase] = useState<Phase>('entry');
-  const [startedAt, setStartedAt] = useState<number | null>(null);
+  const [job, setJob] = useState<{ catId: string; jobId: string } | null>(null);
 
   const recognizeMutation = usePostApiV1CatCareCatsCatIdBloodworkRecordsRecognize({
     mutation: {
-      onSuccess: () => setStartedAt(Date.now()),
+      onSuccess: ({ jobId }, variables) => {
+        setJob({ catId: variables.catId, jobId });
+        window.setTimeout(() => setPhase('failed'), RECOGNITION_TIMEOUT_MS);
+      },
       onError: () => setPhase('failed'),
     },
   });
 
-  const pollQuery = useGetApiV1CatCareCatsCatIdBloodworkRecords(catId ?? '', undefined, {
+  const jobQuery = useGetApiV1CatCareCatsCatIdBloodworkJobsJobId(job?.catId ?? '', job?.jobId ?? '', {
     query: {
-      enabled: !!catId && phase === 'processing',
-      refetchInterval: (query) =>
-        phase === 'processing' && !isPollTimedOut(startedAt, query.state.dataUpdatedAt) ? POLL_INTERVAL_MS : false,
+      enabled: !!job && phase === 'processing',
+      refetchInterval: POLL_INTERVAL_MS,
     },
   });
-
-  const draft =
-    phase === 'processing' && startedAt
-      ? pollQuery.data?.find(
-          (record) =>
-            record.status === 'draft' && new Date(record.createdAt).getTime() >= startedAt - CLOCK_SKEW_BUFFER_MS,
-        )
-      : undefined;
-  const displayPhase: Phase =
-    phase === 'processing' && isPollTimedOut(startedAt, pollQuery.dataUpdatedAt) ? 'failed' : phase;
+  const jobResult = jobQuery.data;
+  const displayPhase: Phase = jobResult?.status === 'failed' ? 'failed' : phase;
 
   function handleFileChange(event: React.ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];
@@ -66,8 +46,9 @@ export function BloodworkPhoto() {
     recognizeMutation.mutate({ catId, data: { photo: file } });
   }
 
-  if (draft) {
-    return <Navigate to={`/bloodwork/${draft.id}`} replace />;
+  if (jobResult?.status === 'success') {
+    const target = jobResult.bloodworkRecordId ? `/bloodwork/${jobResult.bloodworkRecordId}` : '/bloodwork/table';
+    return <Navigate to={target} replace />;
   }
 
   if (isCatLoading || !catId) {
@@ -97,7 +78,7 @@ export function BloodworkPhoto() {
             🩸
           </div>
           <p className="text-sm font-medium text-[#D85A30]">AI 辨識中,請稍候…</p>
-          <p className="text-xs text-[#D85A30]">可以先離開這頁,稍後回到驗血紀錄查看結果</p>
+          <p className="text-xs text-[#D85A30]">可以先離開這頁,稍後到驗血紀錄查看。如果沒有出現草稿,就是辨識失敗,請重新上傳或手動填寫</p>
         </div>
       )}
 

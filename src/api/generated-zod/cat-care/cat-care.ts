@@ -706,6 +706,19 @@ export const postApiV1CatCareEveCallbackBloodworkRecognitionJobIdResponse = zod.
 })
 
 /**
+ * @summary Get the status of one photo-recognition job (caller must be a member)
+ */
+export const getApiV1CatCareCatsCatIdBloodworkJobsJobIdParams = zod.object({
+  "catId": zod.string(),
+  "jobId": zod.string()
+})
+
+export const getApiV1CatCareCatsCatIdBloodworkJobsJobIdResponse = zod.object({
+  "status": zod.enum(['processing', 'success', 'failed']),
+  "bloodworkRecordId": zod.string().nullable()
+})
+
+/**
  * @summary List the Players (co-caretakers) currently on a cat (caller must be a member)
  */
 export const getApiV1CatCareCatsCatIdPlayersParams = zod.object({

@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
-import { test, expect } from './support/fixtures';
-import { createCat } from './support/api';
+import { test, expect, type HousePlayerSession } from './support/fixtures';
+import { apiRequest, createCat } from './support/api';
+import { API_URL } from './support/local-api';
 import type { Page } from '@playwright/test';
 
 const fakeImage = {
@@ -16,9 +17,30 @@ function valueInput(page: Page, label: string) {
   return page.getByText(label, { exact: true }).locator('xpath=../..').locator('input');
 }
 
-async function uploadFakePhoto(page: Page) {
+const failedMessage = '辨識失敗,請改用手動填寫';
+
+async function startUpload(page: Page) {
   await page.goto('/bloodwork/photo');
   await page.locator('input[type=file]').setInputFiles(fakeImage);
+}
+
+async function recognizePhoto(session: HousePlayerSession, catId: string) {
+  const form = new FormData();
+  form.append('photo', new Blob([fakeImage.buffer], { type: fakeImage.mimeType }), fakeImage.name);
+  const response = await fetch(`${API_URL}/api/v1/cat-care/cats/${catId}/bloodwork-records/recognize`, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${session.sessionToken}` },
+    body: form,
+  });
+  expect(response.status).toBe(202);
+}
+
+function listBloodworkRecords(session: HousePlayerSession, catId: string) {
+  return apiRequest<unknown[]>(session, 'GET', `/cats/${catId}/bloodwork-records`);
+}
+
+async function uploadFakePhoto(page: Page) {
+  await startUpload(page);
   await expect(page).toHaveURL(/\/bloodwork\/[0-9a-f-]{36}$/, { timeout: 30_000 });
 }
 
@@ -76,25 +98,73 @@ test.describe('登入後:血檢', () => {
     await expect(page.getByText('AI 正在分析驗血數據,請稍候…')).toHaveCount(0);
   });
 
-  test('照片辨識一直沒有草稿,逾時後顯示辨識失敗', async ({ signedInPage: page, session }) => {
+  test('照片辨識成功後開啟這次作業的草稿,不會開到別人剛建立的草稿', async ({ signedInPage: page, session }) => {
+    const tag = randomUUID().slice(0, 8);
+    const cat = await createCat(session, `血檢指定草稿-${tag}`);
+    let ownRecordId: string | null = null;
+
+    await page.route('**/bloodwork-jobs/*', async (route) => {
+      const response = await route.fetch();
+      const job = (await response.json()) as { status: string; bloodworkRecordId: string | null };
+      if (job.status === 'success' && !ownRecordId) {
+        ownRecordId = job.bloodworkRecordId;
+        await recognizePhoto(session, cat.id);
+        await expect.poll(async () => (await listBloodworkRecords(session, cat.id)).length).toBe(2);
+      }
+      await route.fulfill({ response });
+    });
+
+    await uploadFakePhoto(page);
+    expect(ownRecordId).not.toBeNull();
+    await expect(page).toHaveURL(new RegExp(`/bloodwork/${ownRecordId}$`));
+  });
+
+  test('辨識作業回失敗時馬上顯示失敗訊息,可前往手動填寫', async ({ signedInPage: page, session }) => {
+    const tag = randomUUID().slice(0, 8);
+    await createCat(session, `血檢失敗-${tag}`);
+
+    await page.route('**/bloodwork-jobs/*', (route) =>
+      route.fulfill({ json: { status: 'failed', bloodworkRecordId: null } }),
+    );
+    await startUpload(page);
+
+    await expect(page.getByText(failedMessage)).toBeVisible({ timeout: 10_000 });
+    await page.getByRole('button', { name: '前往手動填寫' }).click();
+    await expect(page).toHaveURL(/\/bloodwork\/new$/);
+  });
+
+  test('辨識中顯示提示文字,90 秒後仍在辨識中就顯示失敗訊息', async ({ signedInPage: page, session }) => {
     const tag = randomUUID().slice(0, 8);
     await createCat(session, `血檢逾時-${tag}`);
 
-    await page.route('**/bloodwork-records/recognize', (route) =>
-      route.fulfill({ status: 202, contentType: 'application/json', body: '{}' }),
-    );
-    await page.route('**/bloodwork-records', (route) =>
-      route.request().method() === 'GET'
-        ? route.fulfill({ status: 200, contentType: 'application/json', body: '[]' })
-        : route.continue(),
+    await page.route('**/bloodwork-jobs/*', (route) =>
+      route.fulfill({ json: { status: 'processing', bloodworkRecordId: null } }),
     );
     await page.clock.install();
-    await page.goto('/bloodwork/photo');
-    await page.locator('input[type=file]').setInputFiles(fakeImage);
+    const firstPoll = page.waitForResponse('**/bloodwork-jobs/*');
+    await startUpload(page);
+    await firstPoll;
+    await expect(
+      page.getByText('可以先離開這頁,稍後到驗血紀錄查看。如果沒有出現草稿,就是辨識失敗,請重新上傳或手動填寫'),
+    ).toBeVisible();
+
+    await page.clock.runFor(80_000);
     await expect(page.getByText('AI 辨識中,請稍候…')).toBeVisible();
 
-    await page.clock.runFor(100_000);
-    await expect(page.getByText('辨識失敗,請改用手動填寫')).toBeVisible();
+    await page.clock.runFor(20_000);
+    await expect(page.getByText(failedMessage)).toBeVisible();
     await expect(page.getByText('AI 辨識中,請稍候…')).toHaveCount(0);
+  });
+
+  test('照片上傳請求失敗時顯示辨識失敗', async ({ signedInPage: page, session }) => {
+    const tag = randomUUID().slice(0, 8);
+    await createCat(session, `血檢上傳失敗-${tag}`);
+
+    await page.route('**/bloodwork-records/recognize', (route) =>
+      route.fulfill({ status: 502, json: { error: 'eve unavailable' } }),
+    );
+    await startUpload(page);
+
+    await expect(page.getByText(failedMessage)).toBeVisible();
   });
 });
