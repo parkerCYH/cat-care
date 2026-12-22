@@ -33,7 +33,7 @@ export function BloodworkPhoto() {
     query: {
       enabled: !!job,
       networkMode: 'always',
-      retry: false,
+      retry: 1,
       queryFn: () =>
         getApiV1CatCareCatsCatIdBloodworkJobsJobId(
           job?.catId ?? '',

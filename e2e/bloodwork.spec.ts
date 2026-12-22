@@ -182,6 +182,40 @@ test.describe('登入後:血檢', () => {
     await expect(page).toHaveURL(/\/bloodwork\/[0-9a-f-]{36}$/, { timeout: 30_000 });
   });
 
+  test('超過 90 秒回到前景,第一次狀態查詢失敗、重試成功仍開啟草稿', async ({ signedInPage: page, session }) => {
+    const tag = randomUUID().slice(0, 8);
+    const cat = await createCat(session, `血檢回前景斷線-${tag}`);
+    const setVisibility = (state: DocumentVisibilityState) =>
+      page.evaluate((value) => {
+        Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => value });
+        window.dispatchEvent(new Event('visibilitychange'));
+      }, state);
+
+    await page.clock.install();
+    await page.goto('/bloodwork/photo');
+    await expect(page.getByText('選擇或拍攝驗血報告照片')).toBeVisible();
+    await setVisibility('hidden');
+    const firstPoll = page.waitForResponse('**/bloodwork-jobs/*');
+    await page.locator('input[type=file]').setInputFiles(fakeImage);
+    await firstPoll;
+    await expect.poll(async () => (await listBloodworkRecords(session, cat.id)).length).toBe(1);
+    await page.clock.runFor(95_000);
+
+    let aborted = false;
+    await page.route('**/bloodwork-jobs/*', async (route) => {
+      if (aborted || route.request().method() !== 'GET') {
+        await route.continue();
+        return;
+      }
+      aborted = true;
+      await route.abort('internetdisconnected');
+    });
+
+    await setVisibility('visible');
+    await expect(page).toHaveURL(/\/bloodwork\/[0-9a-f-]{36}$/, { timeout: 30_000 });
+    expect(aborted).toBe(true);
+  });
+
   test('照片上傳請求失敗時顯示辨識失敗', async ({ signedInPage: page, session }) => {
     const tag = randomUUID().slice(0, 8);
     await createCat(session, `血檢上傳失敗-${tag}`);
