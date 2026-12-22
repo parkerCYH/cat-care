@@ -74,3 +74,13 @@ export function toDateTimeLocalValue(dateTimeString: string): string {
 export function fromDateTimeLocalValue(value: string): string {
   return new Date(value).toISOString();
 }
+
+const DAY_MS = 86_400_000;
+
+export function toDayNumber(dateParam: string): number {
+  return Date.parse(dateParam) / DAY_MS;
+}
+
+export function fromDayNumber(day: number): string {
+  return new Date(day * DAY_MS).toISOString().slice(0, 10);
+}

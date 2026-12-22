@@ -10,10 +10,8 @@ import { Login } from '@/pages/Login';
 import { AuthCallback } from '@/pages/AuthCallback';
 import { History } from '@/pages/History';
 import { NotFound } from '@/pages/NotFound';
-import { BowelCalendar } from '@/pages/bowel/BowelCalendar';
 import { BowelDetail } from '@/pages/bowel/BowelDetail';
 import { BowelEdit } from '@/pages/bowel/BowelEdit';
-import { WeightChartPage } from '@/pages/weight/WeightChartPage';
 import { WeightDetailPage } from '@/pages/weight/WeightDetailPage';
 import { WeightEditPage } from '@/pages/weight/WeightEditPage';
 import { FluidInjectionDetail } from '@/pages/fluidInjection/FluidInjectionDetail';
@@ -103,7 +101,7 @@ export const router = createBrowserRouter([
       // list view; both are top-level siblings, detail/edit are reached from within.
       {
         path: '/bowel/calendar',
-        element: <BowelCalendar />,
+        element: <Navigate to="/history?view=calendar&type=bowel" replace />,
       },
       {
         path: '/bowel/table',
@@ -120,7 +118,7 @@ export const router = createBrowserRouter([
       // issue #8 — weight history (chart is the default entry point, table is secondary)
       {
         path: '/weight/chart',
-        element: <WeightChartPage />,
+        element: <Navigate to="/history?view=chart&type=weight" replace />,
       },
       {
         path: '/weight/table',

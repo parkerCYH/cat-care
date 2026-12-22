@@ -1,5 +1,5 @@
 import { useCallback } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import {
   getApiV1CatCareCatsCatIdTimeline,
@@ -12,6 +12,9 @@ import { TimelineRow } from '@/components/TimelineRow';
 import { useCurrentCat } from '@/hooks/useCurrentCat';
 import { addDays, formatGroupLabel, toDateParam, toTaipeiDateParam } from '@/lib/date';
 import { TIMELINE_TYPES, type TimelineType } from '@/lib/timeline';
+import { CalendarView } from './history/CalendarView';
+import { ChartView } from './history/ChartView';
+import { useHistoryParams } from './history/useHistoryParams';
 
 const WINDOW_DAYS = 30;
 
@@ -61,12 +64,79 @@ export function History() {
     return <div className="px-4 py-6 text-sm text-gray-500">尚未加入任何貓咪</div>;
   }
 
-  return <Timeline key={catId} catId={catId} />;
+  return <HistoryViews key={catId} catId={catId} />;
 }
 
-function Timeline({ catId }: { catId: string }) {
-  const [searchParams, setSearchParams] = useSearchParams();
+const VIEWS = [
+  { value: 'list', label: '列表' },
+  { value: 'chart', label: '線圖' },
+  { value: 'calendar', label: '月曆' },
+] as const;
+
+function HistoryViews({ catId }: { catId: string }) {
+  const { searchParams, updateParams } = useHistoryParams();
   const filter = FILTERS.find((f) => f.value === searchParams.get('type'))?.value ?? null;
+  const view = VIEWS.find((v) => v.value === searchParams.get('view'))?.value ?? 'list';
+
+  return (
+    <div className="flex flex-col gap-4 px-4 py-4">
+      <h1 className="text-base font-semibold text-gray-900">歷史紀錄</h1>
+
+      <div className="flex gap-1 rounded-xl bg-gray-100 p-1">
+        {VIEWS.map((option) => (
+          <button
+            key={option.value}
+            type="button"
+            aria-pressed={view === option.value}
+            onClick={() => updateParams({ view: option.value === 'list' ? null : option.value })}
+            className={`min-h-10 flex-1 rounded-lg text-sm ${
+              view === option.value ? 'bg-white font-semibold text-gray-900 shadow' : 'text-gray-500'
+            }`}
+          >
+            {option.label}
+          </button>
+        ))}
+      </div>
+
+      <div className="flex gap-1">
+        {FILTERS.map((option) => (
+          <button
+            key={option.label}
+            type="button"
+            aria-pressed={filter === option.value}
+            onClick={() => updateParams({ type: option.value })}
+            className={`min-h-9 flex-1 whitespace-nowrap rounded-full border text-[13px] ${
+              filter === option.value
+                ? 'border-gray-900 bg-gray-900 text-white'
+                : 'border-gray-200 text-gray-700'
+            }`}
+          >
+            {option.label}
+          </button>
+        ))}
+      </div>
+
+      {filter === 'bloodwork' && (
+        <Link
+          to="/bloodwork/table"
+          className="rounded-xl border border-gray-900 py-3 text-center text-sm font-semibold text-gray-900"
+        >
+          請 AI 給建議
+        </Link>
+      )}
+
+      {view === 'chart' ? (
+        <ChartView catId={catId} filter={filter} />
+      ) : view === 'calendar' ? (
+        <CalendarView catId={catId} filter={filter} />
+      ) : (
+        <ListView catId={catId} filter={filter} />
+      )}
+    </div>
+  );
+}
+
+function ListView({ catId, filter }: { catId: string; filter: TimelineType | null }) {
   const today = toTaipeiDateParam(new Date().toISOString());
 
   const { data, isError, isFetching, hasNextPage, fetchNextPage, refetch, isFetchNextPageError } =
@@ -98,38 +168,7 @@ function Timeline({ catId }: { catId: string }) {
   const reachedEnd = !!data && !hasNextPage;
 
   return (
-    <div className="flex flex-col gap-4 px-4 py-4">
-      <h1 className="text-base font-semibold text-gray-900">歷史紀錄</h1>
-
-      <div className="flex gap-1">
-        {FILTERS.map((option) => (
-          <button
-            key={option.label}
-            type="button"
-            aria-pressed={filter === option.value}
-            onClick={() =>
-              setSearchParams(option.value ? { type: option.value } : {}, { replace: true })
-            }
-            className={`min-h-9 flex-1 whitespace-nowrap rounded-full border text-[13px] ${
-              filter === option.value
-                ? 'border-gray-900 bg-gray-900 text-white'
-                : 'border-gray-200 text-gray-700'
-            }`}
-          >
-            {option.label}
-          </button>
-        ))}
-      </div>
-
-      {filter === 'bloodwork' && (
-        <Link
-          to="/bloodwork/table"
-          className="rounded-xl border border-gray-900 py-3 text-center text-sm font-semibold text-gray-900"
-        >
-          請 AI 給建議
-        </Link>
-      )}
-
+    <div className="flex flex-col gap-4">
       {groupByDate(visible).map((group) => (
         <section key={group.label} className="flex flex-col gap-2">
           <h2 className="text-xs font-medium text-gray-500">{group.label}</h2>

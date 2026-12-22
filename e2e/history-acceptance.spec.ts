@@ -286,19 +286,11 @@ test.describe('歷史紀錄驗收', () => {
     }
   });
 
-  test('兩個舊入口連到歷史頁,找不到紀錄的返回連結也是', async ({
+  test('找不到紀錄的返回連結連到歷史頁,選單只留歷史紀錄', async ({
     signedInPage: page,
     session,
   }) => {
     await seedEach(session, 0);
-    for (const [from, type] of [
-      ['/bowel/calendar', 'bowel'],
-      ['/weight/chart', 'weight'],
-    ]) {
-      await page.goto(from);
-      await page.getByRole('link', { name: '查看歷史紀錄' }).click();
-      await expect(page).toHaveURL(new RegExp(`/history\\?type=${type}$`));
-    }
     const missing = randomUUID();
     for (const [from, name, type] of [
       [`/bowel/${missing}`, '回排便歷史', 'bowel'],
@@ -310,8 +302,8 @@ test.describe('歷史紀錄驗收', () => {
       await expect(page).toHaveURL(new RegExp(`/history\\?type=${type}$`));
     }
     await page.getByRole('button', { name: '開啟選單' }).click();
-    await expect(page.getByRole('link', { name: '排便歷史' })).toBeVisible();
-    await expect(page.getByRole('link', { name: '體重歷史' })).toBeVisible();
+    await expect(page.getByRole('link', { name: '排便歷史' })).toHaveCount(0);
+    await expect(page.getByRole('link', { name: '體重歷史' })).toHaveCount(0);
   });
 
   test('390px 寬、長文字與 6 個篩選都不橫向捲動', async ({ signedInPage: page, session }) => {

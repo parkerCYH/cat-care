@@ -1,0 +1,110 @@
+import { keepPreviousData } from '@tanstack/react-query';
+import { useGetApiV1CatCareCatsCatIdTimeline } from '@/api/generated/cat-care/cat-care';
+import { addMonths, endOfMonth, toDateParam, toTaipeiDateParam } from '@/lib/date';
+import { TIMELINE_TYPES, type TimelineType } from '@/lib/timeline';
+import { DayRecords } from './DayRecords';
+import { Legend } from './Legend';
+import { useHistoryParams } from './useHistoryParams';
+
+const WEEKDAYS = ['日', '一', '二', '三', '四', '五', '六'];
+const TYPES = Object.keys(TIMELINE_TYPES) as TimelineType[];
+
+export function CalendarView({ catId, filter }: { catId: string; filter: TimelineType | null }) {
+  const { searchParams, updateParams } = useHistoryParams();
+  const today = toTaipeiDateParam(new Date().toISOString());
+  const thisMonth = today.slice(0, 7);
+  const requested = searchParams.get('month');
+  const month =
+    requested && /^\d{4}-(0[1-9]|1[0-2])$/.test(requested) && requested < thisMonth
+      ? requested
+      : thisMonth;
+  const first = new Date(`${month}-01T00:00:00`);
+  const lastDate = toDateParam(endOfMonth(first));
+  const selected = searchParams.get('day') ?? today;
+
+  const { data, isError, isFetching, refetch } = useGetApiV1CatCareCatsCatIdTimeline(
+    catId,
+    { from: `${month}-01`, to: lastDate < today ? lastDate : today },
+    { query: { placeholderData: keepPreviousData } },
+  );
+  const items = (data?.items ?? []).filter((item) => !filter || item.type === filter);
+
+  function showMonth(delta: number) {
+    updateParams({ month: toDateParam(addMonths(first, delta)).slice(0, 7) });
+  }
+
+  return (
+    <div className="flex flex-col gap-3">
+      <div className="flex items-center justify-between">
+        <button type="button" aria-label="上個月" className="h-10 w-10" onClick={() => showMonth(-1)}>
+          ‹
+        </button>
+        <span className="text-sm font-semibold">
+          {first.getFullYear()} 年 {first.getMonth() + 1} 月
+        </span>
+        <button
+          type="button"
+          aria-label="下個月"
+          className="h-10 w-10 disabled:text-gray-300"
+          disabled={month >= thisMonth}
+          onClick={() => showMonth(1)}
+        >
+          ›
+        </button>
+      </div>
+
+      <div className="grid grid-cols-7 gap-1 text-center">
+        {WEEKDAYS.map((weekday) => (
+          <span key={weekday} className="text-xs text-gray-400">
+            {weekday}
+          </span>
+        ))}
+        {Array.from({ length: first.getDay() }, (_, index) => (
+          <span key={`blank-${index}`} />
+        ))}
+        {Array.from({ length: Number(lastDate.slice(8)) }, (_, index) => {
+          const day = `${month}-${String(index + 1).padStart(2, '0')}`;
+          const records = items.filter((item) => toTaipeiDateParam(item.occurredAt) === day);
+          const isAbnormal = records.some((item) => item.type === 'bowel' && item.isAbnormal);
+          return (
+            <button
+              key={day}
+              type="button"
+              data-day={day}
+              data-abnormal={isAbnormal}
+              aria-pressed={selected === day}
+              disabled={day > today}
+              onClick={() => updateParams({ day })}
+              className={`flex h-12 flex-col items-center justify-center rounded-lg border text-sm disabled:text-gray-300 ${
+                isAbnormal ? 'bg-red-100 font-bold text-red-700' : ''
+              } ${selected === day ? 'border-gray-900' : 'border-transparent'}`}
+            >
+              {index + 1}
+              <span className="flex h-2 gap-0.5">
+                {TYPES.filter((type) => records.some((item) => item.type === type)).map((type) => (
+                  <span
+                    key={type}
+                    data-type={type}
+                    className="h-1.5 w-1.5 rounded-full"
+                    style={{ backgroundColor: TIMELINE_TYPES[type].color }}
+                  />
+                ))}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+
+      <Legend types={TYPES} />
+      <p className="text-xs text-gray-500">紅底表示當天有排便異常</p>
+
+      <DayRecords
+        day={selected}
+        items={items}
+        isError={isError}
+        isFetching={isFetching}
+        onRetry={() => void refetch()}
+      />
+    </div>
+  );
+}

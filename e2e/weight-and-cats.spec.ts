@@ -67,15 +67,4 @@ test.describe('登入後:切換貓咪與體重', () => {
     await expect(page).toHaveURL(new RegExp(`/weight/${record.id}$`));
     await expect(page.getByText('4.25')).toBeVisible();
   });
-
-  test('體重圖表頁畫出圖表', async ({ signedInPage: page, session }) => {
-    const tag = randomUUID().slice(0, 8);
-    const cat = await createCat(session, `圖表-${tag}`);
-    await createWeight(session, cat.id, 4000, `圖一-${tag}`);
-    await createWeight(session, cat.id, 4200, `圖二-${tag}`);
-
-    await page.goto('/weight/chart');
-    await expect(page.locator('.recharts-line-curve')).toBeVisible();
-    await expect(page.locator('.recharts-line-dot').first()).toBeVisible();
-  });
 });
