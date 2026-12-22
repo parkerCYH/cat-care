@@ -50,7 +50,7 @@ test.describe('歷史紀錄', () => {
 
     await page.goto('/history');
     await expect(rows(page)).toHaveText([
-      /4\.37 kg · /,
+      /4\.37kg · /,
       /水便/,
       /毛球/,
       /左側 · 137 ml/,
@@ -90,7 +90,7 @@ test.describe('歷史紀錄', () => {
       ['排便', 'bowel', '水便'],
       ['嘔吐', 'vomit', '毛球'],
       ['點滴', 'fluid', '137 ml'],
-      ['體重', 'weight', '4.37 kg'],
+      ['體重', 'weight', '4.37kg'],
       ['驗血', 'bloodwork', '驗血紀錄'],
     ];
     for (const [label, type, text] of cases) {
@@ -180,9 +180,6 @@ test.describe('歷史紀錄', () => {
 
   test('修改與刪除一筆後歷史頁跟著變', async ({ signedInPage: page, session }) => {
     const { bowel } = await seedAll(session);
-    await page.goto('/history?type=bowel');
-    await rows(page).click();
-    await page.goto('/history?type=bowel');
     await page.goto(`/bowel/${bowel.id}/edit`);
     await page.locator('#stoolType').selectOption('mucous');
     await page.getByRole('button', { name: '儲存' }).click();

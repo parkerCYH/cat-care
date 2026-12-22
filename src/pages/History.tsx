@@ -14,6 +14,7 @@ import { formatSite, formatVolume } from '@/lib/fluidInjection';
 import { formatStoolType } from '@/lib/stoolType';
 import { formatVomitType } from '@/lib/vomit';
 import { WEIGHT_METHOD_LABELS } from '@/lib/weightMethod';
+import { formatKg } from '@/pages/weight/weightShared';
 
 const WINDOW_DAYS = 30;
 
@@ -27,12 +28,10 @@ const TYPES = {
 
 type RecordType = keyof typeof TYPES;
 
-const RECORD_TYPES = Object.keys(TYPES) as RecordType[];
-
-const FILTERS: { value: RecordType | null; label: string }[] = [{ value: null, label: '全部' }];
-for (const value of RECORD_TYPES) {
-  FILTERS.push({ value, label: TYPES[value].label });
-}
+const FILTERS: { value: RecordType | null; label: string }[] = [
+  { value: null, label: '全部' },
+  ...(Object.keys(TYPES) as RecordType[]).map((value) => ({ value, label: TYPES[value].label })),
+];
 
 function windowEndingAt(to: string) {
   return { from: toDateParam(addDays(new Date(`${to}T00:00:00`), 1 - WINDOW_DAYS)), to };
@@ -47,10 +46,7 @@ function summarize(item: TimelineItem): string {
     case 'fluid':
       return `${formatSite(item.site, item.siteOther)} · ${formatVolume(item.volumeMl)}`;
     case 'weight':
-      return [
-        `${(item.weightGrams / 1000).toFixed(2)} kg`,
-        item.method && WEIGHT_METHOD_LABELS[item.method],
-      ]
+      return [formatKg(item.weightGrams), item.method && WEIGHT_METHOD_LABELS[item.method]]
         .filter(Boolean)
         .join(' · ');
     case 'bloodwork':
@@ -203,6 +199,7 @@ function Timeline({ catId }: { catId: string }) {
           <p className="text-sm font-medium text-red-600">載入失敗</p>
           <RetryButton
             onRetry={() => (isFetchNextPageError ? fetchNextPage() : refetch())}
+            isPending={isFetching}
           />
         </div>
       ) : reachedEnd && items.length === 0 ? (

@@ -134,7 +134,6 @@ export const router = createBrowserRouter([
         path: '/weight/:id/edit',
         element: <WeightEditPage />,
       },
-      // 票 04 — 皮下點滴紀錄歷史(單純列表,無 abnormal 篩選需求,不另設日曆檢視)
       {
         path: '/fluid-injection/table',
         element: <Navigate to="/history?type=fluid" replace />,

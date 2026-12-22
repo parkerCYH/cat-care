@@ -92,7 +92,7 @@ export function WeightChartPage() {
     <div className="flex flex-col gap-4 px-4 py-6">
       <div className="flex justify-end">
         <Link to="/history?type=weight" className="text-sm font-medium text-gray-600 underline">
-          查看表格
+          查看歷史紀錄
         </Link>
       </div>
       <div style={{ height: '55vh' }} className="w-full">
