@@ -15,7 +15,7 @@ test.describe('登入後:點滴', () => {
     await page.getByRole('button', { name: '儲存' }).click();
     await expect(page).toHaveURL(/\/$/);
 
-    await page.goto('/fluid-injection/table');
+    await page.goto('/history?type=fluid');
     await expect(page.getByText('137 ml')).toBeVisible();
   });
 

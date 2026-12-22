@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { NavLink, Outlet } from 'react-router-dom';
+import { NavLink, Outlet, ScrollRestoration } from 'react-router-dom';
 import { CatSwitcher } from './CatSwitcher';
 import { navItems } from '@/routes/navConfig';
 import { signOut } from '@/lib/session';
@@ -69,6 +69,7 @@ export function AppLayout() {
 
       <main className="flex-1">
         <Outlet />
+        <ScrollRestoration />
       </main>
     </div>
   );

@@ -100,7 +100,7 @@ export function FluidInjectionEdit() {
     return (
       <div className="flex flex-col items-center gap-3 px-6 py-16 text-center">
         <p className="text-sm text-gray-500">找不到這筆點滴紀錄</p>
-        <Link to="/fluid-injection/table" className="text-sm font-medium text-gray-900 underline">
+        <Link to="/history?type=fluid" className="text-sm font-medium text-gray-900 underline">
           回點滴歷史
         </Link>
       </div>

@@ -91,7 +91,7 @@ export function WeightChartPage() {
   return (
     <div className="flex flex-col gap-4 px-4 py-6">
       <div className="flex justify-end">
-        <Link to="/weight/table" className="text-sm font-medium text-gray-600 underline">
+        <Link to="/history?type=weight" className="text-sm font-medium text-gray-600 underline">
           查看表格
         </Link>
       </div>

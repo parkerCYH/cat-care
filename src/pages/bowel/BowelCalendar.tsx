@@ -78,7 +78,7 @@ export function BowelCalendar() {
     <div className="flex flex-col gap-4 px-4 py-4">
       <div className="flex items-center justify-between">
         <h1 className="text-base font-semibold text-gray-900">排便歷史</h1>
-        <Link to="/bowel/table" className="text-sm font-medium text-gray-600 underline">
+        <Link to="/history?type=bowel" className="text-sm font-medium text-gray-600 underline">
           切換表格檢視
         </Link>
       </div>

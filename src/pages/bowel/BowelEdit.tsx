@@ -84,7 +84,7 @@ export function BowelEdit() {
     return (
       <div className="flex flex-col items-center gap-3 px-4 py-8 text-center">
         <p className="text-sm text-gray-500">找不到這筆紀錄</p>
-        <Link to="/bowel/table" className="text-sm font-medium text-gray-900 underline">
+        <Link to="/history?type=bowel" className="text-sm font-medium text-gray-900 underline">
           回排便歷史
         </Link>
       </div>

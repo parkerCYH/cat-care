@@ -1,4 +1,4 @@
-import { createBrowserRouter } from 'react-router-dom';
+import { createBrowserRouter, Navigate } from 'react-router-dom';
 import { AppLayout } from '@/components/layout/AppLayout';
 import { ProtectedRoute } from './ProtectedRoute';
 import { Home } from '@/pages/Home';
@@ -8,16 +8,14 @@ import { FluidInjectionNew } from '@/pages/FluidInjectionNew';
 import { BloodworkNew } from '@/pages/BloodworkNew';
 import { Login } from '@/pages/Login';
 import { AuthCallback } from '@/pages/AuthCallback';
+import { History } from '@/pages/History';
 import { NotFound } from '@/pages/NotFound';
 import { BowelCalendar } from '@/pages/bowel/BowelCalendar';
-import { BowelTable } from '@/pages/bowel/BowelTable';
 import { BowelDetail } from '@/pages/bowel/BowelDetail';
 import { BowelEdit } from '@/pages/bowel/BowelEdit';
 import { WeightChartPage } from '@/pages/weight/WeightChartPage';
-import { WeightTablePage } from '@/pages/weight/WeightTablePage';
 import { WeightDetailPage } from '@/pages/weight/WeightDetailPage';
 import { WeightEditPage } from '@/pages/weight/WeightEditPage';
-import { FluidInjectionTable } from '@/pages/fluidInjection/FluidInjectionTable';
 import { FluidInjectionDetail } from '@/pages/fluidInjection/FluidInjectionDetail';
 import { FluidInjectionEdit } from '@/pages/fluidInjection/FluidInjectionEdit';
 import { VomitNew } from '@/pages/VomitNew';
@@ -64,6 +62,10 @@ export const router = createBrowserRouter([
         element: <Home />,
       },
       {
+        path: '/history',
+        element: <History />,
+      },
+      {
         path: '/bowel/new',
         element: <BowelNew />,
       },
@@ -105,7 +107,7 @@ export const router = createBrowserRouter([
       },
       {
         path: '/bowel/table',
-        element: <BowelTable />,
+        element: <Navigate to="/history?type=bowel" replace />,
       },
       {
         path: '/bowel/:id',
@@ -122,7 +124,7 @@ export const router = createBrowserRouter([
       },
       {
         path: '/weight/table',
-        element: <WeightTablePage />,
+        element: <Navigate to="/history?type=weight" replace />,
       },
       {
         path: '/weight/:id',
@@ -135,7 +137,7 @@ export const router = createBrowserRouter([
       // 票 04 — 皮下點滴紀錄歷史(單純列表,無 abnormal 篩選需求,不另設日曆檢視)
       {
         path: '/fluid-injection/table',
-        element: <FluidInjectionTable />,
+        element: <Navigate to="/history?type=fluid" replace />,
       },
       {
         path: '/fluid-injection/:id',

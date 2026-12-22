@@ -83,7 +83,7 @@ test.describe('登入後:嘔吐', () => {
     await expect(page.getByText(`說明-${tag}`)).toHaveCount(0);
   });
 
-  test('刪除要先確認,刪掉後回首頁且詳情看不到', async ({ signedInPage: page, session }) => {
+  test('刪除要先確認,刪掉後回歷史頁且詳情看不到', async ({ signedInPage: page, session }) => {
     const tag = randomUUID().slice(0, 8);
     await createCat(session, `嘔吐刪除-${tag}`);
 
@@ -97,7 +97,7 @@ test.describe('登入後:嘔吐', () => {
     await expect(page.getByText('刪除這筆嘔吐紀錄?')).toBeVisible();
     await expect(page).toHaveURL(new RegExp(`/vomit/${id}$`));
     await page.getByRole('button', { name: '刪除' }).last().click();
-    await expect(page).toHaveURL(/\/$/);
+    await expect(page).toHaveURL(/\/history\?type=vomit$/);
 
     await page.goto(`/vomit/${id}`);
     await expect(page.getByText('找不到這筆嘔吐紀錄')).toBeVisible();

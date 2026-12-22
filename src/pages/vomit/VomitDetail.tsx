@@ -35,7 +35,7 @@ export function VomitDetail() {
             queryKey: getGetApiV1CatCareCatsCatIdVomitRecordsQueryKey(catId),
           });
         }
-        navigate('/', { replace: true });
+        navigate('/history?type=vomit', { replace: true });
       },
     },
   });

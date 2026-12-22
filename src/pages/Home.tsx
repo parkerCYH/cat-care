@@ -134,17 +134,17 @@ function HomeContent({
         <SummaryBlock
           rows={bowelRows}
           emptyText="尚無排便紀錄"
-          onClick={() => navigate('/bowel/table')}
+          onClick={() => navigate('/history?type=bowel')}
         />
         <SummaryBlock
           rows={weightRows}
           emptyText="尚無體重紀錄"
-          onClick={() => navigate('/weight/table')}
+          onClick={() => navigate('/history?type=weight')}
         />
         <SummaryBlock
           rows={fluidInjectionRows}
           emptyText="尚無點滴紀錄"
-          onClick={() => navigate('/fluid-injection/table')}
+          onClick={() => navigate('/history?type=fluid')}
         />
       </div>
     </div>

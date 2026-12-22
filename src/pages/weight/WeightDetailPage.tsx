@@ -40,7 +40,7 @@ export function WeightDetailPage() {
             queryKey: getGetApiV1CatCareCatsCatIdWeightRecordsQueryKey(catId),
           });
         }
-        navigate('/weight/table', { replace: true });
+        navigate('/history?type=weight', { replace: true });
       },
     },
   });
@@ -53,7 +53,7 @@ export function WeightDetailPage() {
     return (
       <div className="flex flex-col items-center gap-3 px-6 py-16 text-center">
         <p className="text-sm text-gray-500">找不到這筆體重紀錄</p>
-        <Link to="/weight/table" className="text-sm font-medium text-gray-900 underline">
+        <Link to="/history?type=weight" className="text-sm font-medium text-gray-900 underline">
           回體重歷史
         </Link>
       </div>

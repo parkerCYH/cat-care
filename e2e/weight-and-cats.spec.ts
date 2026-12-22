@@ -10,7 +10,7 @@ test.describe('登入後:切換貓咪與體重', () => {
     await createWeight(session, first.id, 4100, `甲的備註-${tag}`);
     await createWeight(session, second.id, 5200, `乙的備註-${tag}`);
 
-    await page.goto('/weight/table');
+    await page.goto('/history?type=weight');
     await page.getByLabel('切換貓咪').selectOption({ label: first.name });
     await expect(page.getByText('4.1')).toBeVisible();
     await expect(page.getByText('5.2')).toHaveCount(0);
@@ -33,14 +33,14 @@ test.describe('登入後:切換貓咪與體重', () => {
     await page.getByRole('button', { name: '儲存' }).click();
     expect((await saved).ok()).toBe(true);
 
-    await page.goto('/weight/table');
+    await page.goto('/history?type=weight');
     await expect(page.getByText('4.37')).toBeVisible();
   });
 
   test('新增體重頁游標在體重欄,按瀏覽器返回會跳確認框,取消後留在原頁', async ({ signedInPage: page, session }) => {
     await createCat(session, `返回確認-${randomUUID().slice(0, 8)}`);
 
-    await page.goto('/weight/table');
+    await page.goto('/history?type=weight');
     await page.goto('/weight/new');
     await expect(page.getByLabel('體重 (kg)')).toBeFocused();
 

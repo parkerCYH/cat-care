@@ -12,6 +12,7 @@ export interface NavItem {
  */
 export const navItems: NavItem[] = [
   { label: '首頁', path: '/' },
+  { label: '歷史紀錄', path: '/history' },
   // Calendar is the 預設 (default) view per issue #7's resolution — table, detail, and
   // edit are reached from within the calendar view rather than getting their own entries.
   { label: '排便歷史', path: '/bowel/calendar' },
@@ -19,8 +20,6 @@ export const navItems: NavItem[] = [
   // ("拆成 /weight/chart(預設)與 /weight/table"); /weight/table is reached from within
   // the chart page, not the hamburger menu, to keep the menu to one entry per feature.
   { label: '體重歷史', path: '/weight/chart' },
-  { label: '點滴歷史', path: '/fluid-injection/table' },
-  { label: '驗血歷史', path: '/bloodwork/table' },
   // 票 25 — 聊天(票 15 定案:獨立導覽入口,不掛在任何貓咪詳情頁底下)
   { label: '聊天', path: '/chat' },
   { label: '貓咪管理', path: '/cats' },
