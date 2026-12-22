@@ -197,6 +197,25 @@ export const getApiV1AdminCatCareCatsCatIdFluidInjectionsResponseItem = zod.obje
 export const getApiV1AdminCatCareCatsCatIdFluidInjectionsResponse = zod.array(getApiV1AdminCatCareCatsCatIdFluidInjectionsResponseItem)
 
 /**
+ * @summary Gateway: a cat's vomit history (requires admin.catCare.viewAll)
+ */
+export const getApiV1AdminCatCareCatsCatIdVomitRecordsParams = zod.object({
+  "catId": zod.string().uuid()
+})
+
+export const getApiV1AdminCatCareCatsCatIdVomitRecordsResponseItem = zod.object({
+  "id": zod.string().uuid(),
+  "catId": zod.string().uuid(),
+  "recordedBy": zod.string().uuid(),
+  "recordedAt": zod.string(),
+  "vomitType": zod.string(),
+  "vomitTypeOther": zod.string().nullish(),
+  "notes": zod.string().nullish(),
+  "createdAt": zod.string()
+})
+export const getApiV1AdminCatCareCatsCatIdVomitRecordsResponse = zod.array(getApiV1AdminCatCareCatsCatIdVomitRecordsResponseItem)
+
+/**
  * @summary Gateway: Players related to cat-care (have catCare.access or belong to a cat), with profile (requires admin.catCare.viewAll)
  */
 export const getApiV1AdminCatCarePlayersResponseItem = zod.object({

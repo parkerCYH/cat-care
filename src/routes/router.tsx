@@ -20,6 +20,9 @@ import { WeightEditPage } from '@/pages/weight/WeightEditPage';
 import { FluidInjectionTable } from '@/pages/fluidInjection/FluidInjectionTable';
 import { FluidInjectionDetail } from '@/pages/fluidInjection/FluidInjectionDetail';
 import { FluidInjectionEdit } from '@/pages/fluidInjection/FluidInjectionEdit';
+import { VomitNew } from '@/pages/VomitNew';
+import { VomitDetail } from '@/pages/vomit/VomitDetail';
+import { VomitEdit } from '@/pages/vomit/VomitEdit';
 import { BloodworkDetail } from '@/pages/bloodwork/BloodworkDetail';
 import { BloodworkPhoto } from '@/pages/bloodwork/BloodworkPhoto';
 import { BloodworkTable } from '@/pages/bloodwork/BloodworkTable';
@@ -67,6 +70,18 @@ export const router = createBrowserRouter([
       {
         path: '/weight/new',
         element: <WeightNew />,
+      },
+      {
+        path: '/vomit/new',
+        element: <VomitNew />,
+      },
+      {
+        path: '/vomit/:id',
+        element: <VomitDetail />,
+      },
+      {
+        path: '/vomit/:id/edit',
+        element: <VomitEdit />,
       },
       {
         path: '/fluid-injection/new',

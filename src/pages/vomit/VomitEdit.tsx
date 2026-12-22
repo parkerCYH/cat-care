@@ -1,0 +1,203 @@
+import { useMemo } from 'react';
+import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
+import { useQueryClient } from '@tanstack/react-query';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { z } from 'zod';
+import {
+  getGetApiV1CatCareCatsCatIdVomitRecordsQueryKey,
+  usePatchApiV1CatCareCatsCatIdVomitRecordsId,
+  useGetApiV1CatCareCatsCatIdVomitRecords,
+} from '@/api/generated/cat-care/cat-care';
+import { useCurrentCat } from '@/hooks/useCurrentCat';
+import { useCurrentUserId } from '@/lib/currentUser';
+import { RetryButton } from '@/components/RetryState/RetryButton';
+import { VOMIT_TYPE_LABELS, VOMIT_TYPE_OPTIONS } from '@/lib/vomit';
+import { fromDateTimeLocalValue, toDateTimeLocalValue } from '@/lib/date';
+
+const formSchema = z
+  .object({
+    recordedAt: z.string().min(1, '請選擇時間'),
+    vomitType: z.enum(VOMIT_TYPE_OPTIONS as [VomitType, ...VomitType[]], {
+      errorMap: () => ({ message: '請選擇型態' }),
+    }),
+    vomitTypeOther: z.string().optional(),
+    notes: z.string().optional(),
+  })
+  .refine((data) => data.vomitType !== 'other' || !!data.vomitTypeOther?.trim(), {
+    message: '請填寫型態說明',
+    path: ['vomitTypeOther'],
+  });
+
+type VomitType = (typeof VOMIT_TYPE_OPTIONS)[number];
+
+type FormValues = z.infer<typeof formSchema>;
+
+export function VomitEdit() {
+  const { id } = useParams<{ id: string }>();
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
+  const { catId, isLoading: isCatLoading } = useCurrentCat();
+  const currentUserId = useCurrentUserId();
+
+  const { data: records, isLoading } = useGetApiV1CatCareCatsCatIdVomitRecords(catId ?? '', undefined, {
+    query: { enabled: !!catId },
+  });
+
+  const record = useMemo(() => records?.find((item) => item.id === id), [records, id]);
+  const isOwner = !!currentUserId && !!record && record.recordedBy === currentUserId;
+
+  const {
+    register,
+    handleSubmit,
+    watch,
+    setValue,
+    formState: { errors },
+  } = useForm<FormValues>({
+    resolver: zodResolver(formSchema),
+    values: record
+      ? {
+          recordedAt: toDateTimeLocalValue(record.recordedAt),
+          vomitType: record.vomitType,
+          vomitTypeOther: record.vomitTypeOther ?? '',
+          notes: record.notes ?? '',
+        }
+      : undefined,
+  });
+
+  const vomitType = watch('vomitType');
+
+  const patchMutation = usePatchApiV1CatCareCatsCatIdVomitRecordsId({
+    mutation: {
+      onSuccess: () => {
+        if (catId) {
+          queryClient.invalidateQueries({
+            queryKey: getGetApiV1CatCareCatsCatIdVomitRecordsQueryKey(catId),
+          });
+        }
+        navigate('/', { replace: true });
+      },
+    },
+  });
+
+  if (isCatLoading || isLoading) {
+    return <div className="px-4 py-6 text-sm text-gray-500">載入中…</div>;
+  }
+
+  if (!record) {
+    return (
+      <div className="flex flex-col items-center gap-3 px-6 py-16 text-center">
+        <p className="text-sm text-gray-500">找不到這筆嘔吐紀錄</p>
+        <Link to="/" className="text-sm font-medium text-gray-900 underline">
+          回首頁
+        </Link>
+      </div>
+    );
+  }
+
+  if (!isOwner) {
+    return <Navigate to={`/vomit/${record.id}`} replace />;
+  }
+
+  const onSubmit = handleSubmit((values) => {
+    if (!catId || !id) return;
+    patchMutation.mutate({
+      catId,
+      id,
+      data: {
+        recordedAt: fromDateTimeLocalValue(values.recordedAt),
+        vomitType: values.vomitType,
+        vomitTypeOther: values.vomitType === 'other' ? values.vomitTypeOther?.trim() : undefined,
+        notes: values.notes?.trim() ?? '',
+      },
+    });
+  });
+
+  return (
+    <form onSubmit={onSubmit} className="flex flex-col gap-5 px-4 py-6">
+      <h1 className="text-base font-semibold text-gray-900">編輯嘔吐紀錄</h1>
+
+      <div className="flex flex-col gap-1.5">
+        <label htmlFor="vomitType" className="text-sm font-medium text-gray-700">
+          型態
+        </label>
+        <select
+          id="vomitType"
+          {...register('vomitType', {
+            onChange: (event) => {
+              if (event.target.value !== 'other') setValue('vomitTypeOther', '');
+            },
+          })}
+          className="min-h-[44px] rounded-lg border border-gray-300 px-3 text-base"
+        >
+          <option value="" disabled>
+            請選擇
+          </option>
+          {VOMIT_TYPE_OPTIONS.map((option) => (
+            <option key={option} value={option}>
+              {VOMIT_TYPE_LABELS[option]}
+            </option>
+          ))}
+        </select>
+        {errors.vomitType && <p className="text-sm text-red-600">{errors.vomitType.message}</p>}
+        {vomitType === 'other' && (
+          <input
+            type="text"
+            placeholder="請說明型態"
+            {...register('vomitTypeOther')}
+            className="mt-1 rounded-lg border border-gray-300 px-3 py-2.5 text-base"
+          />
+        )}
+        {errors.vomitTypeOther && <p className="text-sm text-red-600">{errors.vomitTypeOther.message}</p>}
+      </div>
+
+      <div className="flex flex-col gap-1">
+        <label htmlFor="recordedAt" className="text-sm font-medium text-gray-700">
+          時間
+        </label>
+        <input
+          id="recordedAt"
+          type="datetime-local"
+          {...register('recordedAt')}
+          className="min-h-[44px] rounded-lg border border-gray-300 px-3 text-base"
+        />
+        {errors.recordedAt && <p className="text-sm text-red-600">{errors.recordedAt.message}</p>}
+      </div>
+
+      <div className="flex flex-col gap-1">
+        <label htmlFor="notes" className="text-sm font-medium text-gray-700">
+          備註
+        </label>
+        <textarea
+          id="notes"
+          {...register('notes')}
+          rows={3}
+          className="rounded-lg border border-gray-300 px-3 py-2 text-sm"
+        />
+      </div>
+
+      {patchMutation.isError && (
+        <div className="flex items-center justify-between">
+          <p className="text-sm font-medium text-red-600">儲存失敗</p>
+          <RetryButton onRetry={() => onSubmit()} isPending={patchMutation.isPending} />
+        </div>
+      )}
+
+      <div className="flex gap-3">
+        <Link
+          to={`/vomit/${record.id}`}
+          className="flex-1 rounded-full border border-gray-200 px-4 py-3 text-center text-sm font-medium text-gray-700"
+        >
+          取消
+        </Link>
+        <button
+          type="submit"
+          disabled={patchMutation.isPending}
+          className="flex-1 rounded-full bg-gray-900 px-4 py-3 text-sm font-medium text-white disabled:opacity-50"
+        >
+          {patchMutation.isPending ? '儲存中…' : '儲存'}
+        </button>
+      </div>
+    </form>
+  );
+}

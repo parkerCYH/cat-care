@@ -342,6 +342,84 @@ export const deleteApiV1CatCareCatsCatIdFluidInjectionsIdParams = zod.object({
 })
 
 /**
+ * @summary Record a vomiting episode for a cat
+ */
+export const postApiV1CatCareCatsCatIdVomitRecordsParams = zod.object({
+  "catId": zod.string().uuid()
+})
+
+
+
+
+export const postApiV1CatCareCatsCatIdVomitRecordsBody = zod.object({
+  "recordedAt": zod.string().datetime({}).optional(),
+  "vomitType": zod.enum(['hairball', 'food', 'liquid', 'bile', 'bloody', 'other']),
+  "vomitTypeOther": zod.string().min(1).optional(),
+  "notes": zod.string().optional()
+})
+
+/**
+ * @summary List vomit history for a cat (optionally filtered by ?from=&to= date range)
+ */
+export const getApiV1CatCareCatsCatIdVomitRecordsParams = zod.object({
+  "catId": zod.string().uuid()
+})
+
+export const getApiV1CatCareCatsCatIdVomitRecordsQueryParams = zod.object({
+  "from": zod.string().date().optional(),
+  "to": zod.string().date().optional()
+})
+
+export const getApiV1CatCareCatsCatIdVomitRecordsResponseItem = zod.object({
+  "id": zod.string().uuid(),
+  "catId": zod.string().uuid(),
+  "recordedBy": zod.string().uuid(),
+  "recordedAt": zod.string(),
+  "vomitType": zod.enum(['hairball', 'food', 'liquid', 'bile', 'bloody', 'other']),
+  "vomitTypeOther": zod.string().nullish(),
+  "notes": zod.string().nullish(),
+  "createdAt": zod.string()
+})
+export const getApiV1CatCareCatsCatIdVomitRecordsResponse = zod.array(getApiV1CatCareCatsCatIdVomitRecordsResponseItem)
+
+/**
+ * @summary Edit a vomit record (only the recording Player may edit)
+ */
+export const patchApiV1CatCareCatsCatIdVomitRecordsIdParams = zod.object({
+  "catId": zod.string().uuid(),
+  "id": zod.string().uuid()
+})
+
+
+
+
+export const patchApiV1CatCareCatsCatIdVomitRecordsIdBody = zod.object({
+  "recordedAt": zod.string().datetime({}).optional(),
+  "vomitType": zod.enum(['hairball', 'food', 'liquid', 'bile', 'bloody', 'other']).optional(),
+  "vomitTypeOther": zod.string().min(1).optional(),
+  "notes": zod.string().optional()
+})
+
+export const patchApiV1CatCareCatsCatIdVomitRecordsIdResponse = zod.object({
+  "id": zod.string().uuid(),
+  "catId": zod.string().uuid(),
+  "recordedBy": zod.string().uuid(),
+  "recordedAt": zod.string(),
+  "vomitType": zod.enum(['hairball', 'food', 'liquid', 'bile', 'bloody', 'other']),
+  "vomitTypeOther": zod.string().nullish(),
+  "notes": zod.string().nullish(),
+  "createdAt": zod.string()
+})
+
+/**
+ * @summary Hard-delete a vomit record (only the recording Player may delete)
+ */
+export const deleteApiV1CatCareCatsCatIdVomitRecordsIdParams = zod.object({
+  "catId": zod.string().uuid(),
+  "id": zod.string().uuid()
+})
+
+/**
  * @summary Manually record a bloodwork report for a cat (always created as confirmed)
  */
 export const postApiV1CatCareCatsCatIdBloodworkRecordsParams = zod.object({
@@ -769,5 +847,52 @@ export const putApiV1CatCareCatsCatIdChipPlayerResponse = zod.object({
   "archivedAt": zod.string().nullish(),
   "chipPlayerId": zod.string().uuid().nullish(),
   "createdAt": zod.string()
+})
+
+/**
+ * @summary List all care records of a cat between ?from= and ?to= (Taipei dates, inclusive), newest first
+ */
+export const getApiV1CatCareCatsCatIdTimelineParams = zod.object({
+  "catId": zod.string().uuid()
+})
+
+export const getApiV1CatCareCatsCatIdTimelineQueryParams = zod.object({
+  "from": zod.string().date(),
+  "to": zod.string().date()
+})
+
+export const getApiV1CatCareCatsCatIdTimelineResponse = zod.object({
+  "items": zod.array(zod.union([zod.object({
+  "id": zod.string().uuid(),
+  "occurredAt": zod.string().datetime({}),
+  "type": zod.enum(['bowel']),
+  "stoolType": zod.enum(['normal', 'hard', 'soft', 'watery', 'bloody', 'mucous']).nullable(),
+  "isAbnormal": zod.boolean()
+}),zod.object({
+  "id": zod.string().uuid(),
+  "occurredAt": zod.string().datetime({}),
+  "type": zod.enum(['vomit']),
+  "vomitType": zod.enum(['hairball', 'food', 'liquid', 'bile', 'bloody', 'other']),
+  "vomitTypeOther": zod.string().nullable()
+}),zod.object({
+  "id": zod.string().uuid(),
+  "occurredAt": zod.string().datetime({}),
+  "type": zod.enum(['fluid']),
+  "site": zod.enum(['left', 'right', 'nape', 'other']),
+  "siteOther": zod.string().nullable(),
+  "volumeMl": zod.number()
+}),zod.object({
+  "id": zod.string().uuid(),
+  "occurredAt": zod.string().datetime({}),
+  "type": zod.enum(['weight']),
+  "weightGrams": zod.number(),
+  "method": zod.enum(['catScale', 'holdAndSubtract', 'other']).nullable()
+}),zod.object({
+  "id": zod.string().uuid(),
+  "occurredAt": zod.string().datetime({}),
+  "type": zod.enum(['bloodwork']),
+  "status": zod.enum(['draft', 'confirmed'])
+})])),
+  "previousDate": zod.string().date().nullable()
 })
 

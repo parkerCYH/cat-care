@@ -106,6 +106,13 @@ function HomeContent({
           記一筆點滴
         </Link>
 
+        <Link
+          to="/vomit/new"
+          className="flex min-h-[72px] w-full items-center rounded-xl border border-gray-900 px-5 py-4 text-lg font-semibold text-gray-900"
+        >
+          記一筆嘔吐
+        </Link>
+
         {/* 票 21 — 拍照辨識為主要入口(比照原型 VariantA 的填色主按鈕),手動填寫(票 19)為次要入口 */}
         <Link
           to="/bloodwork/photo"

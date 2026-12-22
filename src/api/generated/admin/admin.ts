@@ -45,6 +45,10 @@ import type {
   GetApiV1AdminCatCareCatsCatIdFluidInjections401,
   GetApiV1AdminCatCareCatsCatIdFluidInjections403,
   GetApiV1AdminCatCareCatsCatIdFluidInjections404,
+  GetApiV1AdminCatCareCatsCatIdVomitRecords200Item,
+  GetApiV1AdminCatCareCatsCatIdVomitRecords401,
+  GetApiV1AdminCatCareCatsCatIdVomitRecords403,
+  GetApiV1AdminCatCareCatsCatIdVomitRecords404,
   GetApiV1AdminCatCareCatsCatIdWeightRecords200Item,
   GetApiV1AdminCatCareCatsCatIdWeightRecords401,
   GetApiV1AdminCatCareCatsCatIdWeightRecords403,
@@ -999,6 +1003,98 @@ export function useGetApiV1AdminCatCareCatsCatIdFluidInjections<TData = Awaited<
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> } {
 
   const queryOptions = getGetApiV1AdminCatCareCatsCatIdFluidInjectionsQueryOptions(catId,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> };
+
+  query.queryKey = queryOptions.queryKey ;
+
+  return query;
+}
+
+
+
+
+/**
+ * @summary Gateway: a cat's vomit history (requires admin.catCare.viewAll)
+ */
+export const getApiV1AdminCatCareCatsCatIdVomitRecords = (
+    catId: string,
+ signal?: AbortSignal
+) => {
+      
+      
+      return customInstance<GetApiV1AdminCatCareCatsCatIdVomitRecords200Item[]>(
+      {url: `/api/v1/admin/cat-care/cats/${catId}/vomit-records`, method: 'GET', signal
+    },
+      );
+    }
+  
+
+
+
+export const getGetApiV1AdminCatCareCatsCatIdVomitRecordsQueryKey = (catId?: string,) => {
+    return [
+    `/api/v1/admin/cat-care/cats/${catId}/vomit-records`
+    ] as const;
+    }
+
+    
+export const getGetApiV1AdminCatCareCatsCatIdVomitRecordsQueryOptions = <TData = Awaited<ReturnType<typeof getApiV1AdminCatCareCatsCatIdVomitRecords>>, TError = ErrorType<GetApiV1AdminCatCareCatsCatIdVomitRecords401 | GetApiV1AdminCatCareCatsCatIdVomitRecords403 | GetApiV1AdminCatCareCatsCatIdVomitRecords404>>(catId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV1AdminCatCareCatsCatIdVomitRecords>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetApiV1AdminCatCareCatsCatIdVomitRecordsQueryKey(catId);
+
+  
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getApiV1AdminCatCareCatsCatIdVomitRecords>>> = ({ signal }) => getApiV1AdminCatCareCatsCatIdVomitRecords(catId, signal);
+
+      
+
+      
+
+   return  { queryKey, queryFn, enabled: !!(catId), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getApiV1AdminCatCareCatsCatIdVomitRecords>>, TError, TData> & { queryKey: DataTag<QueryKey, TData> }
+}
+
+export type GetApiV1AdminCatCareCatsCatIdVomitRecordsQueryResult = NonNullable<Awaited<ReturnType<typeof getApiV1AdminCatCareCatsCatIdVomitRecords>>>
+export type GetApiV1AdminCatCareCatsCatIdVomitRecordsQueryError = ErrorType<GetApiV1AdminCatCareCatsCatIdVomitRecords401 | GetApiV1AdminCatCareCatsCatIdVomitRecords403 | GetApiV1AdminCatCareCatsCatIdVomitRecords404>
+
+
+export function useGetApiV1AdminCatCareCatsCatIdVomitRecords<TData = Awaited<ReturnType<typeof getApiV1AdminCatCareCatsCatIdVomitRecords>>, TError = ErrorType<GetApiV1AdminCatCareCatsCatIdVomitRecords401 | GetApiV1AdminCatCareCatsCatIdVomitRecords403 | GetApiV1AdminCatCareCatsCatIdVomitRecords404>>(
+ catId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV1AdminCatCareCatsCatIdVomitRecords>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getApiV1AdminCatCareCatsCatIdVomitRecords>>,
+          TError,
+          Awaited<ReturnType<typeof getApiV1AdminCatCareCatsCatIdVomitRecords>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> }
+export function useGetApiV1AdminCatCareCatsCatIdVomitRecords<TData = Awaited<ReturnType<typeof getApiV1AdminCatCareCatsCatIdVomitRecords>>, TError = ErrorType<GetApiV1AdminCatCareCatsCatIdVomitRecords401 | GetApiV1AdminCatCareCatsCatIdVomitRecords403 | GetApiV1AdminCatCareCatsCatIdVomitRecords404>>(
+ catId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV1AdminCatCareCatsCatIdVomitRecords>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getApiV1AdminCatCareCatsCatIdVomitRecords>>,
+          TError,
+          Awaited<ReturnType<typeof getApiV1AdminCatCareCatsCatIdVomitRecords>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> }
+export function useGetApiV1AdminCatCareCatsCatIdVomitRecords<TData = Awaited<ReturnType<typeof getApiV1AdminCatCareCatsCatIdVomitRecords>>, TError = ErrorType<GetApiV1AdminCatCareCatsCatIdVomitRecords401 | GetApiV1AdminCatCareCatsCatIdVomitRecords403 | GetApiV1AdminCatCareCatsCatIdVomitRecords404>>(
+ catId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV1AdminCatCareCatsCatIdVomitRecords>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> }
+/**
+ * @summary Gateway: a cat's vomit history (requires admin.catCare.viewAll)
+ */
+
+export function useGetApiV1AdminCatCareCatsCatIdVomitRecords<TData = Awaited<ReturnType<typeof getApiV1AdminCatCareCatsCatIdVomitRecords>>, TError = ErrorType<GetApiV1AdminCatCareCatsCatIdVomitRecords401 | GetApiV1AdminCatCareCatsCatIdVomitRecords403 | GetApiV1AdminCatCareCatsCatIdVomitRecords404>>(
+ catId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV1AdminCatCareCatsCatIdVomitRecords>>, TError, TData>>, }
+ , queryClient?: QueryClient 
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> } {
+
+  const queryOptions = getGetApiV1AdminCatCareCatsCatIdVomitRecordsQueryOptions(catId,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> };
 
