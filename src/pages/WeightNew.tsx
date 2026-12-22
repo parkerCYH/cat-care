@@ -2,7 +2,12 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useNavigate } from 'react-router-dom';
-import { useGetApiV1CatCareCats, usePostApiV1CatCareCatsCatIdWeightRecords } from '@/api/generated/cat-care/cat-care';
+import { useQueryClient } from '@tanstack/react-query';
+import {
+  getGetApiV1CatCareCatsCatIdTimelineQueryKey,
+  useGetApiV1CatCareCats,
+  usePostApiV1CatCareCatsCatIdWeightRecords,
+} from '@/api/generated/cat-care/cat-care';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { useConfirmBackNavigation } from '@/hooks/useConfirmBackNavigation';
 import { WEIGHT_METHOD_LABELS, WEIGHT_METHOD_OPTIONS, WEIGHT_METHOD_STORAGE_KEY } from '@/lib/weightMethod';
@@ -52,7 +57,16 @@ export function WeightNew() {
 
   const { pendingLeave, confirmLeave, cancelLeave } = useConfirmBackNavigation();
 
-  const mutation = usePostApiV1CatCareCatsCatIdWeightRecords();
+  const queryClient = useQueryClient();
+  const mutation = usePostApiV1CatCareCatsCatIdWeightRecords({
+    mutation: {
+      onSuccess: async (_data, variables) => {
+        const queryKey = getGetApiV1CatCareCatsCatIdTimelineQueryKey(variables.catId);
+        await queryClient.cancelQueries({ queryKey });
+        await queryClient.invalidateQueries({ queryKey });
+      },
+    },
+  });
 
   function onSubmit(values: WeightFormValues) {
     if (!catId) return;
