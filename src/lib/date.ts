@@ -11,10 +11,6 @@ export function toTaipeiDateParam(dateTimeString: string): string {
   return new Date(Date.parse(dateTimeString) + taipeiOffsetMs).toISOString().slice(0, 10);
 }
 
-export function startOfMonth(date: Date): Date {
-  return new Date(date.getFullYear(), date.getMonth(), 1);
-}
-
 export function endOfMonth(date: Date): Date {
   return new Date(date.getFullYear(), date.getMonth() + 1, 0);
 }

@@ -21,10 +21,11 @@ export function CalendarView({ catId, filter }: { catId: string; filter: Timelin
   const first = new Date(`${month}-01T00:00:00`);
   const lastDate = toDateParam(endOfMonth(first));
   const selected = searchParams.get('day') ?? today;
+  const period = { from: `${month}-01`, to: lastDate < today ? lastDate : today };
 
   const { data, isError, isFetching, refetch } = useGetApiV1CatCareCatsCatIdTimeline(
     catId,
-    { from: `${month}-01`, to: lastDate < today ? lastDate : today },
+    period,
     { query: { placeholderData: keepPreviousData } },
   );
   const items = (data?.items ?? []).filter((item) => !filter || item.type === filter);
@@ -98,13 +99,15 @@ export function CalendarView({ catId, filter }: { catId: string; filter: Timelin
       <Legend types={TYPES} />
       <p className="text-xs text-gray-500">紅底表示當天有排便異常</p>
 
-      <DayRecords
-        day={selected}
-        items={items}
-        isError={isError}
-        isFetching={isFetching}
-        onRetry={() => void refetch()}
-      />
+      {selected >= period.from && selected <= period.to && (
+        <DayRecords
+          day={selected}
+          items={items}
+          isError={isError}
+          isFetching={isFetching}
+          onRetry={() => void refetch()}
+        />
+      )}
     </div>
   );
 }

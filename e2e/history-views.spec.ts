@@ -159,6 +159,8 @@ test.describe('歷史頁的線圖與月曆', () => {
     await expect(button(page, '下個月')).toBeDisabled();
     await button(page, '上個月').click();
     await expect(page.getByText('2026 年 11 月')).toBeVisible();
+    await expect(page.getByRole('region', { name: '當天紀錄' })).toHaveCount(0);
+    await expect(page.getByText('這天沒有紀錄')).toHaveCount(0);
     await day('2026-11-15').click();
     await expect(page.getByText('這天沒有紀錄')).toBeVisible();
     await button(page, '下個月').click();
@@ -186,5 +188,18 @@ test.describe('歷史頁的線圖與月曆', () => {
     await page.goto('/history?view=chart');
     await expect(dot(page, 'bowel', '2026-12-21')).toBeVisible();
     await expect(dot(page, 'vomit', '2026-12-10')).toBeVisible();
+  });
+
+  test('網址的期間超出範圍時收回限制內,期間外的那一天不顯示紀錄', async ({
+    signedInPage: page,
+    session,
+  }) => {
+    await seed(session);
+    await open(page, '/history?view=chart&span=1000&end=1000000000&day=2020-01-01');
+    await expect(range(page)).toHaveText('2025-12-22 至 2026-12-21');
+    await expect(dot(page, 'vomit', '2026-12-10')).toBeVisible();
+    await expect(page.getByRole('region', { name: '當天紀錄' })).toHaveCount(0);
+    await page.goto('/history?view=chart&end=-1000000000');
+    await expect(range(page)).toHaveText('1970-01-01 至 1970-01-30');
   });
 });
