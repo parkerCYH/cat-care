@@ -126,6 +126,11 @@ test.describe('歷史頁的線圖與月曆', () => {
     await expect.poll(days).toBeLessThanOrEqual(366);
     expect((await range(page).innerText()).slice(-10) <= '2026-12-21').toBe(true);
     expect(await page.evaluate(() => window.visualViewport!.scale)).toBe(1);
+    await button(page, '1 年').click();
+    await touch(page, [0.2], [0.9]);
+    await expect.poll(async () => (await range(page).innerText()) < '2025-12-01').toBe(true);
+    await expect(dot(page, 'bowel', '2025-06-01')).toHaveCount(1);
+    await expect(page.getByText('載入失敗')).toHaveCount(0);
   });
 
   test('線圖點某一天,進詳情返回後期間與那一天不變', async ({ signedInPage: page, session }) => {

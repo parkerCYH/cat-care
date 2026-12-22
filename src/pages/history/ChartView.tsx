@@ -44,6 +44,10 @@ function viewX(element: Element, clientX: number) {
   return ((clientX - box.left) / box.width) * WIDTH;
 }
 
+function windowEndFor({ span, end }: Range, tomorrow: number) {
+  return Math.min(tomorrow, Math.ceil(end + (MAX_SPAN - span) / 2));
+}
+
 export function ChartView({ catId, filter }: { catId: string; filter: TimelineType | null }) {
   const { searchParams, updateParams } = useHistoryParams();
   const today = toTaipeiDateParam(new Date().toISOString());
@@ -56,10 +60,10 @@ export function ChartView({ catId, filter }: { catId: string; filter: TimelineTy
   }));
   const rangeRef = useRef(range);
 
-  const years = Math.max(1, Math.ceil((tomorrow - Math.floor(range.end - range.span)) / MAX_SPAN));
+  const [windowEnd, setWindowEnd] = useState(() => windowEndFor(range, tomorrow));
   const { data, isError, isFetching, refetch } = useGetApiV1CatCareCatsCatIdTimeline(
     catId,
-    { from: fromDayNumber(tomorrow - years * MAX_SPAN), to: today },
+    { from: fromDayNumber(windowEnd - MAX_SPAN), to: fromDayNumber(windowEnd - 1) },
     { query: { placeholderData: keepPreviousData } },
   );
   const items = data?.items ?? [];
@@ -84,11 +88,16 @@ export function ChartView({ catId, filter }: { catId: string; filter: TimelineTy
   );
 
   const commitRef = useRef(() => {});
-  commitRef.current = () =>
+  commitRef.current = () => {
+    const { span, end } = rangeRef.current;
+    if (Math.floor(end - span) < windowEnd - MAX_SPAN || Math.ceil(end) > windowEnd) {
+      setWindowEnd(windowEndFor(rangeRef.current, tomorrow));
+    }
     updateParams({
       span: String(Math.round(rangeRef.current.span * 100) / 100),
       end: String(Math.round(rangeRef.current.end * 100) / 100),
     });
+  };
 
   const zoom = useCallback(
     (span: number, anchor: number, anchorRatio: number) => {
