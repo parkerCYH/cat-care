@@ -189,6 +189,40 @@ test.describe('首頁驗收', () => {
     await expect(rows(page)).toContainText(['4.56kg']);
   });
 
+  test('首頁首次載入還沒回來時體重才寫入成功,最後仍看得到那一筆', async ({
+    signedInPage: page,
+    session,
+  }) => {
+    await createCat(session, `首載中-${tag()}`);
+    const staleFetched = Promise.withResolvers<void>();
+    const written = Promise.withResolvers<void>();
+    let timelineCalls = 0;
+    await page.route(timelinePattern, async (route) => {
+      timelineCalls += 1;
+      if (timelineCalls > 1) return route.continue();
+      const response = await route.fetch();
+      staleFetched.resolve();
+      await written.promise;
+      await new Promise((resolve) => setTimeout(resolve, 1_000));
+      await route.fulfill({ response }).catch(() => {});
+    });
+    await page.route('**/weight-records', async (route) => {
+      if (route.request().method() === 'POST') await staleFetched.promise;
+      await route.continue();
+    });
+
+    await page.goto('/weight/new');
+    await page.getByRole('spinbutton').fill('4.56');
+    const response = created(page, 'weight-records');
+    await page.getByRole('button', { name: '儲存' }).click();
+    expect((await response).ok()).toBe(true);
+    written.resolve();
+
+    await expect(page).toHaveURL(/\/$/);
+    await expect(rows(page)).toContainText(['4.56kg']);
+    expect(timelineCalls).toBe(2);
+  });
+
   test('載入失敗時 6 顆按鈕都能按,看全部歷史也能進', async ({ signedInPage: page, session }) => {
     test.setTimeout(120_000);
     await createCat(session, `失敗-${tag()}`);
