@@ -197,20 +197,20 @@ test.describe('歷史紀錄驗收', () => {
       await goHome(page);
     };
 
-    await page.getByRole('link', { name: '記一筆排便' }).click();
+    await page.getByRole('link', { name: '排便', exact: true }).click();
     let response = created(page, 'bowel-movements');
     await page.getByRole('button', { name: '儲存' }).click();
     await response;
     await check(1, '排便');
 
-    await page.getByRole('link', { name: '記一筆嘔吐' }).click();
+    await page.getByRole('link', { name: '嘔吐', exact: true }).click();
     await page.getByLabel('型態').selectOption('hairball');
     response = created(page, 'vomit-records');
     await page.getByRole('button', { name: '儲存' }).click();
     await response;
     await check(2, '嘔吐');
 
-    await page.getByRole('link', { name: '記一筆點滴' }).click();
+    await page.getByRole('link', { name: '點滴', exact: true }).click();
     await page.getByRole('button', { name: '左側' }).click();
     await page.getByRole('spinbutton').fill('111');
     await page.locator('select[name="fluidType"]').selectOption('normalSaline');
@@ -219,14 +219,14 @@ test.describe('歷史紀錄驗收', () => {
     await response;
     await check(3, '點滴');
 
-    await page.getByRole('link', { name: '記一筆體重' }).click();
+    await page.getByRole('link', { name: '體重', exact: true }).click();
     await page.getByRole('spinbutton').fill('4.56');
     response = created(page, 'weight-records');
     await page.getByRole('button', { name: '儲存' }).click();
     await response;
     await check(4, '體重');
 
-    await page.getByRole('link', { name: '手動填寫驗血報告' }).click();
+    await page.getByRole('link', { name: '驗血手動', exact: true }).click();
     response = created(page, 'bloodwork-records');
     await page.getByRole('button', { name: '儲存' }).click();
     await response;
@@ -286,20 +286,11 @@ test.describe('歷史紀錄驗收', () => {
     }
   });
 
-  test('首頁摘要與兩個舊入口連到歷史頁,找不到紀錄的返回連結也是', async ({
+  test('兩個舊入口連到歷史頁,找不到紀錄的返回連結也是', async ({
     signedInPage: page,
     session,
   }) => {
     await seedEach(session, 0);
-    for (const [text, type] of [
-      ['偏硬', 'bowel'],
-      ['5.12kg', 'weight'],
-      ['90 ml', 'fluid'],
-    ]) {
-      await page.goto('/');
-      await page.getByText(text).click();
-      await expect(page).toHaveURL(new RegExp(`/history\\?type=${type}$`));
-    }
     for (const [from, type] of [
       ['/bowel/calendar', 'bowel'],
       ['/weight/chart', 'weight'],

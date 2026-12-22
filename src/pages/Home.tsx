@@ -1,31 +1,21 @@
-import { Link, useNavigate } from 'react-router-dom';
-import {
-  useGetApiV1CatCareCatsCatIdBowelMovements,
-  useGetApiV1CatCareCatsCatIdFluidInjections,
-  useGetApiV1CatCareCatsCatIdWeightRecords,
-} from '@/api/generated/cat-care/cat-care';
+import { Link } from 'react-router-dom';
+import { useGetApiV1CatCareCatsCatIdTimeline } from '@/api/generated/cat-care/cat-care';
 import { EmptyState } from '@/components/EmptyState';
 import { RetryButton } from '@/components/RetryState/RetryButton';
-import { STOOL_TYPE_LABELS } from '@/lib/stoolType';
-import { WEIGHT_METHOD_LABELS } from '@/lib/weightMethod';
-import { formatSite, formatVolume } from '@/lib/fluidInjection';
+import { TimelineRow } from '@/components/TimelineRow';
 import { useCurrentCat } from '@/hooks/useCurrentCat';
-import { formatKg } from '@/pages/weight/weightShared';
+import { addDays, toDateParam, toTaipeiDateParam } from '@/lib/date';
 
-/**
- * Home / quick-record page (issue #6 resolution).
- *
- * Layout top to bottom: top bar (rendered by AppLayout, not here) → two full-width quick
- * record buttons → recent-record summary (today/yesterday, latest bowel + latest weight
- * only — max 4 lines).
- *
- * "Current cat" seam (phase-2 integration, issue #10): resolved via the shared
- * `useCurrentCat` hook (backed by `currentCatStore`) rather than fetching `/cats` and
- * picking the first non-archived cat locally — this page also doubles as the "no cats
- * yet" empty-state signal below.
- */
+const QUICK_ACTIONS = [
+  { to: '/bowel/new', icon: '💩', label: '排便' },
+  { to: '/vomit/new', icon: '🤮', label: '嘔吐' },
+  { to: '/fluid-injection/new', icon: '💉', label: '點滴' },
+  { to: '/weight/new', icon: '⚖️', label: '體重' },
+  { to: '/bloodwork/photo', icon: '📷', label: '驗血拍照' },
+  { to: '/bloodwork/new', icon: '✍️', label: '驗血手動' },
+];
+
 export function Home() {
-  const navigate = useNavigate();
   const currentCat = useCurrentCat();
 
   if (currentCat.isLoading) {
@@ -56,250 +46,90 @@ export function Home() {
     );
   }
 
-  return <HomeContent catId={currentCat.catId} navigate={navigate} />;
+  return <HomeContent catId={currentCat.catId} />;
 }
 
-function HomeContent({
-  catId,
-  navigate,
-}: {
-  catId: string;
-  navigate: ReturnType<typeof useNavigate>;
-}) {
-  // Recent-record summary: scope the fetch to the last two calendar days so we don't pull
-  // full history just to show one line each (issue #6: "今天/昨天各只顯示每種類型最新一筆").
-  const today = new Date();
-  const yesterday = new Date(today);
-  yesterday.setDate(yesterday.getDate() - 1);
-  const from = toDateOnly(yesterday);
-  const to = toDateOnly(today);
-
-  const bowelHistoryQuery = useGetApiV1CatCareCatsCatIdBowelMovements(catId, { from, to });
-  const weightHistoryQuery = useGetApiV1CatCareCatsCatIdWeightRecords(catId, { from, to });
-  const fluidInjectionHistoryQuery = useGetApiV1CatCareCatsCatIdFluidInjections(catId, { from, to });
-
-  const bowelRows = buildBowelRows(today, yesterday, bowelHistoryQuery.data);
-  const weightRows = buildWeightRows(today, yesterday, weightHistoryQuery.data);
-  const fluidInjectionRows = buildFluidInjectionRows(today, yesterday, fluidInjectionHistoryQuery.data);
-
+function HomeContent({ catId }: { catId: string }) {
   return (
-    <div className="flex flex-col gap-6 px-4 py-6">
-      <div className="flex flex-col gap-3">
-        <Link
-          to="/bowel/new"
-          className="flex min-h-[72px] w-full items-center rounded-xl bg-gray-900 px-5 py-4 text-lg font-semibold text-white"
-        >
-          記一筆排便
-        </Link>
-
-        <Link
-          to="/weight/new"
-          className="flex min-h-[72px] w-full items-center rounded-xl border border-gray-900 px-5 py-4 text-lg font-semibold text-gray-900"
-        >
-          記一筆體重
-        </Link>
-
-        <Link
-          to="/fluid-injection/new"
-          className="flex min-h-[72px] w-full items-center rounded-xl border border-gray-900 px-5 py-4 text-lg font-semibold text-gray-900"
-        >
-          記一筆點滴
-        </Link>
-
-        <Link
-          to="/vomit/new"
-          className="flex min-h-[72px] w-full items-center rounded-xl border border-gray-900 px-5 py-4 text-lg font-semibold text-gray-900"
-        >
-          記一筆嘔吐
-        </Link>
-
-        {/* 票 21 — 拍照辨識為主要入口(比照原型 VariantA 的填色主按鈕),手動填寫(票 19)為次要入口 */}
-        <Link
-          to="/bloodwork/photo"
-          className="flex min-h-[72px] w-full items-center rounded-xl bg-gray-900 px-5 py-4 text-lg font-semibold text-white"
-        >
-          📷 拍照辨識驗血報告
-        </Link>
-        <Link
-          to="/bloodwork/new"
-          className="flex min-h-[72px] w-full items-center rounded-xl border border-gray-900 px-5 py-4 text-lg font-semibold text-gray-900"
-        >
-          ✍️ 手動填寫驗血報告
-        </Link>
+    <div className="flex flex-col gap-4 px-4 py-4">
+      <div className="grid grid-cols-3 gap-2">
+        {QUICK_ACTIONS.map((action) => (
+          <Link
+            key={action.to}
+            to={action.to}
+            className="flex min-h-14 items-center justify-center gap-1 whitespace-nowrap rounded-xl border border-gray-900 text-sm font-semibold text-gray-900"
+          >
+            <span aria-hidden="true">{action.icon}</span>
+            {action.label}
+          </Link>
+        ))}
       </div>
 
-      <div className="flex flex-col gap-3">
-        <h2 className="text-sm font-medium text-gray-500">最近紀錄</h2>
+      <RecentRecords catId={catId} />
 
-        <SummaryBlock
-          rows={bowelRows}
-          emptyText="尚無排便紀錄"
-          onClick={() => navigate('/history?type=bowel')}
-        />
-        <SummaryBlock
-          rows={weightRows}
-          emptyText="尚無體重紀錄"
-          onClick={() => navigate('/history?type=weight')}
-        />
-        <SummaryBlock
-          rows={fluidInjectionRows}
-          emptyText="尚無點滴紀錄"
-          onClick={() => navigate('/history?type=fluid')}
-        />
-      </div>
+      <Link
+        to="/history"
+        className="flex min-h-12 items-center justify-center text-sm text-gray-600 underline"
+      >
+        看全部歷史
+      </Link>
     </div>
   );
 }
 
-/** One tappable summary card per record type — tapping goes to that type's history list
- * (issue #6: "點擊整個區塊導向對應歷史列表頁"). Split by type rather than one merged card
- * so "corresponding history page" is unambiguous when both today+yesterday rows are shown. */
-function SummaryBlock({
-  rows,
-  emptyText,
-  onClick,
-}: {
-  rows: SummaryRow[];
-  emptyText: string;
-  onClick: () => void;
-}) {
+function RecentRecords({ catId }: { catId: string }) {
+  const to = toTaipeiDateParam(new Date().toISOString());
+  const from = toDateParam(addDays(new Date(`${to}T00:00:00`), -1));
+  const { data, isError, isFetching, refetch } = useGetApiV1CatCareCatsCatIdTimeline(catId, {
+    from,
+    to,
+  });
+
+  if (isError) {
+    return (
+      <div className="flex flex-col items-center gap-2 py-8">
+        <p className="text-sm font-medium text-red-600">載入失敗</p>
+        <RetryButton onRetry={() => refetch()} isPending={isFetching} />
+      </div>
+    );
+  }
+
+  if (!data) {
+    return <p className="py-6 text-center text-sm text-gray-400">載入中…</p>;
+  }
+
+  const days = [
+    { label: '今天', date: to },
+    { label: '昨天', date: from },
+  ].map((day) => ({
+    ...day,
+    items: data.items.filter((item) => toTaipeiDateParam(item.occurredAt) === day.date),
+  }));
+
+  if (days.every((day) => day.items.length === 0)) {
+    return <p className="py-6 text-center text-sm text-gray-400">今天和昨天還沒有紀錄</p>;
+  }
+
   return (
-    <button
-      type="button"
-      onClick={onClick}
-      className="flex flex-col gap-1.5 rounded-xl border border-gray-100 bg-gray-50 p-4 text-left"
-    >
-      {rows.length === 0 ? (
-        <p className="text-sm text-gray-400">{emptyText}</p>
-      ) : (
-        rows.map((row) => (
-          <div key={row.key} className="flex items-center gap-2 text-sm">
-            <span aria-hidden="true">{row.icon}</span>
-            <span className="text-gray-500">{row.time}</span>
-            <span className={row.abnormal ? 'font-medium text-red-600' : 'text-gray-900'}>
-              {row.label}
-            </span>
-          </div>
-        ))
-      )}
-    </button>
+    <>
+      {days.map((day) => (
+        <section key={day.label} className="flex flex-col gap-2">
+          <h2 className="text-xs font-medium text-gray-500">
+            {day.label} {day.date}
+          </h2>
+          {day.items.length === 0 ? (
+            <p className="py-2 text-center text-sm text-gray-400">當天無紀錄</p>
+          ) : (
+            <ul className="flex flex-col gap-2">
+              {day.items.map((item) => (
+                <li key={`${item.type}-${item.id}`}>
+                  <TimelineRow item={item} />
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      ))}
+    </>
   );
-}
-
-function toDateOnly(date: Date): string {
-  const pad = (n: number) => String(n).padStart(2, '0');
-  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
-}
-
-function isSameDay(a: Date, b: Date): boolean {
-  return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
-}
-
-function formatTime(iso: string): string {
-  const d = new Date(iso);
-  const pad = (n: number) => String(n).padStart(2, '0');
-  return `${pad(d.getHours())}:${pad(d.getMinutes())}`;
-}
-
-interface SummaryRow {
-  key: string;
-  icon: string;
-  time: string;
-  label: string;
-  abnormal: boolean;
-}
-
-function buildBowelRows(
-  today: Date,
-  yesterday: Date,
-  records: { recordedAt: string; stoolType?: string | null; isAbnormal: boolean }[] | undefined,
-): SummaryRow[] {
-  const rows: SummaryRow[] = [];
-
-  for (const [dayLabel, day] of [
-    ['今天', today],
-    ['昨天', yesterday],
-  ] as const) {
-    const latest = (records ?? [])
-      .filter((r) => isSameDay(new Date(r.recordedAt), day))
-      .sort((a, b) => new Date(b.recordedAt).getTime() - new Date(a.recordedAt).getTime())[0];
-
-    if (!latest) continue;
-
-    const stoolLabel = latest.stoolType
-      ? STOOL_TYPE_LABELS[latest.stoolType as keyof typeof STOOL_TYPE_LABELS]
-      : '未紀錄形狀';
-    rows.push({
-      key: `bowel-${dayLabel}`,
-      icon: '💩',
-      time: `${dayLabel} ${formatTime(latest.recordedAt)}`,
-      label: `${stoolLabel}${latest.isAbnormal ? '(異常)' : ''}`,
-      abnormal: latest.isAbnormal,
-    });
-  }
-
-  return rows;
-}
-
-function buildWeightRows(
-  today: Date,
-  yesterday: Date,
-  records: { measuredAt: string; weightGrams: number; method?: string | null }[] | undefined,
-): SummaryRow[] {
-  const rows: SummaryRow[] = [];
-
-  for (const [dayLabel, day] of [
-    ['今天', today],
-    ['昨天', yesterday],
-  ] as const) {
-    const latest = (records ?? [])
-      .filter((r) => isSameDay(new Date(r.measuredAt), day))
-      .sort((a, b) => new Date(b.measuredAt).getTime() - new Date(a.measuredAt).getTime())[0];
-
-    if (!latest) continue;
-
-    const methodLabel = latest.method
-      ? WEIGHT_METHOD_LABELS[latest.method as keyof typeof WEIGHT_METHOD_LABELS]
-      : '';
-    rows.push({
-      key: `weight-${dayLabel}`,
-      icon: '⚖️',
-      time: `${dayLabel} ${formatTime(latest.measuredAt)}`,
-      label: `${formatKg(latest.weightGrams)}${methodLabel ? ` · ${methodLabel}` : ''}`,
-      abnormal: false,
-    });
-  }
-
-  return rows;
-}
-
-function buildFluidInjectionRows(
-  today: Date,
-  yesterday: Date,
-  records:
-    | { injectedAt: string; site: string; siteOther?: string | null; volumeMl: number }[]
-    | undefined,
-): SummaryRow[] {
-  const rows: SummaryRow[] = [];
-
-  for (const [dayLabel, day] of [
-    ['今天', today],
-    ['昨天', yesterday],
-  ] as const) {
-    const latest = (records ?? [])
-      .filter((r) => isSameDay(new Date(r.injectedAt), day))
-      .sort((a, b) => new Date(b.injectedAt).getTime() - new Date(a.injectedAt).getTime())[0];
-
-    if (!latest) continue;
-
-    rows.push({
-      key: `fluid-injection-${dayLabel}`,
-      icon: '💉',
-      time: `${dayLabel} ${formatTime(latest.injectedAt)}`,
-      label: `${formatSite(latest.site as Parameters<typeof formatSite>[0], latest.siteOther)} · ${formatVolume(latest.volumeMl)}`,
-      abnormal: false,
-    });
-  }
-
-  return rows;
 }

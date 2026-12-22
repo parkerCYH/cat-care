@@ -19,7 +19,7 @@ test.describe('登入後:嘔吐', () => {
     await createCat(session, `嘔吐新增-${tag}`);
 
     await page.goto('/');
-    await page.getByRole('link', { name: '記一筆嘔吐' }).click();
+    await page.getByRole('link', { name: '嘔吐', exact: true }).click();
     await expect(page.getByLabel('型態')).toHaveValue('');
     await expect(page.getByLabel('時間')).not.toHaveValue('');
     await page.getByLabel('型態').selectOption({ label: '透明液體或泡沫' });
@@ -259,7 +259,7 @@ test.describe('登入後:嘔吐', () => {
     await createCat(session, `嘔吐首頁-${randomUUID().slice(0, 8)}`);
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/');
-    await expect(page.getByRole('link', { name: '記一筆嘔吐' })).toBeVisible();
+    await expect(page.getByRole('link', { name: '嘔吐', exact: true })).toBeVisible();
     const overflow = await page.evaluate(
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
     );

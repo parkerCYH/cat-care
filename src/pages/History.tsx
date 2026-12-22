@@ -8,50 +8,23 @@ import {
 import type { GetApiV1CatCareCatsCatIdTimeline200ItemsItem as TimelineItem } from '@/api/generated/model';
 import { EmptyState } from '@/components/EmptyState';
 import { RetryButton } from '@/components/RetryState/RetryButton';
+import { TimelineRow } from '@/components/TimelineRow';
 import { useCurrentCat } from '@/hooks/useCurrentCat';
-import { addDays, formatGroupLabel, formatTime, toDateParam, toTaipeiDateParam } from '@/lib/date';
-import { formatSite, formatVolume } from '@/lib/fluidInjection';
-import { formatStoolType } from '@/lib/stoolType';
-import { formatVomitType } from '@/lib/vomit';
-import { WEIGHT_METHOD_LABELS } from '@/lib/weightMethod';
-import { formatKg } from '@/pages/weight/weightShared';
+import { addDays, formatGroupLabel, toDateParam, toTaipeiDateParam } from '@/lib/date';
+import { TIMELINE_TYPES, type TimelineType } from '@/lib/timeline';
 
 const WINDOW_DAYS = 30;
 
-const TYPES = {
-  bowel: { label: '排便', icon: '💩', path: '/bowel' },
-  vomit: { label: '嘔吐', icon: '🤮', path: '/vomit' },
-  fluid: { label: '點滴', icon: '💉', path: '/fluid-injection' },
-  weight: { label: '體重', icon: '⚖️', path: '/weight' },
-  bloodwork: { label: '驗血', icon: '🩸', path: '/bloodwork' },
-} as const;
-
-type RecordType = keyof typeof TYPES;
-
-const FILTERS: { value: RecordType | null; label: string }[] = [
+const FILTERS: { value: TimelineType | null; label: string }[] = [
   { value: null, label: '全部' },
-  ...(Object.keys(TYPES) as RecordType[]).map((value) => ({ value, label: TYPES[value].label })),
+  ...(Object.keys(TIMELINE_TYPES) as TimelineType[]).map((value) => ({
+    value,
+    label: TIMELINE_TYPES[value].label,
+  })),
 ];
 
 function windowEndingAt(to: string) {
   return { from: toDateParam(addDays(new Date(`${to}T00:00:00`), 1 - WINDOW_DAYS)), to };
-}
-
-function summarize(item: TimelineItem): string {
-  switch (item.type) {
-    case 'bowel':
-      return formatStoolType(item.stoolType);
-    case 'vomit':
-      return formatVomitType(item.vomitType, item.vomitTypeOther);
-    case 'fluid':
-      return `${formatSite(item.site, item.siteOther)} · ${formatVolume(item.volumeMl)}`;
-    case 'weight':
-      return [formatKg(item.weightGrams), item.method && WEIGHT_METHOD_LABELS[item.method]]
-        .filter(Boolean)
-        .join(' · ');
-    case 'bloodwork':
-      return item.status === 'draft' ? '拍照辨識結果' : '驗血紀錄';
-  }
 }
 
 function groupByDate(items: TimelineItem[]) {
@@ -163,31 +136,7 @@ function Timeline({ catId }: { catId: string }) {
           <ul className="flex flex-col gap-2">
             {group.items.map((item) => (
               <li key={`${item.type}-${item.id}`}>
-                <Link
-                  to={`${TYPES[item.type].path}/${item.id}`}
-                  className="flex min-h-12 items-center gap-2 rounded-xl border border-gray-100 bg-gray-50 px-3 py-2"
-                >
-                  <span role="img" aria-label={TYPES[item.type].label}>
-                    {TYPES[item.type].icon}
-                  </span>
-                  <span className="text-sm tabular-nums text-gray-500">
-                    {formatTime(item.occurredAt)}
-                  </span>
-                  <span
-                    className={`min-w-0 flex-1 truncate text-sm ${
-                      item.type === 'bowel' && item.isAbnormal
-                        ? 'font-semibold text-red-600'
-                        : 'text-gray-900'
-                    }`}
-                  >
-                    {summarize(item)}
-                  </span>
-                  {item.type === 'bloodwork' && item.status === 'draft' && (
-                    <span className="shrink-0 rounded-md bg-amber-100 px-1.5 text-xs text-amber-800">
-                      待確認
-                    </span>
-                  )}
-                </Link>
+                <TimelineRow item={item} />
               </li>
             ))}
           </ul>
