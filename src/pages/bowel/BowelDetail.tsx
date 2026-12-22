@@ -11,6 +11,7 @@ import { useCurrentUserId } from '@/lib/currentUser';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { RetryButton } from '@/components/RetryState/RetryButton';
 import { formatStoolType } from '@/lib/stoolType';
+import { formatDateTime } from '@/lib/date';
 
 /**
  * /bowel/:id — single record detail. No single-record GET exists on the backend (only
@@ -83,7 +84,6 @@ export function BowelDetail() {
     );
   }
 
-  const recordedAt = new Date(record.recordedAt);
 
   return (
     <div className="flex flex-col gap-5 px-4 py-4">
@@ -101,10 +101,7 @@ export function BowelDetail() {
         <div className="flex justify-between px-4 py-3">
           <dt className="text-sm text-gray-500">時間</dt>
           <dd className="text-sm text-gray-900">
-            {recordedAt.getFullYear()}/{String(recordedAt.getMonth() + 1).padStart(2, '0')}/
-            {String(recordedAt.getDate()).padStart(2, '0')}{' '}
-            {String(recordedAt.getHours()).padStart(2, '0')}:
-            {String(recordedAt.getMinutes()).padStart(2, '0')}
+            {formatDateTime(record.recordedAt)}
           </dd>
         </div>
         <div className="flex justify-between px-4 py-3">

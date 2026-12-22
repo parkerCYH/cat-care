@@ -11,6 +11,7 @@ import { RetryButton } from '@/components/RetryState/RetryButton';
 import { useCurrentCat } from '@/hooks/useCurrentCat';
 import { useCurrentUserId } from '@/lib/currentUser';
 import { formatFluidType, formatSite, formatVolume } from '@/lib/fluidInjection';
+import { formatDateTime } from '@/lib/date';
 
 /**
  * `/fluid-injection/:id` — 沒有單筆 GET 端點(比照 weight/bowel),從列表查詢的快取結果中找出對應紀錄。
@@ -59,7 +60,6 @@ export function FluidInjectionDetail() {
   }
 
   const isOwner = !!currentUserId && record.injectedBy === currentUserId;
-  const injectedAt = new Date(record.injectedAt);
 
   return (
     <div className="flex flex-col gap-6 px-4 py-6">
@@ -67,9 +67,7 @@ export function FluidInjectionDetail() {
         <div>
           <dt className="text-xs text-gray-500">時間</dt>
           <dd className="text-base text-gray-900">
-            {injectedAt.getFullYear()}/{String(injectedAt.getMonth() + 1).padStart(2, '0')}/
-            {String(injectedAt.getDate()).padStart(2, '0')} {String(injectedAt.getHours()).padStart(2, '0')}:
-            {String(injectedAt.getMinutes()).padStart(2, '0')}
+            {formatDateTime(record.injectedAt)}
           </dd>
         </div>
         <div>

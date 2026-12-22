@@ -11,6 +11,7 @@ import { RetryButton } from '@/components/RetryState/RetryButton';
 import { useCurrentCat } from '@/hooks/useCurrentCat';
 import { useCurrentUserId } from '@/lib/currentUser';
 import { formatVomitType } from '@/lib/vomit';
+import { formatDateTime } from '@/lib/date';
 
 export function VomitDetail() {
   const { id } = useParams<{ id: string }>();
@@ -55,7 +56,6 @@ export function VomitDetail() {
   }
 
   const isOwner = !!currentUserId && record.recordedBy === currentUserId;
-  const recordedAt = new Date(record.recordedAt);
 
   return (
     <div className="flex flex-col gap-6 px-4 py-6">
@@ -69,9 +69,7 @@ export function VomitDetail() {
         <div>
           <dt className="text-xs text-gray-500">時間</dt>
           <dd className="text-base text-gray-900">
-            {recordedAt.getFullYear()}/{String(recordedAt.getMonth() + 1).padStart(2, '0')}/
-            {String(recordedAt.getDate()).padStart(2, '0')} {String(recordedAt.getHours()).padStart(2, '0')}:
-            {String(recordedAt.getMinutes()).padStart(2, '0')}
+            {formatDateTime(record.recordedAt)}
           </dd>
         </div>
         {record.notes && (

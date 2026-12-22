@@ -16,6 +16,7 @@ import { RetryButton } from '@/components/RetryState/RetryButton';
 import { useCurrentCat } from '@/hooks/useCurrentCat';
 import { useCurrentUserId } from '@/lib/currentUser';
 import { BIOCHEM_FIELDS, BLOODWORK_FIELDS, CBC_FIELDS, formatBloodworkValue, type BloodworkField } from '@/lib/bloodwork';
+import { formatDateTime } from '@/lib/date';
 
 // 比照票 19 BloodworkNew 的作法:空字串代表沒填,轉成 undefined 避免 z.coerce.number() 把它
 // 強制轉成 0。
@@ -115,7 +116,6 @@ export function BloodworkDetail() {
     );
   }
 
-  const recordedAt = new Date(record.recordedAt);
   const fieldMode = isDraft && isOwner ? mode : 'readonly';
 
   const onConfirm = handleSubmit((values) => {
@@ -130,9 +130,7 @@ export function BloodworkDetail() {
         <div>
           <p className="text-xs text-gray-500">檢驗日期</p>
           <p className="text-base text-gray-900">
-            {recordedAt.getFullYear()}/{String(recordedAt.getMonth() + 1).padStart(2, '0')}/
-            {String(recordedAt.getDate()).padStart(2, '0')} {String(recordedAt.getHours()).padStart(2, '0')}:
-            {String(recordedAt.getMinutes()).padStart(2, '0')}
+            {formatDateTime(record.recordedAt)}
           </p>
         </div>
         <div className="flex items-center gap-2">

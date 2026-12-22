@@ -4,6 +4,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
+import { PostApiV1CatCareCatsCatIdVomitRecordsBodyVomitType } from '@/api/generated/model';
 import {
   getGetApiV1CatCareCatsCatIdVomitRecordsQueryKey,
   usePatchApiV1CatCareCatsCatIdVomitRecordsId,
@@ -18,7 +19,7 @@ import { fromDateTimeLocalValue, toDateTimeLocalValue } from '@/lib/date';
 const formSchema = z
   .object({
     recordedAt: z.string().min(1, '請選擇時間'),
-    vomitType: z.enum(VOMIT_TYPE_OPTIONS as [VomitType, ...VomitType[]], {
+    vomitType: z.nativeEnum(PostApiV1CatCareCatsCatIdVomitRecordsBodyVomitType, {
       errorMap: () => ({ message: '請選擇型態' }),
     }),
     vomitTypeOther: z.string().optional(),
@@ -28,8 +29,6 @@ const formSchema = z
     message: '請填寫型態說明',
     path: ['vomitTypeOther'],
   });
-
-type VomitType = (typeof VOMIT_TYPE_OPTIONS)[number];
 
 type FormValues = z.infer<typeof formSchema>;
 

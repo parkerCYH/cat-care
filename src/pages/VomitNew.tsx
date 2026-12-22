@@ -1,18 +1,19 @@
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
+import { PostApiV1CatCareCatsCatIdVomitRecordsBodyVomitType } from '@/api/generated/model';
 import { useNavigate } from 'react-router-dom';
 import { usePostApiV1CatCareCatsCatIdVomitRecords } from '@/api/generated/cat-care/cat-care';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { useConfirmBackNavigation } from '@/hooks/useConfirmBackNavigation';
 import { useCurrentCat } from '@/hooks/useCurrentCat';
 import { VOMIT_TYPE_LABELS, VOMIT_TYPE_OPTIONS } from '@/lib/vomit';
-import { toDateTimeLocalValue } from '@/lib/date';
+import { toDateTimeLocalValue, fromDateTimeLocalValue } from '@/lib/date';
 
 const formSchema = z
   .object({
     recordedAt: z.string().min(1, '請選擇時間'),
-    vomitType: z.enum(VOMIT_TYPE_OPTIONS as [VomitType, ...VomitType[]], {
+    vomitType: z.nativeEnum(PostApiV1CatCareCatsCatIdVomitRecordsBodyVomitType, {
       errorMap: () => ({ message: '請選擇型態' }),
     }),
     vomitTypeOther: z.string().optional(),
@@ -22,8 +23,6 @@ const formSchema = z
     message: '請填寫型態說明',
     path: ['vomitTypeOther'],
   });
-
-type VomitType = (typeof VOMIT_TYPE_OPTIONS)[number];
 
 type FormValues = z.infer<typeof formSchema>;
 
@@ -60,7 +59,7 @@ export function VomitNew() {
     mutation.mutate({
       catId,
       data: {
-        recordedAt: new Date(values.recordedAt).toISOString(),
+        recordedAt: fromDateTimeLocalValue(values.recordedAt),
         vomitType: values.vomitType,
         vomitTypeOther: values.vomitType === 'other' ? values.vomitTypeOther?.trim() : undefined,
         notes: values.notes?.trim() || undefined,

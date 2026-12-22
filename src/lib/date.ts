@@ -54,6 +54,13 @@ export function formatTime(dateTimeString: string): string {
   return `${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`;
 }
 
+export function formatDateTime(dateTimeString: string): string {
+  const date = new Date(dateTimeString);
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${date.getFullYear()}/${month}/${day} ${formatTime(dateTimeString)}`;
+}
+
 /** Converts an ISO datetime string to the local `YYYY-MM-DDTHH:mm` value a `datetime-local` input expects. */
 export function toDateTimeLocalValue(dateTimeString: string): string {
   const date = new Date(dateTimeString);
