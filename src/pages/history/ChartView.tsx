@@ -2,7 +2,8 @@ import { keepPreviousData } from '@tanstack/react-query';
 import { useGetApiV1CatCareCatsCatIdTimeline } from '@/api/generated/cat-care/cat-care';
 import { fromDayNumber, toDayNumber, toTaipeiDateParam } from '@/lib/date';
 import type { TimelineType } from '@/lib/timeline';
-import { ChartSvg, DOT_TYPES } from './ChartSvg';
+import { ChartSvg } from './ChartSvg';
+import { DOT_TYPES } from './chartScale';
 import { DayRecords } from './DayRecords';
 import { Legend } from './Legend';
 import { useChartRange } from './useChartRange';
@@ -69,15 +70,14 @@ export function ChartView({ catId, filter }: { catId: string; filter: TimelineTy
 
       <Legend types={['weight', ...DOT_TYPES]} />
 
-      {selected >= period.from && selected <= period.to && (
-        <DayRecords
-          day={selected}
-          items={items.filter((item) => !filter || item.type === filter)}
-          isError={isError}
-          isFetching={isFetching}
-          onRetry={() => void refetch()}
-        />
-      )}
+      <DayRecords
+        day={selected}
+        period={period}
+        items={items.filter((item) => !filter || item.type === filter)}
+        isError={isError}
+        isFetching={isFetching}
+        onRetry={() => void refetch()}
+      />
     </div>
   );
 }

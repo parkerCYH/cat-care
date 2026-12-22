@@ -99,15 +99,14 @@ export function CalendarView({ catId, filter }: { catId: string; filter: Timelin
       <Legend types={TYPES} />
       <p className="text-xs text-gray-500">紅底表示當天有排便異常</p>
 
-      {selected >= period.from && selected <= period.to && (
-        <DayRecords
-          day={selected}
-          items={items}
-          isError={isError}
-          isFetching={isFetching}
-          onRetry={() => void refetch()}
-        />
-      )}
+      <DayRecords
+        day={selected}
+        period={period}
+        items={items}
+        isError={isError}
+        isFetching={isFetching}
+        onRetry={() => void refetch()}
+      />
     </div>
   );
 }

@@ -5,13 +5,16 @@ import { toTaipeiDateParam } from '@/lib/date';
 
 interface DayRecordsProps {
   day: string;
+  period: { from: string; to: string };
   items: TimelineItem[];
   isError: boolean;
   isFetching: boolean;
   onRetry: () => void;
 }
 
-export function DayRecords({ day, items, isError, isFetching, onRetry }: DayRecordsProps) {
+export function DayRecords({ day, period, items, isError, isFetching, onRetry }: DayRecordsProps) {
+  if (!isError && (day < period.from || day > period.to)) return null;
+
   const records = items.filter((item) => toTaipeiDateParam(item.occurredAt) === day);
 
   return (

@@ -2,9 +2,8 @@ import type { SVGProps } from 'react';
 import type { GetApiV1CatCareCatsCatIdTimeline200ItemsItem as TimelineItem } from '@/api/generated/model';
 import { fromDayNumber, toDayNumber } from '@/lib/date';
 import { TIMELINE_TYPES, type TimelineType } from '@/lib/timeline';
-import { PLOT, WIDTH, type Range } from './chartScale';
+import { DOT_TYPES, PLOT, WIDTH, type Range } from './chartScale';
 
-export const DOT_TYPES: TimelineType[] = ['bowel', 'vomit', 'fluid', 'bloodwork'];
 const LINE = { top: 20, bottom: 200 };
 const DOT_ROW_TOP = 222;
 const DOT_ROW_GAP = 18;

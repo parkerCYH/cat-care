@@ -174,6 +174,18 @@ test.describe('歷史頁的線圖與月曆', () => {
     await expect(records(page)).toHaveCount(1);
   });
 
+  test('期間外的那一天遇到查詢失敗時,仍看得到錯誤與重試', async ({
+    signedInPage: page,
+    session,
+  }) => {
+    await seed(session);
+    await page.route(/\/timeline\?.*from=2026-11-01/, (route) => route.fulfill({ status: 500 }));
+    await open(page, '/history?view=calendar');
+    await button(page, '上個月').click();
+    await expect(page.getByText('載入失敗')).toBeVisible({ timeout: 20_000 });
+    await expect(button(page, '點擊重試')).toBeVisible();
+  });
+
   test('舊網址導到對的看法與篩選,沒有體重時其他點照樣顯示', async ({
     signedInPage: page,
     session,
