@@ -2,6 +2,8 @@ import { eq } from "drizzle-orm";
 import { db } from "../../shared/db.js";
 import { accounts, players, sessions } from "./schema.js";
 
+export { upsertPlayer } from "./player.js";
+
 export async function setSessionExpiry(userId: string, expiresAt: Date) {
   await db.update(sessions).set({ expiresAt }).where(eq(sessions.userId, userId));
 }
@@ -9,6 +11,13 @@ export async function setSessionExpiry(userId: string, expiresAt: Date) {
 export async function findSessionExpiry(userId: string) {
   const [row] = await db.select().from(sessions).where(eq(sessions.userId, userId));
   return row!.expiresAt;
+}
+
+export async function findAccountTokens(userId: string) {
+  return db
+    .select({ accessToken: accounts.accessToken, refreshToken: accounts.refreshToken, idToken: accounts.idToken })
+    .from(accounts)
+    .where(eq(accounts.userId, userId));
 }
 
 export async function findPlayerRows(id: string) {

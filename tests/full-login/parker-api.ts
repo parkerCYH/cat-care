@@ -50,6 +50,16 @@ export function renameParkerPlayer(email: string, name: string) {
         await (await auth.$context).internalAdapter.updateUser(id, { name: ${JSON.stringify(name)} });`);
 }
 
+export function createParkerPlayer(email: string) {
+    runInParkerApi(`await (await auth.$context).internalAdapter.createUser(
+        { email: ${JSON.stringify(email)}, name: "Parker Only", emailVerified: true });`);
+}
+
+export function changeParkerPlayerImage(email: string, image: string) {
+    runInParkerApi(`const [id] = ${playerIdsByEmail(email)};
+        await (await auth.$context).internalAdapter.updateUser(id, { image: ${JSON.stringify(image)} });`);
+}
+
 export function deleteParkerPlayer(email: string) {
     runInParkerApi(`await testing.deletePlayerRowsById(${playerIdsByEmail(email)});`);
 }

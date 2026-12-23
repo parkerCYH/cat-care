@@ -3,6 +3,8 @@ import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createBrowser, CAT_CARE_ORIGIN } from "./browser.js";
 import {
+    changeParkerPlayerImage,
+    createParkerPlayer,
     deleteParkerPlayer,
     findParkerPlayerIds,
     registerApp,
@@ -16,6 +18,9 @@ const googleCode = Buffer.from(
     JSON.stringify({ sub: email, email, name: "Full Login", picture: "https://example.com/p.png" }),
 ).toString("base64url");
 
+const parkerOnlyEmail = `parker-only-${randomUUID()}@example.com`;
+
+const catData = () => import("../../server/modules/cat-care/testing.js");
 const authData = () => import("../../server/modules/auth/testing.js");
 
 let parker: ChildProcess;
@@ -70,6 +75,7 @@ afterAll(async () => {
     const data = await authData();
     for (const id of findParkerPlayerIds(email)) await data.deletePlayerRows(id);
     deleteParkerPlayer(email);
+    deleteParkerPlayer(parkerOnlyEmail);
 });
 
 describe("完整登入(parker-api 在跑,Google 用替身)", () => {
@@ -91,6 +97,35 @@ describe("完整登入(parker-api 在跑,Google 用替身)", () => {
         renameParkerPlayer(email, "Renamed");
         const { player } = await login();
         expect(player.name).toBe("Renamed");
+    });
+
+    it("在 parker-api 換了頭像,下次登入後 cat-care 也更新", async () => {
+        changeParkerPlayerImage(email, "https://example.com/new.png");
+        const { player } = await login();
+        const [row] = await (await authData()).findPlayerRows(player.id);
+        expect(row!.image).toBe("https://example.com/new.png");
+    });
+
+    it("登入拿到的 access、refresh、ID token 都不存", async () => {
+        const { player } = await login();
+        expect(await (await authData()).findAccountTokens(player.id)).toEqual([
+            { accessToken: null, refreshToken: null, idToken: null },
+        ]);
+    });
+
+    it("只在 parker-api 有帳號、沒登入過 cat-care 的人,邀請回 player_not_found", async () => {
+        createParkerPlayer(parkerOnlyEmail);
+        expect(findParkerPlayerIds(parkerOnlyEmail)).toHaveLength(1);
+        const { browser } = await login();
+        const created = await browser.call("/api/v1/cat-care/cats", "POST", { name: "Parker Only Invite" });
+        const { id } = (await created.json()) as { id: string };
+        try {
+            const invited = await browser.call(`/api/v1/cat-care/cats/${id}/players`, "POST", { email: parkerOnlyEmail });
+            expect(invited.status).toBe(404);
+            expect(await invited.json()).toEqual({ error: "player_not_found" });
+        } finally {
+            await (await catData()).deleteCatsOfPlayers([findParkerPlayerIds(email)[0]!]);
+        }
     });
 
     it("在 Google 按取消,回到登入結果頁並帶 access_denied", async () => {
