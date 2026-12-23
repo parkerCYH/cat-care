@@ -1,5 +1,21 @@
 import { findPlayerByEmail, findPlayerById } from "../auth/index.js";
 import * as repo from "./repository.js";
+import type { BloodworkValues, FluidSite, FluidType, Method, StoolType, VomitType } from "./schema.js";
+
+function taipeiDayStart(date: string) {
+  return new Date(`${date}T00:00:00.000+08:00`);
+}
+
+function taipeiDayEnd(date: string) {
+  return new Date(`${date}T23:59:59.999+08:00`);
+}
+
+function taipeiDateRange(range?: { from?: string; to?: string }) {
+  return {
+    from: range?.from ? taipeiDayStart(range.from) : undefined,
+    to: range?.to ? taipeiDayEnd(range.to) : undefined,
+  };
+}
 
 export async function createCat(
   playerId: string,
@@ -85,3 +101,382 @@ export async function listCatPlayers(catId: string) {
   return profiles.filter((profile): profile is NonNullable<typeof profile> => Boolean(profile));
 }
 
+
+export async function recordBowelMovement(
+  catId: string,
+  playerId: string,
+  input: { recordedAt?: string; stoolType?: StoolType; isAbnormal?: boolean; notes?: string },
+) {
+  return repo.createBowelMovement({
+    catId,
+    recordedBy: playerId,
+    recordedAt: input.recordedAt ? new Date(input.recordedAt) : new Date(),
+    stoolType: input.stoolType,
+    isAbnormal: input.isAbnormal,
+    notes: input.notes,
+  });
+}
+
+export async function listBowelMovements(catId: string, range?: { from?: string; to?: string }) {
+  return repo.listBowelMovements(catId, taipeiDateRange(range));
+}
+
+export type EditResult<T> =
+  | { kind: "ok"; record: T }
+  | { kind: "not_found" }
+  | { kind: "forbidden" };
+
+export async function updateBowelMovement(
+  catId: string,
+  recordId: string,
+  playerId: string,
+  input: { recordedAt?: string; stoolType?: StoolType; isAbnormal?: boolean; notes?: string },
+): Promise<EditResult<Awaited<ReturnType<typeof repo.updateBowelMovement>>>> {
+  const record = await repo.findBowelMovementById(recordId);
+  if (!record || record.catId !== catId) return { kind: "not_found" };
+  if (record.recordedBy !== playerId) return { kind: "forbidden" };
+
+  const updated = await repo.updateBowelMovement(recordId, {
+    ...(input.recordedAt !== undefined ? { recordedAt: new Date(input.recordedAt) } : {}),
+    ...(input.stoolType !== undefined ? { stoolType: input.stoolType } : {}),
+    ...(input.isAbnormal !== undefined ? { isAbnormal: input.isAbnormal } : {}),
+    ...(input.notes !== undefined ? { notes: input.notes } : {}),
+  });
+  return { kind: "ok", record: updated };
+}
+
+export type DeleteResult = { kind: "ok" } | { kind: "not_found" } | { kind: "forbidden" };
+
+export async function deleteBowelMovement(
+  catId: string,
+  recordId: string,
+  playerId: string,
+): Promise<DeleteResult> {
+  const record = await repo.findBowelMovementById(recordId);
+  if (!record || record.catId !== catId) return { kind: "not_found" };
+  if (record.recordedBy !== playerId) return { kind: "forbidden" };
+
+  await repo.deleteBowelMovement(recordId);
+  return { kind: "ok" };
+}
+
+export async function recordWeight(
+  catId: string,
+  playerId: string,
+  input: { measuredAt?: string; weightGrams: number; method?: Method; notes?: string },
+) {
+  return repo.createWeightRecord({
+    catId,
+    measuredBy: playerId,
+    measuredAt: input.measuredAt ? new Date(input.measuredAt) : new Date(),
+    weightGrams: input.weightGrams,
+    method: input.method,
+    notes: input.notes,
+  });
+}
+
+export async function listWeightRecords(catId: string, range?: { from?: string; to?: string }) {
+  return repo.listWeightRecords(catId, taipeiDateRange(range));
+}
+
+export async function updateWeightRecord(
+  catId: string,
+  recordId: string,
+  playerId: string,
+  input: { measuredAt?: string; weightGrams?: number; method?: Method; notes?: string },
+): Promise<EditResult<Awaited<ReturnType<typeof repo.updateWeightRecord>>>> {
+  const record = await repo.findWeightRecordById(recordId);
+  if (!record || record.catId !== catId) return { kind: "not_found" };
+  if (record.measuredBy !== playerId) return { kind: "forbidden" };
+
+  const updated = await repo.updateWeightRecord(recordId, {
+    ...(input.measuredAt !== undefined ? { measuredAt: new Date(input.measuredAt) } : {}),
+    ...(input.weightGrams !== undefined ? { weightGrams: input.weightGrams } : {}),
+    ...(input.method !== undefined ? { method: input.method } : {}),
+    ...(input.notes !== undefined ? { notes: input.notes } : {}),
+  });
+  return { kind: "ok", record: updated };
+}
+
+export async function deleteWeightRecord(
+  catId: string,
+  recordId: string,
+  playerId: string,
+): Promise<DeleteResult> {
+  const record = await repo.findWeightRecordById(recordId);
+  if (!record || record.catId !== catId) return { kind: "not_found" };
+  if (record.measuredBy !== playerId) return { kind: "forbidden" };
+
+  await repo.deleteWeightRecord(recordId);
+  return { kind: "ok" };
+}
+
+export async function recordFluidInjection(
+  catId: string,
+  playerId: string,
+  input: {
+    injectedAt?: string;
+    site: FluidSite;
+    siteOther?: string;
+    volumeMl: number;
+    fluidType: FluidType;
+    fluidTypeOther?: string;
+    notes?: string;
+  },
+) {
+  return repo.createFluidInjection({
+    catId,
+    injectedBy: playerId,
+    injectedAt: input.injectedAt ? new Date(input.injectedAt) : new Date(),
+    site: input.site,
+    siteOther: input.siteOther,
+    volumeMl: input.volumeMl,
+    fluidType: input.fluidType,
+    fluidTypeOther: input.fluidTypeOther,
+    notes: input.notes,
+  });
+}
+
+export async function listFluidInjections(catId: string, range?: { from?: string; to?: string }) {
+  return repo.listFluidInjections(catId, taipeiDateRange(range));
+}
+
+type OtherFieldResolution =
+  | { kind: "ok"; patch?: string | null }
+  | { kind: "invalid"; message: string };
+
+function resolveOtherField(args: {
+  enumChanging: boolean;
+  isOther: boolean;
+  inputOther: string | undefined;
+  existingOther: string | null;
+  fieldLabel: string;
+}): OtherFieldResolution {
+  const { enumChanging, isOther, inputOther, existingOther, fieldLabel } = args;
+
+  if (isOther) {
+    const effectiveOther = inputOther ?? existingOther ?? undefined;
+    if (!effectiveOther) {
+      return { kind: "invalid", message: `${fieldLabel} is required when the value is 'other'` };
+    }
+    return { kind: "ok", patch: inputOther };
+  }
+
+  if (inputOther !== undefined) {
+    return { kind: "invalid", message: `${fieldLabel} must not be set unless the value is 'other'` };
+  }
+
+  if (enumChanging && existingOther !== null) {
+    return { kind: "ok", patch: null };
+  }
+
+  return { kind: "ok" };
+}
+
+export type UpdateFluidInjectionResult =
+  | { kind: "ok"; record: NonNullable<Awaited<ReturnType<typeof repo.updateFluidInjection>>> }
+  | { kind: "not_found" }
+  | { kind: "forbidden" }
+  | { kind: "invalid"; message: string };
+
+export async function updateFluidInjection(
+  catId: string,
+  recordId: string,
+  playerId: string,
+  input: {
+    injectedAt?: string;
+    site?: FluidSite;
+    siteOther?: string;
+    volumeMl?: number;
+    fluidType?: FluidType;
+    fluidTypeOther?: string;
+    notes?: string;
+  },
+): Promise<UpdateFluidInjectionResult> {
+  const record = await repo.findFluidInjectionById(recordId);
+  if (!record || record.catId !== catId) return { kind: "not_found" };
+  if (record.injectedBy !== playerId) return { kind: "forbidden" };
+
+  const siteResolution = resolveOtherField({
+    enumChanging: input.site !== undefined,
+    isOther: (input.site ?? record.site) === "other",
+    inputOther: input.siteOther,
+    existingOther: record.siteOther,
+    fieldLabel: "siteOther",
+  });
+  if (siteResolution.kind === "invalid") return siteResolution;
+
+  const fluidTypeResolution = resolveOtherField({
+    enumChanging: input.fluidType !== undefined,
+    isOther: (input.fluidType ?? record.fluidType) === "other",
+    inputOther: input.fluidTypeOther,
+    existingOther: record.fluidTypeOther,
+    fieldLabel: "fluidTypeOther",
+  });
+  if (fluidTypeResolution.kind === "invalid") return fluidTypeResolution;
+
+  const updated = await repo.updateFluidInjection(recordId, {
+    ...(input.injectedAt !== undefined ? { injectedAt: new Date(input.injectedAt) } : {}),
+    ...(input.site !== undefined ? { site: input.site } : {}),
+    ...(siteResolution.patch !== undefined ? { siteOther: siteResolution.patch } : {}),
+    ...(input.volumeMl !== undefined ? { volumeMl: input.volumeMl } : {}),
+    ...(input.fluidType !== undefined ? { fluidType: input.fluidType } : {}),
+    ...(fluidTypeResolution.patch !== undefined ? { fluidTypeOther: fluidTypeResolution.patch } : {}),
+    ...(input.notes !== undefined ? { notes: input.notes } : {}),
+  });
+  return { kind: "ok", record: updated };
+}
+
+export async function deleteFluidInjection(
+  catId: string,
+  recordId: string,
+  playerId: string,
+): Promise<DeleteResult> {
+  const record = await repo.findFluidInjectionById(recordId);
+  if (!record || record.catId !== catId) return { kind: "not_found" };
+  if (record.injectedBy !== playerId) return { kind: "forbidden" };
+
+  await repo.deleteFluidInjection(recordId);
+  return { kind: "ok" };
+}
+
+export async function recordVomit(
+  catId: string,
+  playerId: string,
+  input: { recordedAt?: string; vomitType: VomitType; vomitTypeOther?: string; notes?: string },
+) {
+  return repo.createVomitRecord({
+    ...input,
+    catId,
+    recordedBy: playerId,
+    recordedAt: input.recordedAt ? new Date(input.recordedAt) : new Date(),
+  });
+}
+
+export async function listVomitRecords(catId: string, range?: { from?: string; to?: string }) {
+  return repo.listVomitRecords(catId, taipeiDateRange(range));
+}
+
+export type UpdateVomitRecordResult =
+  | { kind: "ok"; record: Awaited<ReturnType<typeof repo.updateVomitRecord>> }
+  | { kind: "not_found" }
+  | { kind: "forbidden" }
+  | { kind: "invalid"; message: string };
+
+export async function updateVomitRecord(
+  catId: string,
+  recordId: string,
+  playerId: string,
+  input: { recordedAt?: string; vomitType?: VomitType; vomitTypeOther?: string; notes?: string },
+): Promise<UpdateVomitRecordResult> {
+  const record = await repo.findVomitRecordById(recordId);
+  if (!record || record.catId !== catId) return { kind: "not_found" };
+  if (record.recordedBy !== playerId) return { kind: "forbidden" };
+
+  const vomitTypeResolution = resolveOtherField({
+    enumChanging: input.vomitType !== undefined,
+    isOther: (input.vomitType ?? record.vomitType) === "other",
+    inputOther: input.vomitTypeOther,
+    existingOther: record.vomitTypeOther,
+    fieldLabel: "vomitTypeOther",
+  });
+  if (vomitTypeResolution.kind === "invalid") return vomitTypeResolution;
+
+  const patch = {
+    ...(input.recordedAt !== undefined ? { recordedAt: new Date(input.recordedAt) } : {}),
+    ...(input.vomitType !== undefined ? { vomitType: input.vomitType } : {}),
+    ...(vomitTypeResolution.patch !== undefined ? { vomitTypeOther: vomitTypeResolution.patch } : {}),
+    ...(input.notes !== undefined ? { notes: input.notes } : {}),
+  };
+  if (Object.keys(patch).length === 0) return { kind: "ok", record };
+  return { kind: "ok", record: await repo.updateVomitRecord(recordId, patch) };
+}
+
+export async function deleteVomitRecord(
+  catId: string,
+  recordId: string,
+  playerId: string,
+): Promise<DeleteResult> {
+  const record = await repo.findVomitRecordById(recordId);
+  if (!record || record.catId !== catId) return { kind: "not_found" };
+  if (record.recordedBy !== playerId) return { kind: "forbidden" };
+
+  await repo.deleteVomitRecord(recordId);
+  return { kind: "ok" };
+}
+
+export async function recordBloodworkRecord(
+  catId: string,
+  playerId: string,
+  input: { recordedAt?: string } & BloodworkValues,
+) {
+  const { recordedAt, ...values } = input;
+  return repo.createBloodworkRecord({
+    catId,
+    recordedBy: playerId,
+    recordedAt: recordedAt ? new Date(recordedAt) : new Date(),
+    status: "confirmed",
+    ...values,
+  });
+}
+
+export async function listBloodworkRecords(catId: string, range?: { from?: string; to?: string }) {
+  return repo.listBloodworkRecords(catId, taipeiDateRange(range));
+}
+
+export type UpdateBloodworkRecordResult = EditResult<
+  NonNullable<Awaited<ReturnType<typeof repo.updateBloodworkRecord>>>
+>;
+
+export async function updateBloodworkRecord(
+  catId: string,
+  recordId: string,
+  playerId: string,
+  input: { recordedAt?: string; status?: "confirmed" } & BloodworkValues,
+): Promise<UpdateBloodworkRecordResult> {
+  const record = await repo.findBloodworkRecordById(recordId);
+  if (!record || record.catId !== catId) return { kind: "not_found" };
+  if (record.recordedBy !== playerId) return { kind: "forbidden" };
+
+  const { recordedAt, status, ...values } = input;
+  const updated = await repo.updateBloodworkRecord(recordId, {
+    ...(recordedAt !== undefined ? { recordedAt: new Date(recordedAt) } : {}),
+    ...(status !== undefined ? { status } : {}),
+    ...values,
+  });
+  return { kind: "ok", record: updated };
+}
+
+export async function deleteBloodworkRecord(
+  catId: string,
+  recordId: string,
+  playerId: string,
+): Promise<DeleteResult> {
+  const record = await repo.findBloodworkRecordById(recordId);
+  if (!record || record.catId !== catId) return { kind: "not_found" };
+  if (record.recordedBy !== playerId) return { kind: "forbidden" };
+
+  await repo.deleteBloodworkRecord(recordId);
+  return { kind: "ok" };
+}
+
+export async function getTimeline(catId: string, range: { from: string; to: string }) {
+  const from = taipeiDayStart(range.from);
+  const to = taipeiDayEnd(range.to);
+  const [[bowel, vomit, fluid, weight, bloodwork], previousTime] = await Promise.all([
+    repo.listTimelineRecords(catId, from, to),
+    repo.findLatestRecordTimeBefore(catId, from),
+  ]);
+
+  const items = [
+    ...bowel.map((row) => ({ ...row, type: "bowel" as const })),
+    ...vomit.map((row) => ({ ...row, type: "vomit" as const })),
+    ...fluid.map((row) => ({ ...row, type: "fluid" as const })),
+    ...weight.map((row) => ({ ...row, type: "weight" as const })),
+    ...bloodwork.map((row) => ({ ...row, type: "bloodwork" as const })),
+  ]
+    .sort((a, b) => b.occurredAt.getTime() - a.occurredAt.getTime())
+    .map((item) => ({ ...item, occurredAt: item.occurredAt.toISOString() }));
+
+  return { items, previousTime };
+}

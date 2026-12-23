@@ -1,6 +1,16 @@
-import { and, eq, isNull } from "drizzle-orm";
+import { and, desc, eq, gte, isNull, lt, lte } from "drizzle-orm";
+import type { AnyPgColumn } from "drizzle-orm/pg-core";
 import { db } from "../../shared/db.js";
-import { catPlayers, cats } from "./schema.js";
+import {
+  bloodworkRecords,
+  bowelMovements,
+  catPlayers,
+  cats,
+  fluidInjections,
+  vomitRecords,
+  weightRecords,
+} from "./schema.js";
+import type { BloodworkStatus, BloodworkValues, FluidSite, FluidType, Method, StoolType, VomitType } from "./schema.js";
 
 export async function createCat(input: {
   name: string;
@@ -109,3 +119,296 @@ export async function setChipPlayer(catId: string, playerId: string) {
   return cat;
 }
 
+
+export async function createBowelMovement(input: {
+  catId: string;
+  recordedBy: string;
+  recordedAt: Date;
+  stoolType?: StoolType;
+  isAbnormal?: boolean;
+  notes?: string;
+}) {
+  const [row] = await db.insert(bowelMovements).values(input).returning();
+  return row;
+}
+
+export async function listBowelMovements(catId: string, range?: { from?: Date; to?: Date }) {
+  const conditions = [eq(bowelMovements.catId, catId)];
+  if (range?.from) conditions.push(gte(bowelMovements.recordedAt, range.from));
+  if (range?.to) conditions.push(lte(bowelMovements.recordedAt, range.to));
+
+  return db
+    .select()
+    .from(bowelMovements)
+    .where(and(...conditions))
+    .orderBy(desc(bowelMovements.recordedAt));
+}
+
+export async function findBowelMovementById(id: string) {
+  const [row] = await db.select().from(bowelMovements).where(eq(bowelMovements.id, id)).limit(1);
+  return row;
+}
+
+export async function updateBowelMovement(
+  id: string,
+  patch: { recordedAt?: Date; stoolType?: StoolType; isAbnormal?: boolean; notes?: string },
+) {
+  const [row] = await db.update(bowelMovements).set(patch).where(eq(bowelMovements.id, id)).returning();
+  return row;
+}
+
+export async function deleteBowelMovement(id: string): Promise<void> {
+  await db.delete(bowelMovements).where(eq(bowelMovements.id, id));
+}
+
+export async function createWeightRecord(input: {
+  catId: string;
+  measuredBy: string;
+  measuredAt: Date;
+  weightGrams: number;
+  method?: Method;
+  notes?: string;
+}) {
+  const [row] = await db.insert(weightRecords).values(input).returning();
+  return row;
+}
+
+export async function listWeightRecords(catId: string, range?: { from?: Date; to?: Date }) {
+  const conditions = [eq(weightRecords.catId, catId)];
+  if (range?.from) conditions.push(gte(weightRecords.measuredAt, range.from));
+  if (range?.to) conditions.push(lte(weightRecords.measuredAt, range.to));
+
+  return db
+    .select()
+    .from(weightRecords)
+    .where(and(...conditions))
+    .orderBy(desc(weightRecords.measuredAt));
+}
+
+export async function findWeightRecordById(id: string) {
+  const [row] = await db.select().from(weightRecords).where(eq(weightRecords.id, id)).limit(1);
+  return row;
+}
+
+export async function updateWeightRecord(
+  id: string,
+  patch: { measuredAt?: Date; weightGrams?: number; method?: Method; notes?: string },
+) {
+  const [row] = await db.update(weightRecords).set(patch).where(eq(weightRecords.id, id)).returning();
+  return row;
+}
+
+export async function deleteWeightRecord(id: string): Promise<void> {
+  await db.delete(weightRecords).where(eq(weightRecords.id, id));
+}
+
+export async function createVomitRecord(input: {
+  catId: string;
+  recordedBy: string;
+  recordedAt: Date;
+  vomitType: VomitType;
+  vomitTypeOther?: string;
+  notes?: string;
+}) {
+  const [row] = await db.insert(vomitRecords).values(input).returning();
+  return row!;
+}
+
+export async function listVomitRecords(catId: string, range?: { from?: Date; to?: Date }) {
+  const conditions = [eq(vomitRecords.catId, catId)];
+  if (range?.from) conditions.push(gte(vomitRecords.recordedAt, range.from));
+  if (range?.to) conditions.push(lte(vomitRecords.recordedAt, range.to));
+
+  return db
+    .select()
+    .from(vomitRecords)
+    .where(and(...conditions))
+    .orderBy(desc(vomitRecords.recordedAt));
+}
+
+export async function findVomitRecordById(id: string) {
+  const [row] = await db.select().from(vomitRecords).where(eq(vomitRecords.id, id)).limit(1);
+  return row;
+}
+
+export async function updateVomitRecord(
+  id: string,
+  patch: {
+    recordedAt?: Date;
+    vomitType?: VomitType;
+    vomitTypeOther?: string | null;
+    notes?: string;
+  },
+) {
+  const [row] = await db.update(vomitRecords).set(patch).where(eq(vomitRecords.id, id)).returning();
+  return row!;
+}
+
+export async function deleteVomitRecord(id: string): Promise<void> {
+  await db.delete(vomitRecords).where(eq(vomitRecords.id, id));
+}
+
+export async function createFluidInjection(input: {
+  catId: string;
+  injectedBy: string;
+  injectedAt: Date;
+  site: FluidSite;
+  siteOther?: string;
+  volumeMl: number;
+  fluidType: FluidType;
+  fluidTypeOther?: string;
+  notes?: string;
+}) {
+  const [row] = await db.insert(fluidInjections).values(input).returning();
+  return row;
+}
+
+export async function listFluidInjections(catId: string, range?: { from?: Date; to?: Date }) {
+  const conditions = [eq(fluidInjections.catId, catId)];
+  if (range?.from) conditions.push(gte(fluidInjections.injectedAt, range.from));
+  if (range?.to) conditions.push(lte(fluidInjections.injectedAt, range.to));
+
+  return db
+    .select()
+    .from(fluidInjections)
+    .where(and(...conditions))
+    .orderBy(desc(fluidInjections.injectedAt));
+}
+
+export async function findFluidInjectionById(id: string) {
+  const [row] = await db.select().from(fluidInjections).where(eq(fluidInjections.id, id)).limit(1);
+  return row;
+}
+
+export async function updateFluidInjection(
+  id: string,
+  patch: {
+    injectedAt?: Date;
+    site?: FluidSite;
+    siteOther?: string | null;
+    volumeMl?: number;
+    fluidType?: FluidType;
+    fluidTypeOther?: string | null;
+    notes?: string;
+  },
+) {
+  const [row] = await db.update(fluidInjections).set(patch).where(eq(fluidInjections.id, id)).returning();
+  return row;
+}
+
+export async function deleteFluidInjection(id: string): Promise<void> {
+  await db.delete(fluidInjections).where(eq(fluidInjections.id, id));
+}
+
+export async function createBloodworkRecord(
+  input: {
+    catId: string;
+    recordedBy: string;
+    recordedAt: Date;
+    status: BloodworkStatus;
+  } & BloodworkValues,
+) {
+  const [row] = await db.insert(bloodworkRecords).values(input).returning();
+  return row;
+}
+
+export async function listBloodworkRecords(catId: string, range?: { from?: Date; to?: Date }) {
+  const conditions = [eq(bloodworkRecords.catId, catId)];
+  if (range?.from) conditions.push(gte(bloodworkRecords.recordedAt, range.from));
+  if (range?.to) conditions.push(lte(bloodworkRecords.recordedAt, range.to));
+
+  return db
+    .select()
+    .from(bloodworkRecords)
+    .where(and(...conditions))
+    .orderBy(desc(bloodworkRecords.recordedAt));
+}
+
+export async function findBloodworkRecordById(id: string) {
+  const [row] = await db.select().from(bloodworkRecords).where(eq(bloodworkRecords.id, id)).limit(1);
+  return row;
+}
+
+export async function updateBloodworkRecord(
+  id: string,
+  patch: { recordedAt?: Date; status?: BloodworkStatus } & BloodworkValues,
+) {
+  const [row] = await db.update(bloodworkRecords).set(patch).where(eq(bloodworkRecords.id, id)).returning();
+  return row;
+}
+
+export async function deleteBloodworkRecord(id: string): Promise<void> {
+  await db.delete(bloodworkRecords).where(eq(bloodworkRecords.id, id));
+}
+
+const timelineSources = {
+  bowel: { table: bowelMovements, time: bowelMovements.recordedAt },
+  vomit: { table: vomitRecords, time: vomitRecords.recordedAt },
+  fluid: { table: fluidInjections, time: fluidInjections.injectedAt },
+  weight: { table: weightRecords, time: weightRecords.measuredAt },
+  bloodwork: { table: bloodworkRecords, time: bloodworkRecords.recordedAt },
+};
+
+export async function listTimelineRecords(catId: string, from: Date, to: Date) {
+  const { bowel, vomit, fluid, weight, bloodwork } = timelineSources;
+  const inRange = (source: { table: { catId: AnyPgColumn }; time: AnyPgColumn }) =>
+    and(eq(source.table.catId, catId), gte(source.time, from), lte(source.time, to));
+  return Promise.all([
+    db
+      .select({
+        id: bowelMovements.id,
+        occurredAt: bowel.time,
+        stoolType: bowelMovements.stoolType,
+        isAbnormal: bowelMovements.isAbnormal,
+      })
+      .from(bowel.table)
+      .where(inRange(bowel)),
+    db
+      .select({
+        id: vomitRecords.id,
+        occurredAt: vomit.time,
+        vomitType: vomitRecords.vomitType,
+        vomitTypeOther: vomitRecords.vomitTypeOther,
+      })
+      .from(vomit.table)
+      .where(inRange(vomit)),
+    db
+      .select({
+        id: fluidInjections.id,
+        occurredAt: fluid.time,
+        site: fluidInjections.site,
+        siteOther: fluidInjections.siteOther,
+        volumeMl: fluidInjections.volumeMl,
+      })
+      .from(fluid.table)
+      .where(inRange(fluid)),
+    db
+      .select({
+        id: weightRecords.id,
+        occurredAt: weight.time,
+        weightGrams: weightRecords.weightGrams,
+        method: weightRecords.method,
+      })
+      .from(weight.table)
+      .where(inRange(weight)),
+    db
+      .select({ id: bloodworkRecords.id, occurredAt: bloodwork.time, status: bloodworkRecords.status })
+      .from(bloodwork.table)
+      .where(inRange(bloodwork)),
+  ]);
+}
+
+export async function findLatestRecordTimeBefore(catId: string, before: Date): Promise<Date | null> {
+  const latest = await Promise.all(
+    Object.values(timelineSources).map(({ table, time }) =>
+      db
+        .select({ time })
+        .from(table)
+        .where(and(eq(table.catId, catId), lt(time, before)))
+        .orderBy(desc(time))
+        .limit(1),
+    ),
+  );
+  const times = latest.flat().map((row) => row.time.getTime());
+  return times.length > 0 ? new Date(Math.max(...times)) : null;
+}

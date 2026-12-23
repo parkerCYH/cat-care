@@ -16,4 +16,6 @@ app.on(["GET", "POST"], `${AUTH_BASE_PATH}/*`, (c) => auth.handler(c.req.raw));
 
 app.route("/api/v1/cat-care", catCareRoutes);
 
+app.doc("/openapi.json", { openapi: "3.0.0", info: { title: "cat-care", version: "0.1.0" } });
+
 export default app;
