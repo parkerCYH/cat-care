@@ -297,9 +297,191 @@ describe("搬資料", () => {
       const done = await run("migrate-target.ts", { MIGRATE_TARGET_DATABASE_URL: migrateUrl });
       expect(done).toEqual({ code: 0, output: "migration 完成\n" });
     }
+    const created = await sql(
+      migrateUrl,
+      `select table_schema || '.' || table_name as name from information_schema.tables
+       where table_schema in ('auth', 'cat_care')`,
+    );
+    expect(created.map((row) => row.name).sort()).toEqual([...TARGET_TABLES].sort());
     await recreate(names[2]);
     await sql(migrateUrl, "create schema cat_care");
     const failed = await run("migrate-target.ts", { MIGRATE_TARGET_DATABASE_URL: migrateUrl });
     expect(failed).toEqual({ code: 1, output: "migration 失敗。錯誤代碼 42P06\n" });
+  });
+});
+
+const MOVED_TABLES = COUNTS.map(([table]) => table);
+const PLAYER_REFERENCES = [
+  ["cats", "chip_player_id"],
+  ["cat_players", "player_id"],
+  ["bowel_movements", "recorded_by"],
+  ["weight_records", "measured_by"],
+  ["fluid_injections", "injected_by"],
+  ["vomit_records", "recorded_by"],
+  ["bloodwork_records", "recorded_by"],
+  ["health_advice", "requested_by"],
+  ["bloodwork_jobs", "requested_by"],
+  ["conversations", "created_by"],
+];
+
+const assign = (column: string, value: string) => `new.${column} := ${value}; return new;`;
+
+const TAMPER: Record<string, string> = {
+  "auth.players": assign("name", "'x'"),
+  "cat_care.cats": assign("name", "'x'"),
+  "cat_care.cat_players": assign(
+    "player_id",
+    `case new.player_id when '${SEED_PLAYERS[0]}'::uuid then '${SEED_PLAYERS[2]}'::uuid else '${SEED_PLAYERS[3]}'::uuid end`,
+  ),
+  "cat_care.bowel_movements": assign("notes", "'x'"),
+  "cat_care.weight_records": assign("notes", "'x'"),
+  "cat_care.fluid_injections": assign("notes", "'x'"),
+  "cat_care.vomit_records": assign("notes", "'x'"),
+  "cat_care.bloodwork_records": assign("glu", "99"),
+  "cat_care.health_advice": assign("advice", "'{}'::jsonb"),
+  "cat_care.health_advice_bloodwork_records": `
+    insert into cat_care.bloodwork_records (id, cat_id, recorded_by, recorded_at, status)
+      select gen_random_uuid(), cat_id, recorded_by, recorded_at, status from cat_care.bloodwork_records limit 1
+      returning id into new.bloodwork_record_id;
+    return new;`,
+  "cat_care.bloodwork_jobs": assign("status", "'failed'"),
+  "cat_care.conversations": assign("created_at", "new.created_at + interval '1 microsecond'"),
+  "cat_care.messages": assign("content", "'x'"),
+};
+
+const OCCUPY: Record<string, string> = {
+  "auth.players": `insert into auth.players (id, email, name) values (gen_random_uuid(), 'o', 'o')`,
+  "auth.accounts": `insert into auth.accounts (id, "accountId", "providerId", "userId") values ('o', 'o', 'o', gen_random_uuid())`,
+  "auth.sessions": `insert into auth.sessions (id, token, "userId", "expiresAt") values ('o', 'o', gen_random_uuid(), now())`,
+  "auth.verifications": `insert into auth.verifications (id, identifier, value, "expiresAt") values ('o', 'o', 'o', now())`,
+};
+
+async function expectNothingLeft(expected: string) {
+  const { code, output } = await move();
+  expect(output).toContain(expected);
+  expect(output).not.toContain("完成:");
+  expect(code).not.toBe(0);
+  expectNoSecrets(output);
+  expect(await emptyTarget()).toEqual([]);
+}
+
+describe("搬資料:每張表各過一次", () => {
+  it("假資料在來源的每張表、每個欄位都有值", async () => {
+    const columns = await sql(
+      sourceUrl,
+      `select table_schema || '.' || table_name as "table", column_name as "column" from information_schema.columns
+       where table_schema = 'cat_care' or (table_schema = 'app_auth' and table_name = 'players')`,
+    );
+    const empty: string[] = [];
+    for (const { table, column } of columns) {
+      const [{ count }] = await sql(sourceUrl, `select count("${column}")::int as count from ${table}`);
+      if (count === 0) empty.push(`${table}.${column}`);
+    }
+    expect(columns.length).toBeGreaterThan(MOVED_TABLES.length);
+    expect(empty).toEqual([]);
+  });
+
+  it.each(MOVED_TABLES)("%s 筆數不對:停下來,目的地沒有資料", async (table) => {
+    await addFault(table, "return null;");
+    await expectNothingLeft(`${table}:來源 ${new Map(COUNTS).get(table)} 筆,目的地 0 筆,筆數不符`);
+  });
+
+  it.each(MOVED_TABLES)("%s 內容不對:停下來,目的地沒有資料", async (table) => {
+    await addFault(table, TAMPER[table]!);
+    const count = new Map(COUNTS).get(table);
+    await expectNothingLeft(`${table}:來源 ${count} 筆,目的地 ${count} 筆,內容不符`);
+  });
+
+  it.each(MOVED_TABLES)("%s 寫到一半出錯:停下來,目的地沒有資料", async (table) => {
+    await addFault(table, "raise exception using errcode = 'P0001';");
+    await expectNothingLeft("錯誤代碼 P0001");
+  });
+
+  it.each(TARGET_TABLES)("目的地的 %s 不是空的:停下來,什麼都不寫", async (table) => {
+    let insert = OCCUPY[table];
+    if (!insert) {
+      const [{ row }] = await sql(sourceUrl, `select to_jsonb(t)::text as row from ${table} t limit 1`);
+      insert = `insert into ${table} select * from jsonb_populate_record(null::${table}, '${row}'::jsonb)`;
+    }
+    await sql(targetUrl, `set session_replication_role = replica; ${insert}`);
+    const before = await snapshot(targetUrl, TARGET_TABLES);
+    const { code, output } = await move();
+    expect(output).toBe(`停止:目的地的 ${table} 不是空的\n`);
+    expect(code).not.toBe(0);
+    expect(await snapshot(targetUrl, TARGET_TABLES)).toEqual(before);
+  });
+
+  it.each(PLAYER_REFERENCES)("%s.%s 指到不存在的帳號:停下來", async (table, column) => {
+    await sql(sourceUrl, `update cat_care.${table} set ${column} = gen_random_uuid()`);
+    await expectStopped("個被紀錄指到的帳號不存在");
+  });
+
+  it("輸出整份只有每張表的筆數與結果", async () => {
+    const dry = await move(["--dry-run"]);
+    expect(dry.output).toBe(
+      [...COUNTS.map(([table, count]) => `${table}:會搬 ${count} 筆`), "只看不寫:目的地沒有任何寫入", ""].join("\n"),
+    );
+    const real = await move();
+    expect(real.output).toBe(
+      [
+        ...COUNTS.map(([table, count]) => `${table}:來源 ${count} 筆,目的地 ${count} 筆,內容相同`),
+        "完成:全部搬完並核對通過",
+        "",
+      ].join("\n"),
+    );
+  });
+
+  it("搬到一半來源的每張表都有新寫入,搬過去的仍是開始時的資料", async () => {
+    const before = await snapshot(sourceUrl, SOURCE_TABLES);
+    await addFault("auth.players", "perform pg_advisory_xact_lock(4343); return new;");
+    await withClient(targetUrl, async (blocker) => {
+      await blocker.query("select pg_advisory_lock(4343)");
+      const running = move();
+      await vi.waitFor(async () => {
+        const waiting = await blocker.query("select 1 from pg_locks where locktype = 'advisory' and not granted");
+        expect(waiting.rowCount).toBe(1);
+      }, 20_000);
+      await sql(
+        sourceUrl,
+        `update app_auth.players set name = name || '改';
+         update cat_care.cats set notes = '改';
+         insert into cat_care.cat_players select cat_id, '${SEED_PLAYERS[3]}' from cat_care.cat_players limit 1;
+         update cat_care.bowel_movements set notes = '改';
+         update cat_care.weight_records set notes = '改';
+         update cat_care.fluid_injections set notes = '改';
+         update cat_care.vomit_records set notes = '改';
+         update cat_care.bloodwork_records set glu = 99;
+         update cat_care.health_advice set advice = '{}';
+         delete from cat_care.health_advice_bloodwork_records;
+         update cat_care.bloodwork_jobs set status = 'processing';
+         update cat_care.conversations set created_at = now();
+         update cat_care.messages set content = '改';`,
+      );
+      await blocker.query("select pg_advisory_unlock(4343)");
+      const { code, output } = await running;
+      expect(output).toContain("完成:全部搬完並核對通過");
+      expect(code).toBe(0);
+    });
+    const changed = await snapshot(sourceUrl, SOURCE_TABLES);
+    for (const table of CAT_TABLES) expect(changed[table]).not.toEqual(before[table]);
+    const after = await snapshot(targetUrl, TARGET_TABLES);
+    for (const table of CAT_TABLES) expect(after[table]).toEqual(before[table]);
+    expect(await sql(targetUrl, "select 1 from auth.players where name like '%改'")).toEqual([]);
+  });
+
+  it("處理中的作業有幾件就說幾件,已完成的不算,只看不寫也停", async () => {
+    await sql(
+      sourceUrl,
+      `insert into cat_care.bloodwork_jobs (id, cat_id, requested_by, status, created_at)
+         select gen_random_uuid(), cat_id, requested_by, 'processing', now() - interval '10 minutes'
+         from cat_care.bloodwork_jobs, generate_series(1, 2)`,
+    );
+    await expectStopped("停止:還有 2 件處理中的驗血辨識作業");
+    const dry = await move(["--dry-run"]);
+    expect(dry.output).toContain("停止:還有 2 件處理中的驗血辨識作業");
+    expect(dry.output).not.toContain("會搬");
+    expect(dry.code).not.toBe(0);
+    const statuses = await sql(sourceUrl, "select status from cat_care.bloodwork_jobs order by status");
+    expect(statuses.map((row) => row.status)).toEqual(["processing", "processing", "success"]);
   });
 });

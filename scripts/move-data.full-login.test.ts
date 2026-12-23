@@ -93,6 +93,9 @@ beforeAll(async () => {
     await client.end();
   }
   parkerApi = await import("../tests/full-login/parker-api.js");
+  const registered = parkerApi.registerApp("http://localhost:5173/api/v1/cat-care/auth/callback/parker");
+  process.env.PARKER_CLIENT_ID = registered.clientId;
+  process.env.PARKER_CLIENT_SECRET = registered.clientSecret;
   parker = await parkerApi.startParkerApi();
 });
 
@@ -145,5 +148,43 @@ describe("從 parker-api 實際的表結構搬資料", () => {
       );
     }
     expect(after).toEqual(before);
+    const empty = PATHS.filter((path) => {
+      const body = after[path]!.body;
+      return after[path]!.status === 200 && Object.values(body as object).every((value) => Array.isArray(value) && value.length === 0);
+    });
+    expect(empty).toEqual(
+      ["weight-records", "fluid-injections", "vomit-records", "bloodwork-records", "conversations"].map(
+        (resource) => `/api/v1/cat-care/cats/${CATS[0]}/${resource}`,
+      ),
+    );
+  });
+
+  it("搬過來的人用 Google 登入,接到同一個編號並看得到原本的資料", async () => {
+    const { createBrowser, CAT_CARE_ORIGIN } = await import("../tests/full-login/browser.js");
+    const [moved] = await sql(targetUrl, `select id from auth.players where email = '${email}'`);
+    await sql(targetUrl, "delete from auth.sessions");
+    const browser = createBrowser();
+    const started = await browser.call("/api/v1/cat-care/auth/sign-in/social", "POST", {
+      provider: "parker",
+      callbackURL: "/login/callback",
+      errorCallbackURL: "/login/callback",
+    });
+    const { url } = (await started.json()) as { url: string };
+    const google = await browser.follow(url, (next) => next.hostname === "accounts.google.com");
+    const code = Buffer.from(JSON.stringify({ sub: email, email, name: "access" })).toString("base64url");
+    const landed = await browser.follow(
+      `${google.searchParams.get("redirect_uri")}?${new URLSearchParams({ code, state: google.searchParams.get("state")! })}`,
+      (next) => next.origin === CAT_CARE_ORIGIN && next.pathname === "/login/callback",
+    );
+    expect(landed.searchParams.get("error")).toBeNull();
+
+    const session = (await (await browser.call("/api/v1/cat-care/auth/get-session")).json()) as { user: { id: string } };
+    expect(session.user.id).toBe(moved!.id);
+    const cats = await browser.call("/api/v1/cat-care/cats");
+    expect(cats.status).toBe(200);
+    expect(JSON.stringify(await cats.json())).toContain("咪一");
+    const weights = await browser.call(`/api/v1/cat-care/cats/${CATS[1]}/weight-records`);
+    expect(weights.status).toBe(200);
+    expect(JSON.stringify(await weights.json())).toContain(record(3));
   });
 });
