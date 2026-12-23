@@ -71,6 +71,7 @@ describe("cat-care routes", () => {
       body: JSON.stringify({ email: `nobody-${randomUUID()}@example.com` }),
     });
     expect(res.status).toBe(404);
+    expect(await res.json()).toEqual({ error: "player_not_found" });
   });
 
   it("404s a non-member trying to invite someone into a cat", async () => {

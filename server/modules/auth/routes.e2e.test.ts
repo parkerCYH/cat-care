@@ -75,3 +75,23 @@ describe("session", () => {
     expect(await findPlayerRows(id)).toMatchObject([{ name: "新名字" }]);
   });
 });
+
+describe("回報 commit 與登入服務狀態", () => {
+  it.each([
+    ["有 commit", "abc123", "abc123"],
+    ["沒有 commit", undefined, null],
+  ])("health %s", async (_name, sha, commit) => {
+    env.VERCEL_GIT_COMMIT_SHA = sha;
+    const response = await app.request(`${BASE}/health`);
+    expect(await response.json()).toEqual({ status: "ok", commit });
+  });
+
+  it.each([
+    ["有回應", () => Promise.resolve(new Response(null, { status: 401 })), true],
+    ["連不到", () => Promise.reject(new TypeError("fetch failed")), false],
+  ])("登入服務%s", async (_name, answer, reachable) => {
+    vi.stubGlobal("fetch", answer);
+    const response = await app.request(`${BASE}/auth/service`);
+    expect(await response.json()).toEqual({ reachable });
+  });
+});
