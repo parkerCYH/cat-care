@@ -44,7 +44,7 @@ function moduleOf(path: string): string | null {
 }
 
 function isTestFile(file: string): boolean {
-  return /\.(test|spec)\.tsx?$/.test(file) || file.startsWith(join(ROOT_DIR, "tests") + sep);
+  return /(\.(test|spec)|\.e2e\.helpers)\.tsx?$/.test(file) || file.startsWith(join(ROOT_DIR, "tests") + sep);
 }
 
 export function findBoundaryViolations(files: string[]): string[] {

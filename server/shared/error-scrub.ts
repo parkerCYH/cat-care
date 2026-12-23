@@ -22,7 +22,7 @@ function maskSingleQuoted(text: string): string {
 
 export function describeError(error: Error): string {
   const { code, severity, table, column, constraint } = error as Error & Record<string, unknown>;
-  if (typeof severity !== "string" || typeof code !== "string") return maskQuoted(error.message);
+  if (typeof severity !== "string" || typeof code !== "string") return maskQuoted(error.message.replace(/\nparams:[\s\S]*$/, ""));
   return Object.entries({ code, table, column, constraint })
     .filter(([, value]) => typeof value === "string" && value !== "")
     .map(([name, value]) => `${name}=${value}`)

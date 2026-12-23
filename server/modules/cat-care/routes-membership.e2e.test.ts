@@ -307,4 +307,22 @@ describe("cat-care routes", () => {
     const listAfter = (await listAfterRes.json()) as CatResponse[];
     expect(listAfter.find((c) => c.id === cat.id)?.chipPlayerId).toBeTruthy();
   });
+
+  it("finds an invited Player regardless of the email case", async () => {
+    const created = await app.request("/api/v1/cat-care/cats", {
+      method: "POST",
+      headers: { "content-type": "application/json", cookie: ownerCookie },
+      body: JSON.stringify({ name: "Case Cat" }),
+    });
+    const cat = (await created.json()) as CatResponse;
+    const friend = await newCatCarePlayer();
+    const invited = await app.request(`/api/v1/cat-care/cats/${cat.id}/players`, {
+      method: "POST",
+      headers: { "content-type": "application/json", cookie: ownerCookie },
+      body: JSON.stringify({ email: friend.profile.email.toUpperCase() }),
+    });
+    expect(invited.status).toBe(201);
+    const seen = await app.request(`/api/v1/cat-care/cats/${cat.id}`, { headers: { cookie: friend.cookie } });
+    expect(seen.status).toBe(200);
+  });
 });

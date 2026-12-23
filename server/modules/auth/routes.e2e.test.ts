@@ -17,7 +17,7 @@ afterEach(async () => {
   vi.unstubAllGlobals();
 });
 
-const list = async (cookie: string) => app.request(`${BASE}/favorites`, { headers: { cookie } });
+const list = async (cookie: string) => app.request(`${BASE}/cats`, { headers: { cookie } });
 
 const createAccount = () => app.request(`${BASE}/auth/test-accounts`, { method: "POST" });
 

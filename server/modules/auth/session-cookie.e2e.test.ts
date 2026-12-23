@@ -36,7 +36,7 @@ describe("https 網址的 session", () => {
     const recent = new Date(Date.now() + 30 * DAY - 3_600_000);
     await setSessionExpiry(id, recent);
 
-    const response = await app.request(`${BASE}/favorites`, { headers: { cookie } });
+    const response = await app.request(`${BASE}/cats`, { headers: { cookie } });
 
     expect(response.status).toBe(200);
     expect(response.headers.get("set-cookie")).toBeNull();

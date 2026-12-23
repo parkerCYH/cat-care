@@ -1,11 +1,11 @@
 import * as Sentry from "@sentry/node";
 import { afterAll, describe, expect, it, vi } from "vitest";
-import app from "../app.js";
-import { cleanupCatCarePlayers, newCatCarePlayer } from "../modules/cat-care/routes.e2e.helpers.js";
+import app from "../../app.js";
+import { cleanupCatCarePlayers, newCatCarePlayer } from "./routes.e2e.helpers.js";
 
 vi.mock("@sentry/node", () => ({ init: vi.fn(), captureEvent: vi.fn(), flush: vi.fn(async () => true) }));
-vi.mock("./env.js", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("./env.js")>();
+vi.mock("../../shared/env.js", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("../../shared/env.js")>();
   return { env: { ...actual.env, SENTRY_DSN: "https://key@example.invalid/1" } };
 });
 

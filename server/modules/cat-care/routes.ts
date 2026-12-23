@@ -24,11 +24,6 @@ const invitedPlayerSchema = z.object({
 });
 
 const catIdParamSchema = z.object({ catId: z.string().uuid() });
-const catRecordParamSchema = z.object({ catId: z.string().uuid(), id: z.string().uuid() });
-const historyQuerySchema = z.object({
-  from: z.string().date().optional(),
-  to: z.string().date().optional(),
-});
 
 const taipeiDateFormat = new Intl.DateTimeFormat("en-CA", {
   timeZone: "Asia/Taipei",

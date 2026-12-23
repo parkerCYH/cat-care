@@ -12,6 +12,17 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: cat_care
+          POSTGRES_PASSWORD: cat_care
+          POSTGRES_DB: cat_care
+        ports:
+          - 5435:5432
+        options: >-
+          --health-cmd "pg_isready -U cat_care" --health-interval 5s --health-timeout 5s --health-retries 10
     steps:
       - uses: actions/checkout@v4
         with:
@@ -26,3 +37,5 @@ jobs:
         env:
           BASE_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
       - run: npm run verify
+      - run: npm run db:migrate
+      - run: npm run test:api
