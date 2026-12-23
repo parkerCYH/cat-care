@@ -1,11 +1,14 @@
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
-const OUTPUT = join(dirname(fileURLToPath(import.meta.url)), "..", ".vercel", "output");
-const skip = existsSync(join(OUTPUT, "config.json")) ? false : "先跑 vercel build";
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
+const OUTPUT = join(ROOT, ".vercel", "output");
+const VERCEL_BIN = process.env.VERCEL_BIN;
+const skip = VERCEL_BIN || existsSync(join(OUTPUT, "config.json")) ? false : "先跑 vercel build";
 
 const isStaticFile = (path) => {
   const file = join(OUTPUT, "static", path);
@@ -18,6 +21,17 @@ function destinationOf(path) {
   const beforeFallbacks = routes.slice(0, routes.findIndex((route) => route.handle === "error"));
   return beforeFallbacks.find((route) => route.src && new RegExp(route.src).test(path))?.dest;
 }
+
+test("vercel build 的輸出沒有型別錯誤", { skip: VERCEL_BIN ? false : "設 VERCEL_BIN 才會實際建置" }, () => {
+  const build = spawnSync(VERCEL_BIN, ["build", "--yes"], {
+    cwd: ROOT,
+    env: { ...process.env, VERCEL_TELEMETRY_DISABLED: "1" },
+    encoding: "utf8",
+  });
+
+  assert.equal(build.status, 0, build.stderr);
+  assert.doesNotMatch(`${build.stdout}${build.stderr}`, /error TS/);
+});
 
 test("/api/ 的網址導到後端,其他網址導到畫面", { skip }, () => {
   for (const path of ["/api/v1/cat-care/cats", "/api/v1/cat-care/health", "/api/v1/cat-care/auth/callback/parker"]) {
