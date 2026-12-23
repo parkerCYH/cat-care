@@ -132,6 +132,18 @@ describe("從 parker-api 實際的表結構搬資料", () => {
 
     const after = await read(async (path) => app.request(path, { headers: { cookie } }));
     expect(PATHS.filter((path) => before[path]!.status !== 200)).toEqual([`/api/v1/cat-care/cats/${CATS[1]}`]);
+    const playersPaths = CATS.map((id) => `/api/v1/cat-care/cats/${id}/players`);
+    const images = new Map(
+      (await sql(targetUrl, "select id, image from auth.players")).map((row) => [row.id, row.image]),
+    );
+    for (const path of playersPaths) {
+      before[path]!.body = (before[path]!.body as { id: string; avatarUrl: string | null }[]).map(
+        ({ avatarUrl, ...player }) => {
+          expect(images.get(player.id)).toBe(avatarUrl);
+          return player;
+        },
+      );
+    }
     expect(after).toEqual(before);
   });
 });
