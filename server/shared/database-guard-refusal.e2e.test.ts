@@ -8,8 +8,8 @@ const REFUSED = [
   ["postgres://weather:weather@localhost:5435/parker_api", 'database "parker_api" is not "cat_care"'],
 ] as const;
 
-function runWith(databaseUrl: string, args: string[]) {
-  const result = spawnSync("pnpm", args, {
+function runScript(databaseUrl: string, script: string) {
+  const result = spawnSync("npm", ["run", script], {
     cwd: root,
     env: { ...process.env, DATABASE_URL: databaseUrl },
     encoding: "utf8",
@@ -20,14 +20,14 @@ function runWith(databaseUrl: string, args: string[]) {
 
 describe("database guard wiring", () => {
   it.each(REFUSED)("test:api refuses to run against %s", (databaseUrl, reason) => {
-    const { status, output } = runWith(databaseUrl, ["test:api"]);
+    const { status, output } = runScript(databaseUrl, "test:api");
     expect(status).not.toBe(0);
     expect(output).toContain(reason);
     expect(output).not.toMatch(/Tests\s+\d+ passed/);
   });
 
   it.each(REFUSED)("db:migrate refuses to run against %s", (databaseUrl, reason) => {
-    const { status, output } = runWith(databaseUrl, ["db:migrate"]);
+    const { status, output } = runScript(databaseUrl, "db:migrate");
     expect(status).not.toBe(0);
     expect(output).toContain(reason);
   });
