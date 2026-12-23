@@ -73,6 +73,21 @@ async function drag(page: Page, from: number, to: number) {
   await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
 }
 
+async function pinch(page: Page, from: number[], to: number[]) {
+  const box = (await chart(page).boundingBox())!;
+  const session = await page.context().newCDPSession(page);
+  const points = (ratios: number[]) =>
+    ratios.map((ratio, id) => ({ id, x: box.x + box.width * ratio, y: box.y + 60 }));
+  await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: points(from) });
+  for (let step = 1; step <= 5; step++) {
+    await session.send('Input.dispatchTouchEvent', {
+      type: 'touchMove',
+      touchPoints: points(from.map((start, i) => start + ((to[i]! - start) * step) / 5)),
+    });
+  }
+  await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+}
+
 async function spanDays(page: Page) {
   const [from, to] = (await range(page).innerText()).split(' 至 ');
   return (Date.parse(to!) - Date.parse(from!)) / 86_400_000 + 1;
@@ -275,6 +290,7 @@ test.describe('歷史頁看法驗收:觸控裝置', () => {
       await button(page, '全部').click();
       await expect(page.getByRole('link', { name: /驗血紀錄/ })).toBeVisible();
       expect(await overflow(page)).toBeLessThanOrEqual(0);
+      await page.screenshot({ path: test.info().outputPath(`${view}.png`), fullPage: true });
     }
   });
 
@@ -312,6 +328,40 @@ test.describe('歷史頁看法驗收:觸控裝置', () => {
     await drag(page, 0.3, 0.6);
     await expect(page).toHaveURL(/end=/);
     await expect.soft.poll(scrollY, { message: '線圖拖曳放手後的 scrollY' }).toBe(150);
+  });
+
+  test('雙指縮到最遠剛好是到今天為止的 1 年', async ({ signedInPage: page, session }) => {
+    await seed(session);
+    await open(page, '/history?view=chart');
+    await expect(records(page)).toHaveCount(5);
+    await pinch(page, [0.1, 0.9], [0.49, 0.51]);
+    await expect.poll(() => spanDays(page)).toBe(365);
+    await expect(range(page)).toHaveText('2025-12-22 至 2026-12-21');
+    expect(await page.evaluate(() => window.visualViewport!.scale)).toBe(1);
+  });
+
+  test('拖到已載入期間以外,只為新期間多呼叫一次 timeline 並顯示更早的點', async ({
+    signedInPage: page,
+    session,
+  }) => {
+    const cat = await seed(session);
+    await createBowel(session, cat.id, { recordedAt: at('2025-06-01'), isAbnormal: false });
+    const calls: string[] = [];
+    page.on('request', (request) => {
+      const url = new URL(request.url());
+      if (request.method() === 'GET' && url.pathname.endsWith('/timeline')) calls.push(url.search);
+    });
+    await open(page, '/history?view=chart');
+    await expect(records(page)).toHaveCount(5);
+    await button(page, '1 年').click();
+    await expect(range(page)).toHaveText('2025-12-22 至 2026-12-21');
+    await page.waitForLoadState('networkidle');
+    expect(calls).toHaveLength(1);
+    await drag(page, 0.2, 0.9);
+    await expect(dot(page, 'bowel', '2025-06-01')).toHaveCount(1);
+    await page.waitForLoadState('networkidle');
+    expect(calls).toHaveLength(2);
+    expect(new URL(page.url()).searchParams.get('span')).toBe('365');
   });
 
   test('漢堡選單只留歷史紀錄', async ({ signedInPage: page, session }) => {
