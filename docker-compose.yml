@@ -1,0 +1,13 @@
+services:
+  postgres:
+    image: postgres:18
+    environment:
+      POSTGRES_USER: cat_care
+      POSTGRES_PASSWORD: cat_care
+      POSTGRES_DB: cat_care
+    ports:
+      - "5435:5432"
+    volumes:
+      - cat_care_pgdata:/var/lib/postgresql
+volumes:
+  cat_care_pgdata:

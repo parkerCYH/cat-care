@@ -10,12 +10,25 @@
     "verify": "npm run lint && npm run build",
     "preview": "vite preview",
     "api:codegen": "orval --config orval.config.ts",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "dev:api": "tsx watch --env-file-if-exists=.env server/dev.ts",
+    "test:api": "vitest run --config vitest.api.config.ts",
+    "test:full-login": "vitest run --config vitest.full-login.config.ts",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "tsx scripts/migrate.ts"
   },
   "dependencies": {
+    "@hono/node-server": "^2.1.13",
+    "@hono/zod-openapi": "^0.19.10",
     "@hookform/resolvers": "^3.9.0",
+    "@sentry/node": "^11.29.0",
     "@tanstack/react-query": "^5.59.0",
+    "@vercel/functions": "^4.0.7",
     "axios": "^1.7.7",
+    "better-auth": "^1.7.31",
+    "drizzle-orm": "^0.45.4",
+    "hono": "^4.13.28",
+    "pg": "^8.23.1",
     "react": "19.2.4",
     "react-dom": "19.2.4",
     "react-hook-form": "^7.53.1",
@@ -26,10 +39,13 @@
   "devDependencies": {
     "@eslint/js": "^9.12.0",
     "@playwright/test": "^1.62.1",
+    "@types/node": "^26.6.12",
+    "@types/pg": "^8.23.1",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^4.3.2",
     "autoprefixer": "^10.4.20",
+    "drizzle-kit": "^0.31.11",
     "eslint": "^9.12.0",
     "eslint-plugin-react-hooks": "^5.0.0",
     "eslint-plugin-react-refresh": "^0.4.12",
@@ -37,9 +53,11 @@
     "orval": "^7.3.0",
     "postcss": "^8.4.47",
     "tailwindcss": "^3.4.13",
+    "tsx": "^4.23.16",
     "typescript": "^5.6.3",
     "typescript-eslint": "^8.8.1",
     "vite": "^5.4.8",
-    "vite-plugin-pwa": "^0.20.5"
+    "vite-plugin-pwa": "^0.20.5",
+    "vitest": "^3.2.7"
   }
 }
