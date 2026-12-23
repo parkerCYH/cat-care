@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useMountEffect } from '@/hooks/useMountEffect';
 import { REDIRECT_AFTER_LOGIN_KEY } from '@/routes/ProtectedRoute';
@@ -16,8 +16,11 @@ export function AuthCallback() {
   const [sessionFailure, setSessionFailure] = useState<string | null>(null);
   const failure = error ? loginErrorMessage(error) : sessionFailure;
 
+  const started = useRef(false);
+
   useMountEffect(() => {
-    if (error) return;
+    if (error || started.current) return;
+    started.current = true;
 
     refreshSession()
       .then((user) => {

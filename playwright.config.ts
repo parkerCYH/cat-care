@@ -25,6 +25,7 @@ function apiServer(url: URL, appUrl: URL) {
       APP_URL: appUrl.origin,
       BETTER_AUTH_SECRET: 'e2e-fake-better-auth-secret-not-real-0000',
       TEST_ACCOUNTS_ENABLED: 'true',
+      PARKER_AUTH_URL: `http://localhost:${Number(url.port) + 1000}`,
     },
   };
 }
