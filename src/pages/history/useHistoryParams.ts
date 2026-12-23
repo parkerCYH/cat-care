@@ -9,7 +9,7 @@ export function useHistoryParams() {
       if (value === null) next.delete(name);
       else next.set(name, value);
     }
-    setSearchParams(next, { replace: true });
+    setSearchParams(next, { replace: true, preventScrollReset: true });
   }
 
   return { searchParams, updateParams };
