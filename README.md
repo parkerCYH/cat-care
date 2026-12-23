@@ -108,3 +108,7 @@ Better Auth 上線後對正式站 parker-api 與 cat-care 的只讀檢查,不進
 驗血照片辨識、健康建議、聊天由後端直接呼叫 AI。`AI_PROVIDER` 選入口:`gateway`(預設,模型用 `AI_GATEWAY_MODEL`)或 `google`(需要 `GOOGLE_GENERATIVE_AI_API_KEY` 與 `AI_GOOGLE_MODEL`)。
 
 切到 `google` 免費金鑰以後,送去的內容(照片、驗血數值、聊天)會被 Google 拿去改進產品。
+
+## 正式資料庫 migration
+
+Vercel 部署正式環境時自動跑,不用手動執行。`vercel.json` 的 build 指令先跑 `npm run build`,過了才跑 `db:migrate:deploy`,任一步失敗就不換版。`VERCEL_ENV` 不是 `production` 時跳過;是 `production` 但沒有 `DATABASE_URL` 時失敗。

@@ -16,6 +16,7 @@
     "test:full-login": "vitest run --config vitest.full-login.config.ts",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "tsx scripts/migrate.ts",
+    "db:migrate:deploy": "tsx scripts/migrate-deploy.ts",
     "db:migrate:target": "tsx scripts/migrate-target.ts",
     "db:move": "tsx scripts/move-data.ts"
   },
