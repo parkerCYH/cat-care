@@ -49,6 +49,8 @@ test.describe('完整登入', () => {
 
       await chooseAccount(page, '帳號 A');
 
+      await expect(page.getByRole('heading', { name: '記一筆體重' })).toBeVisible();
+      await page.waitForLoadState('networkidle');
       await expect(page).toHaveURL(`${origin}/weight/new`);
       await expect(loginButton(page)).toHaveCount(0);
       expect(await page.evaluate(() => Object.keys(window.localStorage).join(','))).not.toMatch(
@@ -82,9 +84,10 @@ test.describe('完整登入', () => {
     await chooseAccount(page, '帳號 A');
     await expect(page).toHaveURL(`${WEB_URL}/`);
     await addCat(page, '過期貓');
-    const loaded = page.waitForResponse((response) => response.url().includes('/timeline'));
-    await page.goto('/');
-    await loaded;
+    await expect(async () => {
+      await page.goto('/');
+      await expect(page.getByRole('link', { name: /看全部歷史/ })).toBeVisible({ timeout: 1_000 });
+    }).toPass({ timeout: 15_000 });
 
     await page.context().clearCookies({ name: /session/ });
     await page.getByRole('link', { name: /看全部歷史/ }).click();
