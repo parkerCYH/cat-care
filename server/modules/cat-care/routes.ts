@@ -1419,7 +1419,7 @@ catCareRoutes.openapi(getTimelineRoute, async (c) => {
 });
 
 function logAiError(c: Context, error: Error) {
-  console.error(exceptionChain(error));
+  console.error(JSON.stringify(exceptionChain(error)));
   reportError(c, error, 502);
 }
 

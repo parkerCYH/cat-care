@@ -4,7 +4,7 @@ import { reportError } from "./error-report.js";
 import { exceptionChain } from "./error-scrub.js";
 
 export const errorHandler: ErrorHandler = (err, c) => {
-  console.error(exceptionChain(err));
+  console.error(JSON.stringify(exceptionChain(err)));
 
   const status = err instanceof HTTPException && err.status >= 400 && err.status < 500 ? err.status : 500;
   if (status === 500) reportError(c, err, status);
