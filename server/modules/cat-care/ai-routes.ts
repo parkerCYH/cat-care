@@ -144,7 +144,7 @@ catCareAiRoutes.openapi(createConversationRoute, async (c) => {
   const { catId } = c.req.valid("param");
   const auth = await authorizeMember(c, catId);
   if (!auth.ok) return c.json({ error: auth.error }, auth.status);
-  const conversation = (await aiService.createConversation({ catId, createdBy: auth.playerId }))!;
+  const conversation = await aiService.createConversation({ catId, createdBy: auth.playerId });
   return c.json({ ...conversation, createdAt: conversation.createdAt.toISOString() }, 201);
 });
 

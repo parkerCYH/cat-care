@@ -40,4 +40,30 @@ describe("登入流程的執行紀錄", () => {
     expect(logged).not.toContain(email);
     expect(logged).not.toContain(name);
   });
+
+  it("登入被拒仍導向 /login/callback", async () => {
+    const start = await app.request(`${AUTH}/sign-in/social`, {
+      method: "POST",
+      headers: { "content-type": "application/json", origin: "http://localhost:5173" },
+      body: JSON.stringify({ provider: PROVIDER_ID, callbackURL: "/" }),
+    });
+    const state = new URL(((await start.json()) as { url: string }).url).searchParams.get("state")!;
+    const cookie = start.headers.getSetCookie().map((value) => value.split(";")[0]).join("; ");
+
+    const res = await app.request(`${AUTH}/callback/${PROVIDER_ID}?error=access_denied&state=${state}`, { headers: { cookie } });
+
+    expect(res.status).toBe(302);
+    expect(res.headers.get("location")).toContain("/login/callback");
+    expect(res.headers.get("location")).toContain("error=access_denied");
+  });
+
+  it("不存在的登入方式仍回 4xx,不是 500", async () => {
+    const res = await app.request(`${AUTH}/sign-in/social`, {
+      method: "POST",
+      headers: { "content-type": "application/json", origin: "http://localhost:5173" },
+      body: JSON.stringify({ provider: "nope", callbackURL: "/" }),
+    });
+
+    expect(res.status).toBe(404);
+  });
 });
