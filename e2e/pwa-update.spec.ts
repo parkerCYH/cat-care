@@ -30,6 +30,14 @@ test.describe('PWA 更新提示', () => {
 
       await page.getByRole('button', { name: '稍後' }).click();
       await expect(page.getByText('有新版本可以更新')).toHaveCount(0);
+
+      await page.reload();
+      const reloaded = page.waitForEvent('load');
+      await page.getByRole('button', { name: '立即更新' }).click();
+      await reloaded;
+
+      await expect(page.getByRole('button', { name: '開啟選單' })).toBeVisible();
+      await expect(page.getByText('有新版本可以更新')).toHaveCount(0);
     } finally {
       fs.writeFileSync(SW_PATH, originalSw);
     }
