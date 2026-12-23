@@ -1,8 +1,13 @@
-import { and, desc, eq, gte, isNull, lt, lte } from "drizzle-orm";
+import { and, asc, desc, eq, gte, inArray, isNull, lt, lte } from "drizzle-orm";
 import type { AnyPgColumn } from "drizzle-orm/pg-core";
 import { db } from "../../shared/db.js";
 import {
+  bloodworkJobs,
   bloodworkRecords,
+  conversations,
+  healthAdvice,
+  healthAdviceBloodworkRecords,
+  messages,
   bowelMovements,
   catPlayers,
   cats,
@@ -10,7 +15,7 @@ import {
   vomitRecords,
   weightRecords,
 } from "./schema.js";
-import type { BloodworkStatus, BloodworkValues, FluidSite, FluidType, Method, StoolType, VomitType } from "./schema.js";
+import type { HealthAdviceContent, MessageRole, BloodworkStatus, BloodworkValues, FluidSite, FluidType, Method, StoolType, VomitType } from "./schema.js";
 
 export async function createCat(input: {
   name: string;
@@ -411,4 +416,146 @@ export async function findLatestRecordTimeBefore(catId: string, before: Date): P
   );
   const times = latest.flat().map((row) => row.time.getTime());
   return times.length > 0 ? new Date(Math.max(...times)) : null;
+}
+
+type DbTransaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
+
+export async function createBloodworkJob(catId: string, requestedBy: string): Promise<string> {
+  const [row] = await db
+    .insert(bloodworkJobs)
+    .values({ catId, requestedBy, status: "processing" })
+    .returning({ id: bloodworkJobs.id });
+  return row!.id;
+}
+
+export async function findBloodworkJob(id: string) {
+  const [row] = await db.select().from(bloodworkJobs).where(eq(bloodworkJobs.id, id)).limit(1);
+  return row;
+}
+
+export async function finishBloodworkJob(
+  id: string,
+  status: "success" | "failed",
+  createRecord?: (tx: DbTransaction, job: { catId: string; requestedBy: string }) => Promise<string>,
+): Promise<boolean> {
+  return db.transaction(async (tx) => {
+    const [job] = await tx
+      .update(bloodworkJobs)
+      .set({ status, updatedAt: new Date() })
+      .where(and(eq(bloodworkJobs.id, id), eq(bloodworkJobs.status, "processing")))
+      .returning({ catId: bloodworkJobs.catId, requestedBy: bloodworkJobs.requestedBy });
+    if (!job) return false;
+    if (createRecord) {
+      const bloodworkRecordId = await createRecord(tx, job);
+      await tx.update(bloodworkJobs).set({ bloodworkRecordId }).where(eq(bloodworkJobs.id, id));
+    }
+    return true;
+  });
+}
+
+export async function findBloodworkRecordsByIds(catId: string, ids: string[]) {
+  if (ids.length === 0) return [];
+  return db
+    .select()
+    .from(bloodworkRecords)
+    .where(and(eq(bloodworkRecords.catId, catId), inArray(bloodworkRecords.id, ids)));
+}
+
+export async function createHealthAdvice(input: {
+  requestedBy: string;
+  advice: HealthAdviceContent;
+  bloodworkRecordIds: string[];
+}) {
+  return db.transaction(async (tx) => {
+    const [row] = await tx
+      .insert(healthAdvice)
+      .values({ requestedBy: input.requestedBy, advice: input.advice })
+      .returning();
+
+    await tx.insert(healthAdviceBloodworkRecords).values(
+      input.bloodworkRecordIds.map((bloodworkRecordId) => ({
+        healthAdviceId: row.id,
+        bloodworkRecordId,
+      })),
+    );
+
+    return row;
+  });
+}
+
+export async function listHealthAdviceForBloodworkRecord(bloodworkRecordId: string) {
+  const rows = await db
+    .select({ healthAdvice })
+    .from(healthAdviceBloodworkRecords)
+    .innerJoin(healthAdvice, eq(healthAdviceBloodworkRecords.healthAdviceId, healthAdvice.id))
+    .where(eq(healthAdviceBloodworkRecords.bloodworkRecordId, bloodworkRecordId))
+    .orderBy(desc(healthAdvice.createdAt));
+
+  if (rows.length === 0) return [];
+
+  const adviceIds = rows.map((row) => row.healthAdvice.id);
+  const links = await db
+    .select()
+    .from(healthAdviceBloodworkRecords)
+    .where(inArray(healthAdviceBloodworkRecords.healthAdviceId, adviceIds));
+
+  const recordIdsByAdviceId = new Map<string, string[]>();
+  for (const link of links) {
+    const list = recordIdsByAdviceId.get(link.healthAdviceId) ?? [];
+    list.push(link.bloodworkRecordId);
+    recordIdsByAdviceId.set(link.healthAdviceId, list);
+  }
+
+  return rows.map((row) => ({
+    ...row.healthAdvice,
+    bloodworkRecordIds: recordIdsByAdviceId.get(row.healthAdvice.id) ?? [],
+  }));
+}
+
+export async function createConversation(input: { catId: string; createdBy: string }) {
+  const [row] = await db.insert(conversations).values(input).returning();
+  return row;
+}
+
+export async function listConversationsForCat(catId: string) {
+  return db.select().from(conversations).where(eq(conversations.catId, catId)).orderBy(desc(conversations.createdAt));
+}
+
+export async function findConversationById(id: string) {
+  const [row] = await db.select().from(conversations).where(eq(conversations.id, id)).limit(1);
+  return row;
+}
+
+export async function createMessage(input: { conversationId: string; role: MessageRole; content: string }) {
+  return db.transaction(async (tx) => {
+    const [conversation] = await tx
+      .select({ id: conversations.id })
+      .from(conversations)
+      .where(eq(conversations.id, input.conversationId))
+      .for("share");
+    if (!conversation) return undefined;
+    const [row] = await tx.insert(messages).values(input).returning();
+    return row;
+  });
+}
+
+export async function listMessagesForConversation(conversationId: string) {
+  return db
+    .select()
+    .from(messages)
+    .where(eq(messages.conversationId, conversationId))
+    .orderBy(asc(messages.createdAt));
+}
+
+export async function createDraftBloodworkRecord(
+  tx: DbTransaction,
+  catId: string,
+  recordedBy: string,
+  values: BloodworkValues,
+): Promise<string> {
+  const [row] = await tx
+    .insert(bloodworkRecords)
+    .values({ ...values, catId, recordedBy, recordedAt: new Date(), status: "draft" })
+    .returning({ id: bloodworkRecords.id });
+  return row!.id;
 }

@@ -102,3 +102,9 @@ Better Auth 上線後對正式站 parker-api 與 cat-care 的只讀檢查,不進
 - 指令:`npx playwright test -c playwright.smoke.config.ts --workers=3`
 - 環境變數(都有預設值):`SMOKE_API_URL`(`https://parker-api.vercel.app`)、`SMOKE_CAT_CARE_URL`(`https://cat-care-hazel.vercel.app`)、`SMOKE_API_COMMIT`(有帶就核對 `/health` 的 commit 開頭)。
 - 留下的資料:不建立、不修改任何正式資料。只有未登入的 GET 與亂填 code 的 POST。
+
+## AI
+
+驗血照片辨識、健康建議、聊天由後端直接呼叫 AI。`AI_PROVIDER` 選入口:`gateway`(預設,模型用 `AI_GATEWAY_MODEL`)或 `google`(需要 `GOOGLE_GENERATIVE_AI_API_KEY` 與 `AI_GOOGLE_MODEL`)。
+
+切到 `google` 免費金鑰以後,送去的內容(照片、驗血數值、聊天)會被 Google 拿去改進產品。

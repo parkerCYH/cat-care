@@ -15,5 +15,9 @@ export const env = z
     VERCEL_GIT_COMMIT_SHA: optional,
     VERCEL_ENV: optional,
     NODE_ENV: optional,
+    AI_PROVIDER: optional,
+    AI_GATEWAY_MODEL: optional,
+    AI_GOOGLE_MODEL: optional,
+    GOOGLE_GENERATIVE_AI_API_KEY: optional,
   })
   .parse(process.env);
