@@ -1,5 +1,4 @@
 import { OpenAPIHono, createRoute, z } from "@hono/zod-openapi";
-import type { Context } from "hono";
 import { readPlayerId } from "../auth/index.js";
 import * as service from "./service.js";
 
@@ -43,13 +42,6 @@ const updateCatBodySchema = z.object({
   notes: z.string().optional(),
 });
 
-type AuthResult = { ok: true; playerId: string } | { ok: false; status: 401; error: string };
-
-async function authenticatePlayer(c: Context): Promise<AuthResult> {
-  const playerId = await readPlayerId(c);
-  return playerId ? { ok: true, playerId } : { ok: false, status: 401, error: "unauthorized" };
-}
-
 export const catCareRoutes = new OpenAPIHono();
 
 const createCatRoute = createRoute({
@@ -80,11 +72,11 @@ const createCatRoute = createRoute({
 });
 
 catCareRoutes.openapi(createCatRoute, async (c) => {
-  const auth = await authenticatePlayer(c);
-  if (!auth.ok) return c.json({ error: auth.error }, auth.status);
+  const playerId = await readPlayerId(c);
+  if (!playerId) return c.json({ error: "unauthorized" }, 401);
 
   const body = c.req.valid("json");
-  const cat = await service.createCat(auth.playerId, body);
+  const cat = await service.createCat(playerId, body);
   return c.json(cat, 201);
 });
 
@@ -103,10 +95,10 @@ const listCatsRoute = createRoute({
 });
 
 catCareRoutes.openapi(listCatsRoute, async (c) => {
-  const auth = await authenticatePlayer(c);
-  if (!auth.ok) return c.json({ error: auth.error }, auth.status);
+  const playerId = await readPlayerId(c);
+  if (!playerId) return c.json({ error: "unauthorized" }, 401);
 
-  const cats = await service.listCatsForPlayer(auth.playerId);
+  const cats = await service.listCatsForPlayer(playerId);
   return c.json(cats, 200);
 });
 
@@ -130,11 +122,11 @@ const getCatRoute = createRoute({
 });
 
 catCareRoutes.openapi(getCatRoute, async (c) => {
-  const auth = await authenticatePlayer(c);
-  if (!auth.ok) return c.json({ error: auth.error }, auth.status);
+  const playerId = await readPlayerId(c);
+  if (!playerId) return c.json({ error: "unauthorized" }, 401);
 
   const { catId } = c.req.valid("param");
-  const cat = await service.getCatForPlayer(catId, auth.playerId);
+  const cat = await service.getCatForPlayer(catId, playerId);
   if (!cat) {
     return c.json({ error: "not_found" }, 404);
   }
@@ -165,11 +157,11 @@ const updateCatRoute = createRoute({
 });
 
 catCareRoutes.openapi(updateCatRoute, async (c) => {
-  const auth = await authenticatePlayer(c);
-  if (!auth.ok) return c.json({ error: auth.error }, auth.status);
+  const playerId = await readPlayerId(c);
+  if (!playerId) return c.json({ error: "unauthorized" }, 401);
 
   const { catId } = c.req.valid("param");
-  if (!(await service.isCatMember(catId, auth.playerId))) {
+  if (!(await service.isCatMember(catId, playerId))) {
     return c.json({ error: "not_found" }, 404);
   }
 
@@ -198,11 +190,11 @@ const archiveCatRoute = createRoute({
 });
 
 catCareRoutes.openapi(archiveCatRoute, async (c) => {
-  const auth = await authenticatePlayer(c);
-  if (!auth.ok) return c.json({ error: auth.error }, auth.status);
+  const playerId = await readPlayerId(c);
+  if (!playerId) return c.json({ error: "unauthorized" }, 401);
 
   const { catId } = c.req.valid("param");
-  if (!(await service.isCatMember(catId, auth.playerId))) {
+  if (!(await service.isCatMember(catId, playerId))) {
     return c.json({ error: "not_found" }, 404);
   }
 
@@ -233,11 +225,11 @@ const listCatPlayersRoute = createRoute({
 });
 
 catCareRoutes.openapi(listCatPlayersRoute, async (c) => {
-  const auth = await authenticatePlayer(c);
-  if (!auth.ok) return c.json({ error: auth.error }, auth.status);
+  const playerId = await readPlayerId(c);
+  if (!playerId) return c.json({ error: "unauthorized" }, 401);
 
   const { catId } = c.req.valid("param");
-  if (!(await service.isCatMember(catId, auth.playerId))) {
+  if (!(await service.isCatMember(catId, playerId))) {
     return c.json({ error: "not_found" }, 404);
   }
 
@@ -274,11 +266,11 @@ const invitePlayerRoute = createRoute({
 });
 
 catCareRoutes.openapi(invitePlayerRoute, async (c) => {
-  const auth = await authenticatePlayer(c);
-  if (!auth.ok) return c.json({ error: auth.error }, auth.status);
+  const playerId = await readPlayerId(c);
+  if (!playerId) return c.json({ error: "unauthorized" }, 401);
 
   const { catId } = c.req.valid("param");
-  if (!(await service.isCatMember(catId, auth.playerId))) {
+  if (!(await service.isCatMember(catId, playerId))) {
     return c.json({ error: "not_found" }, 404);
   }
 
@@ -312,11 +304,11 @@ const leaveCatRoute = createRoute({
 });
 
 catCareRoutes.openapi(leaveCatRoute, async (c) => {
-  const auth = await authenticatePlayer(c);
-  if (!auth.ok) return c.json({ error: auth.error }, auth.status);
+  const playerId = await readPlayerId(c);
+  if (!playerId) return c.json({ error: "unauthorized" }, 401);
 
   const { catId } = c.req.valid("param");
-  const result = await service.leaveCat(catId, auth.playerId);
+  const result = await service.leaveCat(catId, playerId);
   if (result.kind === "not_found") return c.json({ error: "not_found" }, 404);
   if (result.kind === "conflict") return c.json({ error: result.reason }, 409);
   return c.body(null, 204);
@@ -355,11 +347,11 @@ const setChipPlayerRoute = createRoute({
 });
 
 catCareRoutes.openapi(setChipPlayerRoute, async (c) => {
-  const auth = await authenticatePlayer(c);
-  if (!auth.ok) return c.json({ error: auth.error }, auth.status);
+  const playerId = await readPlayerId(c);
+  if (!playerId) return c.json({ error: "unauthorized" }, 401);
 
   const { catId } = c.req.valid("param");
-  if (!(await service.isCatMember(catId, auth.playerId))) {
+  if (!(await service.isCatMember(catId, playerId))) {
     return c.json({ error: "not_found" }, 404);
   }
 
