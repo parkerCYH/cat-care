@@ -40,6 +40,8 @@ test("installs from the lockfile, tests the checker, checks comments, then verif
     "node --test scripts/check-new-comments.test.mjs",
     "node scripts/check-new-comments.mjs",
     npm ? "npm run verify" : "pnpm verify",
+    "npm run db:migrate",
+    "npm run test:api",
   ]);
   assert.match(WORKFLOW, /fetch-depth: 0/);
 });
