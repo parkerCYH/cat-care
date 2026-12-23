@@ -1,7 +1,7 @@
 # cat-care
 
-Mobile-only PWA frontend for tracking a cat's bowel movements and weight. Backend lives in
-the separate `parker-api` repo.
+Mobile-only PWA for tracking a cat's bowel movements and weight. The screens still call the
+separate `parker-api` repo; this repo's own backend (`api/`) covers login, cats and caretakers.
 
 Spec source of truth: GitHub issue #1 (wayfinder map) and its child tickets — see
 `docs/agents/init-frontend.md` before touching anything here.
@@ -19,6 +19,32 @@ npm run api:codegen   # regenerate src/api/generated* from the live backend Open
 
 `npm run api:codegen` requires the `parker-api` backend running locally and reachable at
 `http://localhost:3001` (override via `VITE_API_BASE_URL`, see `.env.example`).
+
+## 後端
+
+入口是 `api/index.ts`,程式在 `server/`,路徑是 `/api/v1/cat-care/*`。
+
+```bash
+docker compose up -d postgres  # Postgres 18,port 5435,資料庫 cat_care
+npm run db:migrate             # 套用 drizzle/ 的 migration,只接受本機資料庫
+npm run dev:api                # http://localhost:3005,讀 .env
+npm run test:api               # API 測試
+npm run test:full-login        # 完整登入測試,不進 CI
+npm run db:generate            # 改了 schema 之後產生 migration
+```
+
+雲端容器沒有 docker,在外層 repo 根目錄跑 `node scripts/cloud-test-env.mjs apps/cat-care`。
+
+變數見 `.env.example`:
+
+- `DATABASE_URL`:沒設時所有查詢都失敗並說明原因。
+- `APP_URL`:畫面的網址,登入導回用。
+- `BETTER_AUTH_SECRET`:session cookie 的簽章密鑰。
+- `PARKER_AUTH_URL`、`PARKER_CLIENT_ID`、`PARKER_CLIENT_SECRET`:登入服務位址與登記到的 client。導回網址是 `<APP_URL>/api/v1/cat-care/auth/callback/parker`,在 `parker-api` 用 `pnpm oauth-client create` 登記。
+- `TEST_ACCOUNTS_ENABLED`:`true` 且資料庫在本機、不是正式環境時,`POST /api/v1/cat-care/auth/test-accounts` 可用,其他情況回 404。
+- `SENTRY_DSN`:沒設就不回報錯誤。
+
+`npm run test:full-login` 需要 `../parker-api` 已裝好套件、有 `.env`、資料庫開著,而且 3002 沒有服務。
 
 ## e2e(Playwright)
 
