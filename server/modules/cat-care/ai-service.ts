@@ -5,9 +5,11 @@ import * as repo from "./repository.js";
 const STALE_JOB_MS = 330_000;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-function omit(row: object, ...keys: string[]) {
-  return Object.fromEntries(Object.entries(row).filter(([key]) => !keys.includes(key)));
+function omit<T extends object, K extends keyof T & string>(row: T, ...keys: K[]) {
+  return Object.fromEntries(Object.entries(row).filter(([key]) => !(keys as string[]).includes(key))) as Omit<T, K>;
 }
+
+export { createConversation, listConversationsForCat } from "./repository.js";
 
 export async function startBloodworkRecognition(
   catId: string,
@@ -61,14 +63,6 @@ export async function getHealthAdviceHistory(catId: string, bloodworkRecordId: s
   return repo.listHealthAdviceForBloodworkRecord(bloodworkRecordId);
 }
 
-export async function createConversation(catId: string, playerId: string) {
-  return repo.createConversation({ catId, createdBy: playerId });
-}
-
-export async function listConversations(catId: string) {
-  return repo.listConversationsForCat(catId);
-}
-
 async function findConversation(catId: string, conversationId: string) {
   const conversation = await repo.findConversationById(conversationId);
   return conversation?.catId === catId ? conversation : undefined;
@@ -118,34 +112,21 @@ export async function sendMessage(
     history.map((message) => ({ role: message.role, content: message.content })),
   );
 
-  const encoder = new TextEncoder();
-  let open = true;
-  let controller!: ReadableStreamDefaultController<Uint8Array>;
-  const stream = new ReadableStream<Uint8Array>({
-    start(value) {
-      controller = value;
-    },
-    cancel() {
-      open = false;
+  const replyStream = new ReadableStream<string>({
+    async pull(controller) {
+      const next = await chunks.next();
+      if (next.done) controller.close();
+      else controller.enqueue(next.value);
     },
   });
-
-  async function pump() {
-    let reply = "";
-    for await (const chunk of chunks) {
-      reply += chunk;
-      if (open) controller.enqueue(encoder.encode(chunk));
-    }
-    if (reply) await repo.createMessage({ conversationId, role: "assistant", content: reply });
-    if (open) controller.close();
-  }
-
+  const [toClient, toStore] = replyStream.pipeThrough(new TextEncoderStream()).tee();
   waitUntil(
-    pump().catch((error: Error) => {
-      onError(error);
-      if (open) controller.error(error);
-    }),
+    new Response(toStore)
+      .text()
+      .then(async (reply) => {
+        if (reply) await repo.createMessage({ conversationId, role: "assistant", content: reply });
+      })
+      .catch(onError),
   );
-
-  return stream;
+  return toClient;
 }

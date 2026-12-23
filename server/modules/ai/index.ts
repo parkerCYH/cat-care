@@ -1,6 +1,7 @@
 import { createGateway } from "@ai-sdk/gateway";
 import { createGoogleGenerativeAI } from "@ai-sdk/google";
 import { generateText, Output, streamText, type LanguageModel } from "ai";
+import type { z } from "@hono/zod-openapi";
 import { env } from "../../shared/env.js";
 import { BLOODWORK_PROMPT, HEALTH_ADVICE_PROMPT, SYSTEM_PROMPT_PREFIX } from "./prompts.js";
 import { bloodworkValuesSchema, healthAdviceSchema } from "./schemas.js";
@@ -51,7 +52,7 @@ export async function recognizeBloodworkPhoto(photo: { data: Uint8Array; mediaTy
   }
 }
 
-export async function generateHealthAdvice(records: unknown[]) {
+export async function generateHealthAdvice(records: z.infer<typeof bloodworkValuesSchema>[]) {
   const model = selectModel();
   try {
     const { output } = await generateText({
@@ -67,12 +68,13 @@ export async function generateHealthAdvice(records: unknown[]) {
   }
 }
 
-export async function streamChatReply(catCareData: unknown, messages: { role: "user" | "assistant"; content: string }[]) {
+export async function streamChatReply(catCareData: object, messages: { role: "user" | "assistant"; content: string }[]) {
   let failure: AiUnavailable | undefined;
+  const signal = AbortSignal.timeout(AI_TIMEOUT_MS);
   const result = streamText({
     model: selectModel(),
     maxRetries: 0,
-    abortSignal: AbortSignal.timeout(AI_TIMEOUT_MS),
+    abortSignal: signal,
     instructions: `${SYSTEM_PROMPT_PREFIX}${JSON.stringify(catCareData, null, 2)}`,
     messages,
     onError: ({ error }) => {
@@ -85,6 +87,7 @@ export async function streamChatReply(catCareData: unknown, messages: { role: "u
       throw requestFailed(error);
     });
     if (failure) throw failure;
+    if (signal.aborted) throw requestFailed(signal.reason);
     return next;
   }
   const first = await read();

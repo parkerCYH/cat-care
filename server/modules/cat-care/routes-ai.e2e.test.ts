@@ -220,6 +220,42 @@ describe("逾時與中斷", () => {
   });
 });
 
+describe("聊天逾時", () => {
+  const useShortTimeout = () => {
+    const realTimeout = AbortSignal.timeout.bind(AbortSignal);
+    vi.spyOn(AbortSignal, "timeout").mockImplementation(() => realTimeout(200));
+  };
+
+  it("第一段之前逾時回 502", async () => {
+    const path = await newConversationPath();
+    useShortTimeout();
+    aiHangs = true;
+    const res = await post(path, { content: "嗨" });
+    expect(res.status).toBe(502);
+    expect(await res.json()).toEqual({ error: "ai_unavailable" });
+  });
+
+  it("第一段之後逾時,串流失敗且不存半句回覆", async () => {
+    const path = await newConversationPath();
+    useShortTimeout();
+    vi.stubGlobal("fetch", async (input: string | URL | Request, init?: RequestInit) => {
+      const { signal } = new Request(input, init);
+      const body = new ReadableStream({
+        start(controller) {
+          controller.enqueue(new TextEncoder().encode(`data: ${JSON.stringify(googleReply("半句"))}\n\n`));
+          signal.addEventListener("abort", () => controller.error(signal.reason));
+        },
+      });
+      return new Response(body, { headers: { "content-type": "text/event-stream" } });
+    });
+    const res = await post(path, { content: "嗨" });
+    await expect(res.text()).rejects.toThrow("AI request failed");
+    await vi.waitFor(() => expect(errorLog()).toContain("AI request failed"));
+    const list = await app.request(`${BASE}/${catId}${path}`, { headers: { cookie } });
+    expect(((await list.json()) as { content: string }[]).map((row) => row.content)).toEqual(["嗨"]);
+  });
+});
+
 describe("聊天內容與分段", () => {
   it("送給 AI 的內容只有這隻貓的資料", async () => {
     const other = await app.request(BASE, {

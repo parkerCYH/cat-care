@@ -514,7 +514,7 @@ export async function listHealthAdviceForBloodworkRecord(bloodworkRecordId: stri
 
 export async function createConversation(input: { catId: string; createdBy: string }) {
   const [row] = await db.insert(conversations).values(input).returning();
-  return row;
+  return row!;
 }
 
 export async function listConversationsForCat(catId: string) {

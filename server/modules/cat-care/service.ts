@@ -1,5 +1,6 @@
 import { findPlayerByEmail, findPlayerById } from "../auth/index.js";
 import * as repo from "./repository.js";
+import { z } from "@hono/zod-openapi";
 import type { BloodworkValues, FluidSite, FluidType, Method, StoolType, VomitType } from "./schema.js";
 
 function taipeiDayStart(date: string) {
@@ -25,7 +26,7 @@ export async function createCat(
 }
 
 export async function isCatMember(catId: string, playerId: string): Promise<boolean> {
-  return repo.isCatMember(catId, playerId);
+  return z.string().uuid().safeParse(catId).success && (await repo.isCatMember(catId, playerId));
 }
 
 export async function listCatsForPlayer(playerId: string) {
