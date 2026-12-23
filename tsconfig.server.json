@@ -11,5 +11,5 @@
     "noEmit": true,
     "types": ["node"]
   },
-  "include": ["api", "server", "tests", "drizzle.config.ts", "vitest.api.config.ts", "vitest.full-login.config.ts", "vitest.global-setup.ts"]
+  "include": ["api", "server", "tests", "scripts/**/*.ts", "drizzle.config.ts", "vitest.api.config.ts", "vitest.full-login.config.ts", "vitest.global-setup.ts"]
 }
