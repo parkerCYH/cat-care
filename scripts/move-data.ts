@@ -28,10 +28,12 @@ const USED_CAT_CARE = `
   select player_id from app_auth.player_grants where rule = 'catCare.access'
   union ${REFERENCED_PLAYERS}`;
 
+const PLAYER_FIELDS = `id, email, "emailVerified", name, image, "createdAt", "updatedAt"`;
+
 const PLAYERS = {
   target: "auth.players",
-  into: `auth.players (id, email, "emailVerified", name, image, "createdAt", "updatedAt")`,
-  columns: `id, email, "emailVerified", name, image, "createdAt", "updatedAt"`,
+  into: `auth.players (${PLAYER_FIELDS})`,
+  columns: PLAYER_FIELDS,
   source: `select id, email, email_verified as "emailVerified", name, avatar_url as image,
       created_at as "createdAt", updated_at as "updatedAt"
     from app_auth.players where id in (${USED_CAT_CARE})`,
@@ -103,7 +105,14 @@ async function assertTargetEmpty(target: Client) {
 }
 
 async function assertSourceShape(source: Client, target: Client) {
-  const expected = [...SOURCE_PLAYER_COLUMNS, ...(await readColumns(target, "table_schema = 'cat_care'"))];
+  const targetColumns = await readColumns(target, "table_schema = 'cat_care'");
+  const unlisted = [...new Set(targetColumns.map((column) => column.slice(0, column.lastIndexOf("."))))]
+    .filter((table) => !TARGET_TABLES.includes(table))
+    .sort();
+  if (unlisted.length) {
+    throw new MoveRefused(["停止:有不在搬移名單的表", ...unlisted.map((table) => `沒有列到:${table}`)].join("\n"));
+  }
+  const expected = [...SOURCE_PLAYER_COLUMNS, ...targetColumns];
   const actual = await readColumns(
     source,
     "table_schema = 'cat_care' or (table_schema = 'app_auth' and table_name = 'players')",

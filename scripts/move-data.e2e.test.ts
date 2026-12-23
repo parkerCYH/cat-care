@@ -169,6 +169,17 @@ describe("搬資料", () => {
     }
   });
 
+  it("來源和目的地同時多一張表:停下來,目的地沒有寫入", async () => {
+    const addTable = "create table cat_care.medications (id int primary key, name text)";
+    await sql(sourceUrl, `${addTable}; insert into cat_care.medications values (1, 'pill')`);
+    await sql(targetUrl, addTable);
+    try {
+      await expectStopped("沒有列到:cat_care.medications");
+    } finally {
+      await sql(targetUrl, "drop table cat_care.medications");
+    }
+  });
+
   it("只看不寫:印出每張表會搬幾筆,目的地沒有寫入", async () => {
     const { code, output } = await move(["--dry-run"]);
     for (const [table, count] of COUNTS) expect(output).toContain(`${table}:會搬 ${count} 筆`);
