@@ -1471,7 +1471,7 @@ const messageSchema = z.object({
 async function authorizeMember(c: Context, catId: string) {
   const playerId = await readPlayerId(c);
   if (!playerId) return { ok: false as const, status: 401 as const, error: "unauthorized" };
-  if (!(await service.isCatMember(catId, playerId))) return { ok: false as const, status: 404 as const, error: "not_found" };
+  if (!z.string().uuid().safeParse(catId).success || !(await service.isCatMember(catId, playerId))) return { ok: false as const, status: 404 as const, error: "not_found" };
   return { ok: true as const, playerId };
 }
 
@@ -1615,7 +1615,7 @@ const getBloodworkJobRoute = createRoute({
   method: "get",
   path: "/cats/{catId}/bloodwork-jobs/{jobId}",
   tags: ["cat-care"],
-  request: { params: z.object({ catId: z.string().uuid(), jobId: z.string() }) },
+  request: { params: z.object({ catId: z.string(), jobId: z.string() }) },
   responses: { 200: json("Job status", z.object({ status: z.enum(["processing", "success", "failed"]), bloodworkRecordId: z.string().nullable() })), ...memberErrors },
 });
 

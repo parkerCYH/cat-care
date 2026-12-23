@@ -1,19 +1,31 @@
+import { randomUUID } from "node:crypto";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import app from "../../app.js";
 import { env } from "../../shared/env.js";
+import * as repo from "./repository.js";
 import { CatResponse, cleanupCatCarePlayers, newCatCarePlayer } from "./routes.e2e.helpers.js";
+
+const sentryEvents = vi.hoisted(() => [] as unknown[]);
+vi.mock("@sentry/node", () => ({
+  init: () => {},
+  captureEvent: (event: unknown) => sentryEvents.push(event),
+  flush: async () => true,
+}));
 
 const BASE = "/api/v1/cat-care/cats";
 const original = { ...env };
 let cookie = "";
 let catId = "";
+let playerId = "";
+let aiHeaders: Headers[] = [];
+let aiHangs = false;
 let aiBodies: string[] = [];
 let aiText: string | null = null;
 
 const googleReply = (text: string) => ({ candidates: [{ content: { role: "model", parts: [{ text }] }, finishReason: "STOP" }] });
 
 beforeAll(async () => {
-  cookie = (await newCatCarePlayer()).cookie;
+  ({ cookie, playerId } = await newCatCarePlayer());
   const res = await app.request(BASE, {
     method: "POST",
     headers: { "content-type": "application/json", cookie },
@@ -25,14 +37,22 @@ beforeAll(async () => {
 beforeEach(() => {
   aiBodies = [];
   aiText = null;
+  aiHeaders = [];
+  aiHangs = false;
+  sentryEvents.length = 0;
   Object.assign(env, { AI_PROVIDER: "google", AI_GOOGLE_MODEL: "gemini-test", GOOGLE_GENERATIVE_AI_API_KEY: "test-key" });
   vi.spyOn(console, "error").mockImplementation(() => {});
   vi.stubGlobal(
     "fetch",
     vi.fn(async (input: string | URL | Request, init?: RequestInit) => {
       const request = new Request(input, init);
-      aiBodies.push(await request.text());
-      if (aiText === null) return Response.json({ error: { message: "stubbed failure" } }, { status: 500 });
+      const body = await request.text();
+      aiBodies.push(body);
+      aiHeaders.push(request.headers);
+      if (aiHangs) {
+        return new Promise<Response>((_, reject) => request.signal.addEventListener("abort", () => reject(request.signal.reason)));
+      }
+      if (aiText === null) return Response.json({ error: { message: `stubbed failure ${body}` } }, { status: 500 });
       if (request.url.includes("streamGenerateContent")) {
         return new Response(`data: ${JSON.stringify(googleReply(aiText))}\n\n`, { headers: { "content-type": "text/event-stream" } });
       }
@@ -44,6 +64,7 @@ beforeEach(() => {
 afterEach(() => {
   Object.assign(env, original);
   vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
   vi.restoreAllMocks();
 });
 
@@ -80,6 +101,9 @@ describe("照片辨識", () => {
     const record = ((await list.json()) as Record<string, unknown>[]).find((row) => row.id === job.bloodworkRecordId);
     expect(FIELDS).toHaveLength(34);
     expect(record).toMatchObject({ ...values, status: "draft" });
+    const schema = JSON.parse(aiBodies[0]!).generationConfig as Record<string, { properties: Record<string, unknown> }>;
+    const properties = (schema.responseSchema ?? schema.responseJsonSchema)!.properties;
+    for (const field of FIELDS) expect(properties[field]).toEqual({ type: ["number", "null"] });
   });
 
   it.each([null, "not json"])("AI 失敗或格式不對時作業失敗、沒有草稿(%s)", async (text) => {
@@ -159,5 +183,147 @@ describe("健康建議", () => {
     const logged = JSON.stringify(vi.mocked(console.error).mock.calls);
     expect(logged).toContain("AI request failed");
     expect(logged).not.toContain("987654");
+  });
+});
+
+const errorLog = () => JSON.stringify(vi.mocked(console.error).mock.calls);
+
+async function newConversationPath() {
+  const res = await post("/conversations", {});
+  return `/conversations/${((await res.json()) as { id: string }).id}/messages`;
+}
+
+describe("逾時與中斷", () => {
+  it("AI 逾時,作業變成失敗、沒有草稿", async () => {
+    const realTimeout = AbortSignal.timeout.bind(AbortSignal);
+    const timeout = vi.spyOn(AbortSignal, "timeout").mockImplementation(() => realTimeout(50));
+    aiHangs = true;
+    const res = await upload();
+    const job = await finishedJob(((await res.json()) as { jobId: string }).jobId);
+    expect(job).toEqual({ status: "failed", bloodworkRecordId: null });
+    expect(timeout).toHaveBeenCalledWith(240_000);
+  });
+
+  it("處理中就中斷的作業,超過 330 秒再查會變成失敗", async () => {
+    const jobId = await repo.createBloodworkJob(catId, playerId);
+    const read = async () => (await app.request(`${BASE}/${catId}/bloodwork-jobs/${jobId}`, { headers: { cookie } })).json();
+    expect(await read()).toMatchObject({ status: "processing" });
+    const clock = vi.spyOn(Date, "now").mockReturnValue(Date.now() + 331_000);
+    expect(await read()).toEqual({ status: "failed", bloodworkRecordId: null });
+    clock.mockRestore();
+    expect(await read()).toEqual({ status: "failed", bloodworkRecordId: null });
+  });
+
+  it("查作業時 catId 不是 uuid 回 404", async () => {
+    const res = await app.request(`${BASE}/not-a-uuid/bloodwork-jobs/${randomUUID()}`, { headers: { cookie } });
+    expect(res.status).toBe(404);
+  });
+});
+
+describe("聊天內容與分段", () => {
+  it("送給 AI 的內容只有這隻貓的資料", async () => {
+    const other = await app.request(BASE, {
+      method: "POST",
+      headers: { "content-type": "application/json", cookie },
+      body: JSON.stringify({ name: "別隻貓的名字", notes: "別隻貓的備註" }),
+    });
+    const otherId = ((await other.json()) as CatResponse).id;
+    await app.request(`${BASE}/${otherId}/bloodwork-records`, {
+      method: "POST",
+      headers: { "content-type": "application/json", cookie },
+      body: JSON.stringify({ recordedAt: "2026-01-02T00:00:00.000Z", glu: 313131 }),
+    });
+    await newRecordId(424242);
+    aiText = "好";
+    const res = await post(await newConversationPath(), { content: "今天好嗎" });
+    await res.text();
+    expect(aiBodies[0]).toContain("AI 測試貓");
+    expect(aiBodies[0]).toContain("424242");
+    for (const foreign of ["別隻貓的名字", "別隻貓的備註", "313131"]) expect(aiBodies[0]).not.toContain(foreign);
+  });
+
+  it("回覆一段一段出來", async () => {
+    let release = () => {};
+    const released = new Promise<void>((resolve) => (release = resolve));
+    const encoder = new TextEncoder();
+    const event = (text: string) => encoder.encode(`data: ${JSON.stringify(googleReply(text))}\n\n`);
+    const path = await newConversationPath();
+    vi.stubGlobal("fetch", async () => {
+      const body = new ReadableStream({
+        async start(controller) {
+          controller.enqueue(event("第一段"));
+          await released;
+          controller.enqueue(event("第二段"));
+          controller.close();
+        },
+      });
+      return new Response(body, { headers: { "content-type": "text/event-stream" } });
+    });
+    const res = await post(path, { content: "嗨" });
+    const reader = res.body!.pipeThrough(new TextDecoderStream()).getReader();
+    expect((await reader.read()).value).toBe("第一段");
+    release();
+    expect((await reader.read()).value).toBe("第二段");
+    expect((await reader.read()).done).toBe(true);
+  });
+});
+
+describe("入口與設定", () => {
+  it("沒設入口時走 gateway 的預設模型", async () => {
+    vi.stubEnv("AI_GATEWAY_API_KEY", "gateway-test-key");
+    Object.assign(env, { AI_PROVIDER: undefined, AI_GATEWAY_MODEL: undefined });
+    const res = await post("/bloodwork-records/health-advice", { bloodworkRecordIds: [await newRecordId(1)] });
+    expect(res.status).toBe(502);
+    expect([...aiHeaders[0]!.values()]).toContain("google/gemini-2.5-flash");
+  });
+
+  it.each(["GOOGLE_GENERATIVE_AI_API_KEY", "AI_GOOGLE_MODEL"] as const)("google 少 %s 時三種功能回 ai_unavailable,其他功能照常", async (name) => {
+    const id = await newRecordId(1);
+    const chat = await newConversationPath();
+    env[name] = undefined;
+    const responses = [
+      await upload(),
+      await post("/bloodwork-records/health-advice", { bloodworkRecordIds: [id] }),
+      await post(chat, { content: "嗨" }),
+    ];
+    for (const res of responses) {
+      expect(res.status).toBe(502);
+      expect(await res.json()).toEqual({ error: "ai_unavailable" });
+    }
+    expect(aiBodies).toHaveLength(0);
+    const list = await app.request(`${BASE}/${catId}/bloodwork-records`, { headers: { cookie } });
+    expect(list.status).toBe(200);
+  });
+});
+
+describe("錯誤紀錄不含使用者資料", () => {
+  it("送到 Sentry 與執行紀錄的內容沒有照片、驗血數值、聊天內容", async () => {
+    env.SENTRY_DSN = "http://key@127.0.0.1:9/1";
+    const id = await newRecordId(987654);
+    const form = new FormData();
+    form.set("photo", new File(["PHOTO-SECRET"], "report.jpg", { type: "image/jpeg" }));
+    const uploaded = await app.request(`${BASE}/${catId}/bloodwork-records/recognize`, { method: "POST", headers: { cookie }, body: form });
+    await finishedJob(((await uploaded.json()) as { jobId: string }).jobId);
+    await post("/bloodwork-records/health-advice", { bloodworkRecordIds: [id] });
+    await post(await newConversationPath(), { content: "CHAT-SECRET" });
+    await vi.waitFor(() => expect(sentryEvents).toHaveLength(3));
+    const sent = JSON.stringify(sentryEvents) + errorLog();
+    for (const secret of ["PHOTO-SECRET", Buffer.from("PHOTO-SECRET").toString("base64"), "987654", "CHAT-SECRET"]) {
+      expect(sent).not.toContain(secret);
+    }
+  });
+
+  it("資料庫錯誤的執行紀錄沒有當次的值,有錯誤代碼、表名、程式位置", async () => {
+    const id = await newRecordId(1);
+    aiText = JSON.stringify({ abnormalFindings: ["owner@secret.example"], possibleCauses: ["備註秘密"], recommendedActions: [] });
+    const create = repo.createHealthAdvice;
+    vi.spyOn(repo, "createHealthAdvice").mockImplementationOnce((input) => create({ ...input, requestedBy: randomUUID() }));
+    const res = await post("/bloodwork-records/health-advice", { bloodworkRecordIds: [id] });
+    expect(res.status).toBe(500);
+    const logged = errorLog();
+    for (const secret of ["owner@secret.example", "備註秘密"]) expect(logged).not.toContain(secret);
+    expect(logged).toContain("23503");
+    expect(logged).toContain("health_advice");
+    expect(logged).toMatch(/repository\.ts[^}]*lineno[^0-9]+\d+/);
   });
 });
