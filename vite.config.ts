@@ -25,6 +25,7 @@ export default defineConfig({
       // manually by the user re-triggering the TanStack Query mutation.
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,ico,woff2}'],
+        navigateFallbackDenylist: [/^\/api\//],
         runtimeCaching: [
           {
             // Cache-first with background revalidate so the cats list appears instantly
@@ -33,6 +34,7 @@ export default defineConfig({
             urlPattern: ({ url, request }) =>
               request.method === 'GET' && url.pathname === '/api/v1/cat-care/cats',
             handler: 'StaleWhileRevalidate',
+            options: { cacheName: 'cat-care-cats' },
           },
         ],
       },
@@ -73,6 +75,9 @@ export default defineConfig({
       },
     }),
   ],
+  server: {
+    proxy: { '/api': 'http://localhost:3005' },
+  },
   resolve: {
     alias: {
       '@': path.resolve(__dirname, './src'),

@@ -1,12 +1,9 @@
 import { defineConfig } from 'orval';
 
-// Source of truth: the LIVE OpenAPI spec served by the parker-api backend (separate repo).
-// Generated output is committed (see README.md "API client codegen" section for why) —
-// run `npm run api:codegen` against a running backend whenever the API surface changes.
 export default defineConfig({
   catCare: {
     input: {
-      target: 'http://localhost:3001/openapi.json',
+      target: 'http://localhost:3005/openapi.json',
     },
     output: {
       mode: 'tags-split',
@@ -22,11 +19,9 @@ export default defineConfig({
       },
     },
   },
-  // Separate zod-client generation so React Hook Form can consume orval-generated
-  // Zod schemas directly (issue #2 resolution: no second, hand-maintained schema).
   catCareZod: {
     input: {
-      target: 'http://localhost:3001/openapi.json',
+      target: 'http://localhost:3005/openapi.json',
     },
     output: {
       mode: 'tags-split',

@@ -1,5 +1,5 @@
-import { useAuthStore } from '@/stores/authStore';
+import { useSession } from '@/lib/session';
 
 export function useCurrentUserId(): string | null {
-  return useAuthStore((state) => state.playerId);
+  return useSession().data?.id ?? null;
 }

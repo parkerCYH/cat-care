@@ -1,38 +1,35 @@
 import { useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { useAuthStore } from '@/stores/authStore';
 import { useMountEffect } from '@/hooks/useMountEffect';
 import { REDIRECT_AFTER_LOGIN_KEY } from '@/routes/ProtectedRoute';
-import { exchangeLoginCode, LoginRequestError } from '@/lib/session';
-import { exchangeErrorMessage, loginErrorMessage } from '@/lib/loginError';
+import { refreshSession } from '@/lib/session';
+import {
+  LOGIN_UNREACHABLE_MESSAGE,
+  UNKNOWN_LOGIN_ERROR_MESSAGE,
+  loginErrorMessage,
+} from '@/lib/loginError';
 
 export function AuthCallback() {
   const navigate = useNavigate();
-  const login = useAuthStore((state) => state.login);
   const [searchParams] = useSearchParams();
-  const code = searchParams.get('code');
   const error = searchParams.get('error');
-  const [exchangeFailure, setExchangeFailure] = useState<string | null>(null);
-  const failure = error || !code ? loginErrorMessage(error) : exchangeFailure;
+  const [sessionFailure, setSessionFailure] = useState<string | null>(null);
+  const failure = error ? loginErrorMessage(error) : sessionFailure;
 
   useMountEffect(() => {
-    window.history.replaceState(window.history.state, '', window.location.pathname);
-    if (!code || error) return;
+    if (error) return;
 
-    exchangeLoginCode(code)
-      .then((session) => {
-        login(session);
+    refreshSession()
+      .then((user) => {
+        if (!user) {
+          setSessionFailure(UNKNOWN_LOGIN_ERROR_MESSAGE);
+          return;
+        }
         const redirectTo = sessionStorage.getItem(REDIRECT_AFTER_LOGIN_KEY);
         sessionStorage.removeItem(REDIRECT_AFTER_LOGIN_KEY);
         navigate(redirectTo || '/', { replace: true });
       })
-      .catch((caught: unknown) => {
-        setExchangeFailure(
-          caught instanceof LoginRequestError
-            ? exchangeErrorMessage(caught.status, caught.code)
-            : loginErrorMessage(null),
-        );
-      });
+      .catch(() => setSessionFailure(LOGIN_UNREACHABLE_MESSAGE));
   });
 
   if (failure) {

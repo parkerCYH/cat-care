@@ -40,7 +40,7 @@ export function InvitePlayer() {
         onError: (error) => {
           const axiosError = error as AxiosError<PostApiV1CatCareCatsCatIdPlayers404>;
           if (axiosError.response?.status === 404) {
-            setError('email', { type: 'manual', message: '查無此帳號,請確認 Email 是否已註冊' });
+            setError('email', { type: 'manual', message: '查無此帳號,請對方先用 Google 登入一次 cat-care,再邀請一次' });
           } else {
             setError('email', { type: 'manual', message: '邀請失敗,請再試一次' });
           }

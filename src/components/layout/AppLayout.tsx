@@ -57,7 +57,7 @@ export function AppLayout() {
               type="button"
               onClick={() => {
                 setMenuOpen(false);
-                void signOut();
+                signOut().catch(() => window.alert('登出失敗,請再試一次'));
               }}
               className="mt-4 block min-h-[48px] w-full rounded-lg px-3 py-3 text-left text-sm font-medium text-red-600"
             >

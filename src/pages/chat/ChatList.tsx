@@ -99,7 +99,7 @@ export function ChatList() {
       <h1 className="text-base font-semibold text-gray-900">聊天</h1>
 
       {conversations.length === 0 ? (
-        <EmptyState icon="💬" text="還沒有跟 Eve 的對話" />
+        <EmptyState icon="💬" text="還沒有跟 AI 的對話" />
       ) : (
         <ul className="flex flex-col gap-2">
           {conversations.map((conversation) => (

@@ -1,59 +1,90 @@
+import { useQuery } from '@tanstack/react-query';
 import { queryClient } from '@/api/queryClient';
-import { API_BASE_URL, useAuthStore, type AuthSession } from '@/stores/authStore';
+
+export const AUTH_BASE_PATH = '/api/v1/cat-care/auth';
+export const CATS_CACHE_NAME = 'cat-care-cats';
+
+const SESSION_QUERY_KEY = ['session'];
+
+export interface SessionUser {
+  id: string;
+  name: string;
+  email: string;
+  image: string | null;
+}
 
 export class LoginRequestError extends Error {
-  constructor(
-    readonly status: number | null,
-    readonly code: string | null,
-  ) {
-    super(`login request failed: ${status ?? 'network'} ${code ?? ''}`.trim());
+  constructor(readonly status: number | null) {
+    super(`login request failed: ${status ?? 'network'}`);
   }
 }
 
-async function postJson<T>(path: string, body: unknown): Promise<T> {
+async function authRequest<T>(path: string, body?: unknown): Promise<T> {
   let response: Response;
   try {
-    response = await fetch(`${API_BASE_URL}${path}`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(body),
-    });
+    response = await fetch(
+      `${AUTH_BASE_PATH}${path}`,
+      body === undefined
+        ? undefined
+        : {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(body),
+          },
+    );
   } catch {
-    throw new LoginRequestError(null, null);
+    throw new LoginRequestError(null);
   }
-  if (!response.ok) {
-    const payload = (await response.json().catch(() => ({}))) as { error?: string };
-    throw new LoginRequestError(response.status, payload.error ?? null);
-  }
+  if (!response.ok) throw new LoginRequestError(response.status);
   return (await response.json()) as T;
 }
 
-const pendingExchanges = new Map<string, Promise<AuthSession>>();
-
-export function exchangeLoginCode(code: string): Promise<AuthSession> {
-  const pending = pendingExchanges.get(code);
-  if (pending) return pending;
-  const request = postJson<AuthSession>('/api/v1/auth/exchange', { code });
-  pendingExchanges.set(code, request);
-  return request;
+export async function fetchSessionUser(): Promise<SessionUser | null> {
+  const session = await authRequest<{ user: SessionUser } | null>('/get-session');
+  return session?.user ?? null;
 }
 
-export function clearSession() {
-  useAuthStore.getState().logout();
-  queryClient.clear();
+export function useSession() {
+  return useQuery({
+    queryKey: SESSION_QUERY_KEY,
+    queryFn: fetchSessionUser,
+    staleTime: Infinity,
+    retry: false,
+    networkMode: 'always',
+  });
+}
+
+export async function refreshSession(): Promise<SessionUser | null> {
+  await clearCachedData();
+  const user = await fetchSessionUser();
+  queryClient.setQueryData(SESSION_QUERY_KEY, user);
+  return user;
+}
+
+async function clearCachedData() {
+  queryClient.removeQueries({
+    predicate: (query) => query.queryKey[0] !== SESSION_QUERY_KEY[0],
+  });
+  if ('caches' in window) await window.caches.delete(CATS_CACHE_NAME);
+}
+
+export async function clearSession() {
+  queryClient.setQueryData(SESSION_QUERY_KEY, null);
+  await clearCachedData();
+}
+
+export async function startGoogleSignIn() {
+  const { reachable } = await authRequest<{ reachable: boolean }>('/service');
+  if (!reachable) throw new LoginRequestError(null);
+  const { url } = await authRequest<{ url: string }>('/sign-in/social', {
+    provider: 'parker',
+    callbackURL: '/login/callback',
+    errorCallbackURL: '/login/callback',
+  });
+  window.location.assign(url);
 }
 
 export async function signOut() {
-  const { sessionToken } = useAuthStore.getState();
-  clearSession();
-  if (!sessionToken) return;
-  try {
-    await fetch(`${API_BASE_URL}/api/v1/auth/logout`, {
-      method: 'POST',
-      headers: { Authorization: `Bearer ${sessionToken}` },
-      keepalive: true,
-    });
-  } catch {
-    return;
-  }
+  await authRequest('/sign-out', {});
+  await clearSession();
 }

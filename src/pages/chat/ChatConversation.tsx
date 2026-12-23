@@ -133,7 +133,7 @@ function ChatConversationView({
         >
           ×
         </button>
-        <span className="text-sm font-semibold text-gray-900">跟 Eve 聊聊</span>
+        <span className="text-sm font-semibold text-gray-900">跟 AI 聊聊</span>
       </header>
 
       <div className="flex-1 overflow-y-auto px-4 py-6">
