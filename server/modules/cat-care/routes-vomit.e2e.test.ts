@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import app from "../../app.js";
 import { CatResponse, newCatCarePlayer, cleanupCatCarePlayers } from "./routes.e2e.helpers.js";
-import { addCatMember, addOneCatRecord } from "./testing.js";
+import { addCatMember, addVomitRecord } from "./testing.js";
 
 interface VomitResponse {
   id: string;
@@ -183,6 +183,6 @@ describe("cat-care vomit records", () => {
   it("enforces the foreign key on cat_id in the database", async () => {
     const playerId = owner.playerId;
 
-    await expect(addOneCatRecord("vomit", randomUUID(), playerId)).rejects.toMatchObject({ cause: { constraint: "vomit_records_cat_id_cats_id_fk" } });
+    await expect(addVomitRecord(randomUUID(), playerId)).rejects.toMatchObject({ cause: { constraint: "vomit_records_cat_id_cats_id_fk" } });
   });
 });
