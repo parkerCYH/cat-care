@@ -3,49 +3,19 @@ import { Client } from "pg";
 
 class MoveRefused extends Error {}
 
-const RECORD_VALUES = [
-  "glu", "crea", "bun", "bun_crea", "tp", "alb", "glob", "alb_glob", "alt", "alkp", "fpl", "na", "k", "na_k",
-  "cl", "osm_calc", "tt4", "wbc", "lym", "mono", "gran", "lym_percent", "mon_percent", "gra_percent", "hgb",
-  "hct", "rbc", "mcv", "mch", "mchc", "rdw_percent", "rdwa", "plt", "mpv",
-].map((column) => `"${column}"`).join(", ");
-
 const CAT_CARE_TABLES = [
-  { name: "cats", columns: "id, name, birthdate, notes, archived_at, chip_player_id, created_at", players: ["chip_player_id"] },
-  { name: "cat_players", columns: "cat_id, player_id", players: ["player_id"] },
-  {
-    name: "bowel_movements",
-    columns: "id, cat_id, recorded_by, recorded_at, stool_type, is_abnormal, notes, created_at",
-    players: ["recorded_by"],
-  },
-  {
-    name: "weight_records",
-    columns: "id, cat_id, measured_by, measured_at, weight_grams, method, notes, created_at",
-    players: ["measured_by"],
-  },
-  {
-    name: "fluid_injections",
-    columns: "id, cat_id, injected_by, injected_at, site, site_other, volume_ml, fluid_type, fluid_type_other, notes, created_at",
-    players: ["injected_by"],
-  },
-  {
-    name: "vomit_records",
-    columns: "id, cat_id, recorded_by, recorded_at, vomit_type, vomit_type_other, notes, created_at",
-    players: ["recorded_by"],
-  },
-  {
-    name: "bloodwork_records",
-    columns: `id, cat_id, recorded_by, recorded_at, status, ${RECORD_VALUES}, created_at`,
-    players: ["recorded_by"],
-  },
-  { name: "health_advice", columns: "id, requested_by, advice, created_at", players: ["requested_by"] },
-  { name: "health_advice_bloodwork_records", columns: "health_advice_id, bloodwork_record_id", players: [] },
-  {
-    name: "bloodwork_jobs",
-    columns: "id, cat_id, requested_by, status, bloodwork_record_id, created_at, updated_at",
-    players: ["requested_by"],
-  },
-  { name: "conversations", columns: "id, cat_id, created_by, created_at", players: ["created_by"] },
-  { name: "messages", columns: "id, conversation_id, role, content, created_at", players: [] },
+  { name: "cats", players: ["chip_player_id"] },
+  { name: "cat_players", players: ["player_id"] },
+  { name: "bowel_movements", players: ["recorded_by"] },
+  { name: "weight_records", players: ["measured_by"] },
+  { name: "fluid_injections", players: ["injected_by"] },
+  { name: "vomit_records", players: ["recorded_by"] },
+  { name: "bloodwork_records", players: ["recorded_by"] },
+  { name: "health_advice", players: ["requested_by"] },
+  { name: "health_advice_bloodwork_records", players: [] },
+  { name: "bloodwork_jobs", players: ["requested_by"] },
+  { name: "conversations", players: ["created_by"] },
+  { name: "messages", players: [] },
 ];
 
 const REFERENCED_PLAYERS = CAT_CARE_TABLES.flatMap((table) =>
@@ -60,6 +30,7 @@ const USED_CAT_CARE = `
 
 const PLAYERS = {
   target: "auth.players",
+  into: `auth.players (id, email, "emailVerified", name, image, "createdAt", "updatedAt")`,
   columns: `id, email, "emailVerified", name, image, "createdAt", "updatedAt"`,
   source: `select id, email, email_verified as "emailVerified", name, avatar_url as image,
       created_at as "createdAt", updated_at as "updatedAt"
@@ -70,8 +41,9 @@ const TABLES = [
   PLAYERS,
   ...CAT_CARE_TABLES.map((table) => ({
     target: `cat_care.${table.name}`,
-    columns: table.columns,
-    source: `select ${table.columns} from cat_care.${table.name}`,
+    into: `cat_care.${table.name}`,
+    columns: "*",
+    source: `select * from cat_care.${table.name}`,
   })),
 ];
 
@@ -195,7 +167,7 @@ async function move(source: Client, target: Client, dryRun: boolean) {
   for (const table of TABLES) {
     const rows = await readRows(source, table.source);
     await target.query(
-      `insert into ${table.target} (${table.columns})
+      `insert into ${table.into}
        select ${table.columns} from jsonb_populate_recordset(null::${table.target}, $1::jsonb)`,
       [`[${rows.join(",")}]`],
     );

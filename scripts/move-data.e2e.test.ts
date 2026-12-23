@@ -97,6 +97,7 @@ beforeEach(async () => {
 
 afterAll(async () => {
   for (const name of names) await sql(adminUrl, `drop database if exists ${name} with (force)`);
+  await sql(adminUrl, "drop role if exists move_reader_test");
 });
 
 async function addFault(table: string, body: string) {
@@ -150,6 +151,22 @@ describe("搬資料", () => {
     expect(ids.map((row) => row.id)).toEqual(SEED_PLAYERS);
     expect([after["auth.sessions"], after["auth.accounts"]]).toEqual([[], []]);
     expect(await snapshot(sourceUrl, SOURCE_TABLES)).toEqual(before);
+  });
+
+  it("來源和目的地同時多一個欄位:值一起搬過去", async () => {
+    const addColumn = "alter table cat_care.cats add column color text";
+    await sql(sourceUrl, `${addColumn}; update cat_care.cats set color = 'orange'`);
+    await sql(targetUrl, addColumn);
+    try {
+      const { code, output } = await move();
+
+      expect(code).toBe(0);
+      expectNoSecrets(output);
+      const colors = await sql(targetUrl, "select color from cat_care.cats");
+      expect(colors).toEqual(Array(TABLE_COUNTS.cats).fill({ color: "orange" }));
+    } finally {
+      await sql(targetUrl, "alter table cat_care.cats drop column color");
+    }
   });
 
   it("只看不寫:印出每張表會搬幾筆,目的地沒有寫入", async () => {
