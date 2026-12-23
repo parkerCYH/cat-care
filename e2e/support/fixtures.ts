@@ -1,87 +1,47 @@
-import { randomUUID } from 'node:crypto';
-import { test as base, expect, type Page } from '@playwright/test';
+import { test as base, expect, type BrowserContext, type Page } from '@playwright/test';
 import { API_URL, assertLocalApiUrl } from './local-api';
 
 export interface HousePlayer {
   playerId: string;
   email: string;
   name: string;
-  sessionToken: string;
+  cookie: string;
 }
 
 export interface HousePlayerSession {
-  sessionToken: string;
+  cookie: string;
   playerId: string;
 }
 
 export async function createHousePlayer(): Promise<HousePlayer> {
-  const apiUrl = assertLocalApiUrl(API_URL);
-  const response = await fetch(`${apiUrl.origin}/api/v1/auth/house-player`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ app: 'catCare', name: `e2e-${randomUUID()}` }),
-  });
+  const authUrl = `${assertLocalApiUrl(API_URL).origin}/api/v1/cat-care/auth`;
+  const response = await fetch(`${authUrl}/test-accounts`, { method: 'POST' });
   if (!response.ok) {
-    throw new Error(`建立 House Player 失敗:${response.status}`);
+    throw new Error(`建立測試帳號失敗:${response.status}`);
   }
-  return (await response.json()) as HousePlayer;
+  const cookie = response.headers
+    .getSetCookie()
+    .map((value) => value.split(';')[0])
+    .join('; ');
+  const session = await fetch(`${authUrl}/get-session`, { headers: { Cookie: cookie } });
+  const { user } = (await session.json()) as { user: { id: string; email: string; name: string } };
+  return { playerId: user.id, email: user.email, name: user.name, cookie };
 }
 
-export async function deleteHousePlayers(players: HousePlayer[]): Promise<void> {
-  if (players.length === 0) {
-    return;
-  }
-  const apiUrl = assertLocalApiUrl(API_URL);
-  const response = await fetch(`${apiUrl.origin}/api/v1/auth/house-player/delete`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ playerIds: players.map((player) => player.playerId) }),
-  });
-  if (!response.ok) {
-    const body = (await response.json().catch(() => ({}))) as { error?: string; reason?: string };
-    throw new Error(
-      `清理測試資料失敗:${response.status} ${body.error ?? ''} ${body.reason ?? ''}`.trim(),
-    );
-  }
-}
-
-export async function signInPageWith(page: Page, session: HousePlayerSession) {
-  await page.addInitScript((stored) => {
-    localStorage.setItem('cat-care-auth', JSON.stringify({ state: stored, version: 0 }));
-  }, session);
-}
-
-export async function createLoginCode(): Promise<{ code: string; cleanup: () => Promise<void> }> {
-  const apiUrl = assertLocalApiUrl(API_URL);
-  const headers = { 'Content-Type': 'application/json' };
-  const created = await fetch(`${apiUrl.origin}/api/v1/admin/house-player`, {
-    method: 'POST',
-    headers,
-    body: JSON.stringify({ name: `e2e-${randomUUID()}` }),
-  });
-  if (!created.ok) {
-    throw new Error(`建立後台 House Player 失敗:${created.status}`);
-  }
-  const { userId } = (await created.json()) as { userId: string };
-  const issued = await fetch(`${apiUrl.origin}/api/v1/admin/house-player/login-code`, {
-    method: 'POST',
-    headers,
-    body: JSON.stringify({ userId }),
-  });
-  if (!issued.ok) {
-    throw new Error(`產生一次性代碼失敗:${issued.status}`);
-  }
-  const { code } = (await issued.json()) as { code: string };
-  return {
-    code,
-    cleanup: async () => {
-      await fetch(`${apiUrl.origin}/api/v1/admin/house-player/delete`, {
-        method: 'POST',
-        headers,
-        body: JSON.stringify({ userIds: [userId] }),
-      });
-    },
-  };
+export async function signInContextWith(context: BrowserContext, session: HousePlayerSession) {
+  await context.addCookies(
+    session.cookie.split('; ').map((pair) => {
+      const separator = pair.indexOf('=');
+      return {
+        name: pair.slice(0, separator),
+        value: pair.slice(separator + 1),
+        domain: 'localhost',
+        path: '/',
+        httpOnly: true,
+        sameSite: 'Lax' as const,
+      };
+    }),
+  );
 }
 
 export const test = base.extend<{
@@ -92,22 +52,16 @@ export const test = base.extend<{
 }>({
   createPlayer: async ({ baseURL }, provide) => {
     expect(baseURL).toBeTruthy();
-    const created: HousePlayer[] = [];
-    await provide(async () => {
-      const player = await createHousePlayer();
-      created.push(player);
-      return player;
-    });
-    await deleteHousePlayers(created);
+    await provide(createHousePlayer);
   },
   housePlayer: async ({ createPlayer }, provide) => {
     await provide(await createPlayer());
   },
   session: async ({ housePlayer }, provide) => {
-    await provide({ sessionToken: housePlayer.sessionToken, playerId: housePlayer.playerId });
+    await provide({ cookie: housePlayer.cookie, playerId: housePlayer.playerId });
   },
   signedInPage: async ({ page, session }, provide) => {
-    await signInPageWith(page, session);
+    await signInContextWith(page.context(), session);
     await provide(page);
   },
 });

@@ -11,7 +11,14 @@ const AI_TIMEOUT_MS = 240_000;
 
 export class AiUnavailable extends Error {}
 
+let replacementModel: LanguageModel | undefined;
+
+export function replaceAiModel(model: LanguageModel) {
+  replacementModel = model;
+}
+
 function selectModel(): LanguageModel {
+  if (replacementModel) return replacementModel;
   const provider = env.AI_PROVIDER ?? "gateway";
   if (provider === "gateway") return createGateway()(env.AI_GATEWAY_MODEL ?? DEFAULT_GATEWAY_MODEL);
   if (provider !== "google") throw new AiUnavailable("unknown AI_PROVIDER");

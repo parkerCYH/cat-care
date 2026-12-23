@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import type { Page } from '@playwright/test';
-import { test, expect, signInPageWith } from './support/fixtures';
+import { test, expect, signInContextWith } from './support/fixtures';
 import { apiRequest, createCat } from './support/api';
 
 async function saveNewVomit(page: Page): Promise<string> {
@@ -113,7 +113,7 @@ test.describe('登入後:嘔吐', () => {
     });
     const other = await createPlayer();
     await apiRequest(session, 'POST', `/cats/${cat.id}/players`, { email: other.email });
-    await signInPageWith(page, other);
+    await signInContextWith(page.context(), other);
     await page.goto(`/vomit/${record.id}`);
     await expect(page.getByText(`別人備註-${tag}`)).toBeVisible();
     await expect(page.getByText('黃色膽汁')).toBeVisible();

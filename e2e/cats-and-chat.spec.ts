@@ -34,7 +34,7 @@ test.describe('登入後:貓咪編輯與聊天', () => {
 
     await expect(page.getByText(`你好-${tag}`)).toBeVisible();
     await expect(
-      page.getByText('[eve double] fixed chat reply for local testing.'),
+      page.getByText('[ai double] fixed chat reply for local testing.'),
     ).toBeVisible();
   });
 
@@ -48,13 +48,13 @@ test.describe('登入後:貓咪編輯與聊天', () => {
     await page.getByPlaceholder('輸入訊息…').fill(`歷史-${tag}`);
     await page.getByRole('button', { name: '送出' }).click();
     await expect(
-      page.getByText('[eve double] fixed chat reply for local testing.'),
+      page.getByText('[ai double] fixed chat reply for local testing.'),
     ).toBeVisible();
 
     await page.reload();
     await expect(page.getByText(`歷史-${tag}`, { exact: true })).toBeVisible();
     await expect(
-      page.getByText('[eve double] fixed chat reply for local testing.'),
+      page.getByText('[ai double] fixed chat reply for local testing.'),
     ).toBeVisible();
     await page.getByPlaceholder('輸入訊息…').fill(`續聊-${tag}`);
     await page.getByRole('button', { name: '送出' }).click();
@@ -94,7 +94,7 @@ test.describe('登入後:貓咪編輯與聊天', () => {
     for (let i = 1; i <= 5; i++) {
       await input.fill(`捲動-${tag}-${i}`);
       await page.getByRole('button', { name: '送出' }).click();
-      await expect(page.getByText('[eve double] fixed chat reply for local testing.')).toHaveCount(i);
+      await expect(page.getByText('[ai double] fixed chat reply for local testing.')).toHaveCount(i);
     }
 
     const overflow = await scroller.evaluate((el) => el.scrollHeight - el.clientHeight);

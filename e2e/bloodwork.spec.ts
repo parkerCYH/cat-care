@@ -29,7 +29,7 @@ async function recognizePhoto(session: HousePlayerSession, catId: string) {
   form.append('photo', new Blob([fakeImage.buffer], { type: fakeImage.mimeType }), fakeImage.name);
   const response = await fetch(`${API_URL}/api/v1/cat-care/cats/${catId}/bloodwork-records/recognize`, {
     method: 'POST',
-    headers: { Authorization: `Bearer ${session.sessionToken}` },
+    headers: { Cookie: session.cookie },
     body: form,
   });
   expect(response.status).toBe(202);
@@ -107,9 +107,9 @@ test.describe('登入後:血檢', () => {
     await page.getByRole('button', { name: '取得建議' }).first().click();
 
     await expect(page.getByText('AI 正在分析驗血數據,請稍候…')).toBeVisible();
-    await expect(page.getByText('[eve double] fixed abnormal finding')).toBeVisible();
-    await expect(page.getByText('[eve double] fixed possible cause')).toBeVisible();
-    await expect(page.getByText('[eve double] fixed recommended action')).toBeVisible();
+    await expect(page.getByText('[ai double] fixed abnormal finding')).toBeVisible();
+    await expect(page.getByText('[ai double] fixed possible cause')).toBeVisible();
+    await expect(page.getByText('[ai double] fixed recommended action')).toBeVisible();
     await expect(page.getByText('AI 正在分析驗血數據,請稍候…')).toHaveCount(0);
   });
 

@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { test, expect, signInPageWith } from './support/fixtures';
+import { test, expect, signInContextWith } from './support/fixtures';
 import type { HousePlayer } from './support/fixtures';
 import { apiRequest, createCat, createWeight } from './support/api';
 
@@ -14,7 +14,7 @@ async function secondMember(
   catId: string,
 ) {
   const other = await createPlayer();
-  const otherSession = { sessionToken: other.sessionToken, playerId: other.playerId };
+  const otherSession = { cookie: other.cookie, playerId: other.playerId };
   await apiRequest(session, 'POST', `/cats/${catId}/players`, { email: other.email });
   return { other, otherSession };
 }
@@ -58,7 +58,7 @@ test.describe('權限', () => {
     const cat = await createCat(session, `退出-${tag}`);
     const { other, otherSession } = await secondMember(createPlayer, session, cat.id);
     await apiRequest(session, 'PUT', `/cats/${cat.id}/chip-player`, { email: housePlayer.email });
-    await signInPageWith(page, otherSession);
+    await signInContextWith(page.context(), otherSession);
 
     await page.goto(`/cats/${cat.id}`);
     await page.getByRole('button', { name: '退出', exact: true }).click();
@@ -77,7 +77,7 @@ test.describe('權限', () => {
     const cat = await createCat(session, `他人紀錄-${tag}`);
     const record = await createWeight(session, cat.id, 4400, `別人的-${tag}`);
     const { otherSession } = await secondMember(createPlayer, session, cat.id);
-    await signInPageWith(page, otherSession);
+    await signInContextWith(page.context(), otherSession);
 
     await page.goto(`/weight/${record.id}`);
     await expect(page.getByText(`別人的-${tag}`)).toBeVisible();

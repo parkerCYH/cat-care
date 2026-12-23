@@ -12,7 +12,8 @@ export async function apiRequest<T>(
     method,
     headers: {
       'Content-Type': 'application/json',
-      Authorization: `Bearer ${session.sessionToken}`,
+      Cookie: session.cookie,
+      Origin: process.env.E2E_WEB_URL ?? 'http://localhost:5273',
     },
     body: body === undefined ? undefined : JSON.stringify(body),
   });
