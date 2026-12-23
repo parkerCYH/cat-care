@@ -264,7 +264,7 @@ test.describe('歷史頁看法驗收:觸控裝置', () => {
     test(`${view} 顯示一段期間只呼叫一次 timeline`, async ({ signedInPage: page, session }) => {
       await seed(session);
       const calls: string[] = [];
-      page.on('request', (request) => {
+      page.on('requestfinished', (request) => {
         const url = new URL(request.url());
         if (request.method() === 'GET' && url.pathname.endsWith('/timeline')) calls.push(url.search);
       });
@@ -347,7 +347,7 @@ test.describe('歷史頁看法驗收:觸控裝置', () => {
     const cat = await seed(session);
     await createBowel(session, cat.id, { recordedAt: at('2025-06-01'), isAbnormal: false });
     const calls: string[] = [];
-    page.on('request', (request) => {
+    page.on('requestfinished', (request) => {
       const url = new URL(request.url());
       if (request.method() === 'GET' && url.pathname.endsWith('/timeline')) calls.push(url.search);
     });

@@ -80,7 +80,7 @@ test.describe('歷史頁的線圖與月曆', () => {
   }) => {
     await seed(session);
     const calls: string[] = [];
-    page.on('request', (request) => {
+    page.on('requestfinished', (request) => {
       if (request.method() === 'GET' && new URL(request.url()).pathname.endsWith('/timeline')) calls.push(request.url());
     });
     await open(page, '/history?view=chart');

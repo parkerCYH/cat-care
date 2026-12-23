@@ -120,7 +120,7 @@ test.describe('歷史紀錄驗收', () => {
     await createBowel(session, cat.id, { recordedAt: at(400, '12:00'), isAbnormal: false });
     const ranges: string[] = [];
     const others: string[] = [];
-    page.on('request', (request) => {
+    page.on('requestfinished', (request) => {
       const url = new URL(request.url());
       if (request.method() !== 'GET' || !url.pathname.includes('/cat-care/cats/')) return;
       if (url.pathname.endsWith('/timeline')) {

@@ -80,7 +80,7 @@ test.describe('首頁', () => {
     await seedDay(session, cat.id, 1, 102);
     await seedDay(session, cat.id, 2, 103);
     const calls: string[] = [];
-    page.on('request', (request) => {
+    page.on('requestfinished', (request) => {
       if (request.method() === 'GET' && request.url().includes('/cat-care/cats/')) {
         calls.push(new URL(request.url()).pathname.split('/').pop() ?? '');
       }

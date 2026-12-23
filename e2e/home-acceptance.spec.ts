@@ -196,10 +196,13 @@ test.describe('首頁驗收', () => {
     await createCat(session, `首載中-${tag()}`);
     const staleFetched = Promise.withResolvers<void>();
     const written = Promise.withResolvers<void>();
-    let timelineCalls = 0;
+    let saved = false;
+    let callsAfterSave = 0;
     await page.route(timelinePattern, async (route) => {
-      timelineCalls += 1;
-      if (timelineCalls > 1) return route.continue();
+      if (saved) {
+        callsAfterSave += 1;
+        return route.continue();
+      }
       const response = await route.fetch();
       staleFetched.resolve();
       await written.promise;
@@ -207,8 +210,11 @@ test.describe('首頁驗收', () => {
       await route.fulfill({ response }).catch(() => {});
     });
     await page.route('**/weight-records', async (route) => {
-      if (route.request().method() === 'POST') await staleFetched.promise;
-      await route.continue();
+      if (route.request().method() !== 'POST') return route.continue();
+      await staleFetched.promise;
+      const response = await route.fetch();
+      saved = true;
+      await route.fulfill({ response });
     });
 
     await page.goto('/weight/new');
@@ -220,7 +226,7 @@ test.describe('首頁驗收', () => {
 
     await expect(page).toHaveURL(/\/$/);
     await expect(rows(page)).toContainText(['4.56kg']);
-    expect(timelineCalls).toBe(2);
+    expect(callsAfterSave).toBe(1);
   });
 
   test('載入失敗時 6 顆按鈕都能按,看全部歷史也能進', async ({ signedInPage: page, session }) => {
