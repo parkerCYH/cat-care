@@ -36,4 +36,14 @@ describe("describeError", () => {
     expect(chain).toHaveLength(2);
     expect(JSON.stringify(chain)).not.toContain("SECRET");
   });
+
+  it("查詢錯誤的參數值整段不帶出,含換行與引號", () => {
+    const params = ["SECRET@example.com", "SECRET line1\nSECRET line2", `SECRET 'single' "double"`, 4321987];
+    const error = new Error(`Failed query: insert into "cats" ("name", "notes") values ($1, $2)\nparams: ${params}`, {
+      cause: Object.assign(new Error("SECRET"), { severity: "ERROR", code: "22021" }),
+    });
+    const sent = JSON.stringify(exceptionChain(error));
+    for (const leak of ["SECRET", "4321987", "params:"]) expect(sent).not.toContain(leak);
+    expect(describeError(error)).toContain("Failed query: insert into");
+  });
 });
