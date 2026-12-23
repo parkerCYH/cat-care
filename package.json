@@ -7,7 +7,7 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "eslint .",
-    "verify": "npm run lint && npm run build",
+    "verify": "npm run lint && npm run build && vitest run --config vitest.api.config.ts server/shared/vercel-entry.test.ts server/shared/error-scrub.test.ts server/shared/module-boundary.scan.test.ts server/shared/local-database-guard.test.ts server/shared/test-run-lock.test.ts server/shared/db.test.ts",
     "preview": "vite preview",
     "api:codegen": "orval --config orval.config.ts",
     "test:e2e": "playwright test",
