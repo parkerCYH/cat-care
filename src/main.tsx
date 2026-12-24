@@ -1,9 +1,10 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './App';
+import { clearLegacyClientData } from './lib/legacyClientData';
 import './index.css';
 
-window.localStorage.removeItem('cat-care-auth');
+void clearLegacyClientData();
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
