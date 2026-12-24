@@ -17,6 +17,8 @@ test.describe('PWA 更新提示', () => {
         const registration = await navigator.serviceWorker.ready;
         if (!registration.active) throw new Error('service worker 尚未啟用');
       });
+      await page.reload();
+      expect(await page.evaluate(() => Boolean(navigator.serviceWorker.controller))).toBe(true);
       await expect(page.getByText('有新版本可以更新')).toHaveCount(0);
 
       fs.writeFileSync(SW_PATH, `${originalSw}\nself.__e2e_new_version = ${Date.now()};\n`);
@@ -31,7 +33,13 @@ test.describe('PWA 更新提示', () => {
       await page.getByRole('button', { name: '稍後' }).click();
       await expect(page.getByText('有新版本可以更新')).toHaveCount(0);
 
-      await page.reload();
+      fs.writeFileSync(SW_PATH, `${originalSw}\nself.__e2e_newer_version = ${Date.now()};\n`);
+      await page.evaluate(async () => {
+        const registration = await navigator.serviceWorker.getRegistration();
+        await registration?.update();
+      });
+      await expect(page.getByText('有新版本可以更新')).toBeVisible({ timeout: 20_000 });
+
       const reloaded = page.waitForEvent('load');
       await page.getByRole('button', { name: '立即更新' }).click();
       await reloaded;
