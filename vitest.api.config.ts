@@ -1,13 +1,17 @@
+import { fileURLToPath } from "node:url";
 import { configDefaults, defineConfig } from "vitest/config";
 
 const databaseUrl = process.env.DATABASE_URL ?? "postgres://cat_care:cat_care@localhost:5435/cat_care";
 process.env.VITEST_DB_URL = databaseUrl;
 
 export default defineConfig({
+    resolve: {
+        alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) },
+    },
     test: {
         environment: "node",
         globalSetup: ["./vitest.global-setup.ts"],
-        include: ["server/**/*.test.ts", "scripts/**/*.test.ts"],
+        include: ["server/**/*.test.ts", "scripts/**/*.test.ts", "src/**/*.test.ts"],
         exclude: [...configDefaults.exclude, "scripts/**/*.full-login.test.ts"],
         testTimeout: 30_000,
         hookTimeout: 30_000,
