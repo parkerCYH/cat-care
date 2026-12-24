@@ -1,112 +1,142 @@
 # cat-care
 
-Mobile-only PWA for tracking a cat's bowel movements and weight. The screens and the backend
-(`api/`) live in this repo and are served from the same origin under `/api/v1/cat-care/*`,
-signed in with an httpOnly cookie.
+A mobile-first web app (installable PWA) for keeping track of a cat's health at home: bowel
+movements, weight, fluid injections, vomiting and bloodwork, shared between everyone who looks
+after the cat.
 
-Spec source of truth: GitHub issue #1 (wayfinder map) and its child tickets — see
-`docs/agents/init-frontend.md` before touching anything here.
+The interface is in Traditional Chinese.
 
-## Scripts
+## The problem
+
+Looking after a cat with health issues means remembering when it last had a bowel movement, how
+its weight has moved, when it got fluids and what the last blood test said, often across several
+people. cat-care keeps those records in one place so every caregiver sees the same history, and
+the history is there to look back on before a vet visit.
+
+## Features
+
+- **Several cats, several caregivers.** Invite another registered user to a cat by email. One
+  member can be marked as the microchip registrant, and that role can be transferred. The
+  registrant cannot leave the cat without transferring it first.
+- **Five kinds of records:** bowel movements, weight, fluid injections, vomiting and bloodwork.
+  Records can only be edited or deleted by the person who created them.
+- **History** as a list, a calendar or a chart covering 1 month, 3 months or 1 year.
+- **Installable PWA.** The app shell is precached, the cat list shows from cache while it
+  refreshes, and the app prompts when a new version is available. Saving records needs a
+  connection.
+
+### AI features (still in testing)
+
+- **Bloodwork photo recognition:** take a photo of a lab report and have the values read out.
+- **Health advice** based on selected bloodwork records.
+- **Chat** about a specific cat, with streamed replies and saved conversations.
+
+## Architecture
+
+```mermaid
+flowchart LR
+  subgraph Browser
+    SPA["React SPA + service worker"]
+  end
+  subgraph Vercel
+    Static["Static files (Vite build)"]
+    API["Hono API<br/>/api/v1/cat-care/*"]
+  end
+  DB[("PostgreSQL")]
+  Account["Central account service<br/>(OAuth, Google sign-in)"]
+  AI["AI Gateway or Google AI"]
+
+  SPA -->|loads| Static
+  SPA -->|"same origin, httpOnly cookie"| API
+  API -->|Drizzle ORM| DB
+  API -->|"OAuth authorization code + PKCE"| Account
+  API -->|AI SDK| AI
+```
+
+| Part | What it uses |
+| --- | --- |
+| Frontend | React 19, TypeScript, Vite, Tailwind CSS, React Router, TanStack Query, React Hook Form, Zod |
+| Backend | Hono with Zod OpenAPI, running as a Vercel function (`api/index.ts` loads `server/`) |
+| Database | PostgreSQL with Drizzle ORM and SQL migrations in `drizzle/` |
+| Sign-in | Better Auth, as an OAuth client of a central account service shared with my other apps |
+| AI | Vercel AI SDK |
+| Tests | Vitest for the API, Playwright for end-to-end flows |
+
+The frontend and the API are deployed together and served from one origin. The session lives in
+an httpOnly cookie, so page scripts never hold a token.
+
+## Technical decisions
+
+- **One account across apps.** Sign-in is delegated to a central account service built on Better
+  Auth. A person has one account and there is only one login system to maintain; each app keeps
+  its own data and its own session.
+- **The generated API client is committed.** [Orval](https://orval.dev) generates TanStack Query
+  hooks and Zod schemas from the backend's OpenAPI document. Generation needs a running backend,
+  which the production build on Vercel cannot reach, so the output is checked in. The forms use
+  the generated schemas instead of a second, hand-written set of validation rules.
+- **Migrations run as part of the production deploy, after the build.** If either the build or
+  the migration fails, the previous version stays live.
+- **Test sign-in cannot be switched on in production.** The endpoint that creates test accounts
+  answers 404 unless it is explicitly enabled, the database is local and the environment is not
+  production.
+
+## Running locally
+
+You need Node.js 22 and Docker.
 
 ```bash
 npm install
-npm run dev          # start Vite dev server, /api is proxied to http://localhost:3005
-npm run build         # typecheck (tsc -b) + production build
-npm run lint           # eslint
-npm run test:e2e      # Playwright e2e (see below)
-npm run api:codegen   # regenerate src/api/generated* from the live backend OpenAPI spec
+cp .env.example .env
+docker compose up -d postgres   # PostgreSQL 18 on port 5435
+npm run db:migrate              # only accepts a local database
+npm run dev:api                 # API on http://localhost:3005
+npm run dev                     # in a second terminal: http://localhost:5173, /api is proxied
 ```
 
-`npm run api:codegen` requires `npm run dev:api` running on `http://localhost:3005`.
+Google sign-in goes through the central account service, which is not part of this repository.
+To try the app without it, set `TEST_ACCOUNTS_ENABLED=true` in `.env`, restart the API, open
+http://localhost:5173, run this in the browser console and reload:
 
-## 後端
+```js
+await fetch('/api/v1/cat-care/auth/test-accounts', { method: 'POST' });
+```
 
-入口是 `api/index.ts`,程式在 `server/`,路徑是 `/api/v1/cat-care/*`。
+The AI features need a key. `AI_PROVIDER` selects `gateway` (default, `AI_GATEWAY_API_KEY` and
+optionally `AI_GATEWAY_MODEL`) or `google` (`GOOGLE_GENERATIVE_AI_API_KEY` and
+`AI_GOOGLE_MODEL`). On a free Google API key, whatever is sent (photos, bloodwork values, chat)
+is used by Google to improve its products. See `.env.example` for every variable.
+
+## Tests
 
 ```bash
-docker compose up -d postgres  # Postgres 18,port 5435,資料庫 cat_care
-npm run db:migrate             # 套用 drizzle/ 的 migration,只接受本機資料庫
-npm run dev:api                # http://localhost:3005,讀 .env
-npm run test:api               # API 測試
-npm run test:full-login        # 完整登入測試,不進 CI
-npm run db:generate            # 改了 schema 之後產生 migration
+npm run lint
+npm run build         # type check and production build
+npm run verify        # lint, build and the tests that need no database
+npm run test:api      # API tests, needs the local database
+npm run test:e2e      # Playwright, needs the local database
 ```
 
-雲端容器沒有 docker,在外層 repo 根目錄跑 `node scripts/cloud-test-env.mjs apps/cat-care`。
+The end-to-end suite starts its own frontend, API and stand-in login service, and replaces the AI
+model with a stub. Each test creates its own account. It expects a Playwright Chromium to be
+installed already (`npx playwright install chromium`).
 
-變數見 `.env.example`:
+GitHub Actions runs `verify`, the migrations and the API tests on pushes and pull requests to
+`main`.
 
-- `DATABASE_URL`:沒設時所有查詢都失敗並說明原因。
-- `APP_URL`:畫面的網址,登入導回用。
-- `BETTER_AUTH_SECRET`:session cookie 的簽章密鑰。
-- `PARKER_AUTH_URL`、`PARKER_CLIENT_ID`、`PARKER_CLIENT_SECRET`:登入服務位址與登記到的 client。導回網址是 `<APP_URL>/api/v1/cat-care/auth/callback/parker`,在 `parker-api` 用 `pnpm oauth-client create` 登記。
-- `TEST_ACCOUNTS_ENABLED`:`true` 且資料庫在本機、不是正式環境時,`POST /api/v1/cat-care/auth/test-accounts` 可用,其他情況回 404。
-- `SENTRY_DSN`:沒設就不回報錯誤。
-
-`npm run test:full-login` 需要 `../parker-api` 已裝好套件、有 `.env`、資料庫開著,而且 3002 沒有服務。
-
-## e2e(Playwright)
-
-前置:`docker compose up -d postgres` 已啟動並跑過 `npm run db:migrate`(雲端容器照上面的 `cloud-test-env.mjs`);Playwright 需要已安裝的 chromium,不由專案下載。不需要 `parker-api`。
+A separate read-only smoke test checks a deployed site:
 
 ```bash
-npm run test:e2e
+npx playwright test -c playwright.smoke.config.ts --workers=3
 ```
 
-- 自動啟動 dev server(`:5273`)、build 版的 preview(`:5274`)、兩個自己的後端(`:3015`、`:3016`,AI 換成替身)和假的登入服務(`:4015`、`:4016`);port 被占用會直接失敗。
-- 每個測試用 `POST /api/v1/cat-care/auth/test-accounts` 建立自己的帳號。測試資料留在本機資料庫。
-- 測試結果、截圖、trace、`dist-e2e` 都在 gitignore 內。
+It targets `SMOKE_CAT_CARE_URL` and, if `SMOKE_COMMIT` is set, checks which commit is live.
 
-## API client codegen — why generated output is committed
+## Project layout
 
-`orval.config.ts` points at the backend's live `/openapi.json` and generates two things:
-TanStack Query hooks (`src/api/generated/`, `client: 'react-query'`) and Zod schemas
-(`src/api/generated-zod/`, `client: 'zod'`) that React Hook Form consumes directly, per
-issue #2's decision to not hand-maintain a second validation schema.
-
-This output is **committed**, not gitignored-and-regenerated-in-CI: the production build
-runs on Vercel, which has no route to a developer's `localhost:3005`. Codegen can only
-happen locally against a running backend, so the generated files have to already be in
-the tree for `vite build` to succeed anywhere else. Re-run `npm run api:codegen` and
-commit the diff whenever the backend's API surface changes — `docs/agents/init-frontend.md`
-notes the backend has drifted mid-flight before, so treat the live spec as the source of
-truth over any cached assumption.
-
-## Layout
-
-- `src/lib/session.ts` — 登入狀態(`/auth/get-session`)、登入、登出與清快取。登入資料只在 httpOnly cookie。
-- `src/api/mutator.ts` — axios instance + orval's `client: 'react-query'` mutator. On any 401 the
-  session is cleared so the router sends the user to `/login`.
-- `src/routes/router.tsx` — route table. Convention: any screen with an input field is a
-  standalone route; a pure yes/no confirmation is `<ConfirmDialog>`
-  (`src/components/ConfirmDialog.tsx`), never a route.
-- `src/components/layout/AppLayout.tsx` — hamburger-menu shell (no bottom tab bar);
-  `CatSwitcher.tsx` is a stub dropdown, not yet wired to real cat data.
-- `src/components/EmptyState.tsx`, `src/components/RetryState/{RetryButton,RetryListItem}.tsx`
-  — shared empty/error-state primitives per issue #11. Both retry variants render red;
-  they're distinguished by their text content, not color.
-
-## What's NOT built yet
-
-Phase 0 (this scaffold) intentionally has no real feature pages — home, bowel records,
-weight records, and cat management land in separate tickets/agents (#6–#9), see
-`docs/agents/init-frontend.md` for the split.
-
-## 正式站冒煙
-
-對正式站 cat-care 的檢查,不進預設 `npm run test:e2e`。
-
-- 指令:`npx playwright test -c playwright.smoke.config.ts --workers=3`
-- 環境變數:`SMOKE_CAT_CARE_URL`(預設 `https://cat-care-hazel.vercel.app`)、`SMOKE_COMMIT`(有帶就核對 `/health` 的 commit 開頭)。
-- 留下的資料:不建立帳號、不改任何使用者資料;「開始登入」那條會寫一筆短效的登入 state。
-
-## AI
-
-驗血照片辨識、健康建議、聊天由後端直接呼叫 AI。`AI_PROVIDER` 選入口:`gateway`(預設,模型用 `AI_GATEWAY_MODEL`)或 `google`(需要 `GOOGLE_GENERATIVE_AI_API_KEY` 與 `AI_GOOGLE_MODEL`)。
-
-切到 `google` 免費金鑰以後,送去的內容(照片、驗血數值、聊天)會被 Google 拿去改進產品。
-
-## 正式資料庫 migration
-
-Vercel 部署正式環境時自動跑,不用手動執行。`vercel.json` 的 build 指令先跑 `npm run build`,過了才跑 `db:migrate:deploy`,任一步失敗就不換版。`VERCEL_ENV` 不是 `production` 時跳過;是 `production` 但沒有 `DATABASE_URL` 時失敗。
+```
+api/       Vercel function entry
+server/    Hono app: modules (auth, cat-care, ai) and shared code
+drizzle/   database migrations
+src/       React app: pages, components, routes, generated API client
+e2e/       Playwright tests
+```
