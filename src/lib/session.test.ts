@@ -32,6 +32,9 @@ beforeEach(() => {
       },
     },
   });
+  vi.stubGlobal('sessionStorage', {
+    setItem: (key: string) => events.push(`session storage ${key}`),
+  });
   signedInAsAWithCats();
 });
 
@@ -48,7 +51,11 @@ describe('換人時清掉上一個人的資料 (#216)', () => {
 
     expect(queryClient.getQueryData(['session'])).toBeNull();
     expect(queryClient.getQueryData(CATS_QUERY_KEY)).toBeUndefined();
-    expect(events).toEqual(['fetch /api/v1/cat-care/auth/sign-out', 'delete cache cat-care-cats']);
+    expect(events).toEqual([
+      'fetch /api/v1/cat-care/auth/sign-out',
+      'session storage cat-care:signed-out',
+      'delete cache cat-care-cats',
+    ]);
   });
 
   it('登出請求失敗時不清資料,往上拋錯', async () => {
@@ -58,7 +65,7 @@ describe('換人時清掉上一個人的資料 (#216)', () => {
 
     expect(queryClient.getQueryData(['session'])).toEqual(USER_A);
     expect(queryClient.getQueryData(CATS_QUERY_KEY)).toBeDefined();
-    expect(events).not.toContain('delete cache cat-care-cats');
+    expect(events).toEqual(['fetch /api/v1/cat-care/auth/sign-out']);
   });
 
   it('另一個人登入回來時,先清掉快取再取登入者', async () => {

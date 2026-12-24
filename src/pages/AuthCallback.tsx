@@ -2,7 +2,7 @@ import { useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useMountEffect } from '@/hooks/useMountEffect';
 import { REDIRECT_AFTER_LOGIN_KEY } from '@/routes/ProtectedRoute';
-import { refreshSession } from '@/lib/session';
+import { SIGNED_OUT_KEY, refreshSession } from '@/lib/session';
 import {
   LOGIN_UNREACHABLE_MESSAGE,
   UNKNOWN_LOGIN_ERROR_MESSAGE,
@@ -28,7 +28,9 @@ export function AuthCallback() {
           setSessionFailure(UNKNOWN_LOGIN_ERROR_MESSAGE);
           return;
         }
-        const redirectTo = sessionStorage.getItem(REDIRECT_AFTER_LOGIN_KEY);
+        const signedOut = sessionStorage.getItem(SIGNED_OUT_KEY) !== null;
+        const redirectTo = signedOut ? null : sessionStorage.getItem(REDIRECT_AFTER_LOGIN_KEY);
+        sessionStorage.removeItem(SIGNED_OUT_KEY);
         sessionStorage.removeItem(REDIRECT_AFTER_LOGIN_KEY);
         navigate(redirectTo || '/', { replace: true });
       })

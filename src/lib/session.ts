@@ -6,6 +6,8 @@ const AUTH_BASE_PATH = '/api/v1/cat-care/auth';
 
 const SESSION_QUERY_KEY = ['session'];
 
+export const SIGNED_OUT_KEY = 'cat-care:signed-out';
+
 export interface SessionUser {
   id: string;
   name: string;
@@ -75,5 +77,6 @@ export async function startGoogleSignIn() {
 
 export async function signOut() {
   await authRequest('/sign-out', {});
+  sessionStorage.setItem(SIGNED_OUT_KEY, 'true');
   await clearSession();
 }

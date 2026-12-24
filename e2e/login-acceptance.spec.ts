@@ -126,4 +126,66 @@ test.describe('完整登入', () => {
     await page.reload();
     await expect(page.getByText(catName)).toHaveCount(0);
   });
+
+  test('在首頁以外的頁面登出,換另一個帳號登入到首頁', async ({ page }) => {
+    await useFreshAccounts(page);
+    await page.goto('/weight/new');
+    await chooseAccount(page, '帳號 A');
+    await expect(page).toHaveURL(`${WEB_URL}/weight/new`);
+
+    await logout(page);
+    await chooseAccount(page, '帳號 B');
+
+    await expect(page.getByRole('button', { name: '開啟選單' })).toBeVisible();
+    await expect(page).toHaveURL(`${WEB_URL}/`);
+  });
+
+  test('登出後按上一頁再登入到首頁,之後 session 過期仍回到原本那一頁', async ({ page }) => {
+    await useFreshAccounts(page);
+    await page.goto('/login');
+    await chooseAccount(page, '帳號 A');
+    await expect(page).toHaveURL(`${WEB_URL}/`);
+    await page.getByRole('button', { name: '開啟選單' }).click();
+    await page.getByRole('link', { name: '貓咪管理' }).click();
+    await expect(page).toHaveURL(`${WEB_URL}/cats`);
+
+    await logout(page);
+    await page.goBack();
+    await expect(page).toHaveURL(`${WEB_URL}/login`);
+    await expect(loginButton(page)).toBeVisible();
+    await chooseAccount(page, '帳號 A');
+    await expect(page.getByRole('button', { name: '開啟選單' })).toBeVisible();
+    await expect(page).toHaveURL(`${WEB_URL}/`);
+
+    await addCat(page, '過期貓');
+    await page.reload();
+    await expect(page.getByRole('link', { name: /看全部歷史/ })).toBeVisible();
+    await page.context().clearCookies({ name: /session/ });
+    await page.evaluate(() => {
+      window.history.pushState(null, '', '/history?view=chart&type=weight');
+      window.dispatchEvent(new PopStateEvent('popstate'));
+    });
+    await expect(page).toHaveURL(`${WEB_URL}/login`);
+    await chooseAccount(page, '帳號 A');
+
+    await expect(page).toHaveURL(`${WEB_URL}/history?view=chart&type=weight`);
+  });
+
+  test('登出失敗時顯示訊息,留在原本的頁面', async ({ page }) => {
+    await useFreshAccounts(page);
+    await page.goto('/weight/new');
+    await chooseAccount(page, '帳號 A');
+    await expect(page).toHaveURL(`${WEB_URL}/weight/new`);
+    await page.route('**/api/v1/cat-care/auth/sign-out', (route) => route.fulfill({ status: 500 }));
+
+    const dialog = page.waitForEvent('dialog');
+    await page.getByRole('button', { name: '開啟選單' }).click();
+    await page.getByRole('button', { name: '登出' }).click();
+    const alert = await dialog;
+    expect(alert.message()).toBe('登出失敗,請再試一次');
+    await alert.accept();
+
+    await expect(page).toHaveURL(`${WEB_URL}/weight/new`);
+    await expect(page.getByRole('heading', { name: '記一筆體重' })).toBeVisible();
+  });
 });
