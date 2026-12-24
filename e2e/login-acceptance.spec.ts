@@ -148,10 +148,16 @@ test.describe('完整登入', () => {
     await page.getByRole('button', { name: '開啟選單' }).click();
     await page.getByRole('link', { name: '貓咪管理' }).click();
     await expect(page).toHaveURL(`${WEB_URL}/cats`);
+    await page.getByRole('button', { name: '開啟選單' }).click();
+    await page.getByRole('link', { name: '歷史紀錄' }).click();
+    await expect(page).toHaveURL(`${WEB_URL}/history`);
 
     await logout(page);
     await page.goBack();
     await expect(page).toHaveURL(`${WEB_URL}/login`);
+    expect(
+      await page.evaluate(() => window.sessionStorage.getItem('cat-care:redirect-after-login')),
+    ).toBe('/cats');
     await expect(loginButton(page)).toBeVisible();
     await chooseAccount(page, '帳號 A');
     await expect(page.getByRole('button', { name: '開啟選單' })).toBeVisible();
