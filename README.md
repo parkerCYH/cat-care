@@ -62,8 +62,8 @@ flowchart LR
 | AI | Vercel AI SDK |
 | Tests | Vitest for the API, Playwright for end-to-end flows |
 
-The frontend and the API are deployed together and served from one origin. The session lives in
-an httpOnly cookie, so page scripts never hold a token.
+The frontend and the API are deployed together and served from one origin. The session is kept
+in an httpOnly cookie, so page scripts cannot read that cookie.
 
 ## Technical decisions
 
@@ -72,8 +72,9 @@ an httpOnly cookie, so page scripts never hold a token.
   its own data and its own session.
 - **The generated API client is committed.** [Orval](https://orval.dev) generates TanStack Query
   hooks and Zod schemas from the backend's OpenAPI document. Generation needs a running backend,
-  which the production build on Vercel cannot reach, so the output is checked in. The forms use
-  the generated schemas instead of a second, hand-written set of validation rules.
+  which the production build on Vercel cannot reach, so the output is checked in. Some forms, such
+  as the bloodwork form, validate with the generated schemas; others define their own rules to
+  match the units and fields shown on screen.
 - **Migrations run as part of the production deploy, after the build.** If either the build or
   the migration fails, the previous version stays live.
 - **Test sign-in cannot be switched on in production.** The endpoint that creates test accounts
@@ -123,7 +124,7 @@ installed already (`npx playwright install chromium`).
 GitHub Actions runs `verify`, the migrations and the API tests on pushes and pull requests to
 `main`.
 
-A separate read-only smoke test checks a deployed site:
+A separate smoke test checks a deployed site without creating accounts or changing user data:
 
 ```bash
 npx playwright test -c playwright.smoke.config.ts --workers=3
