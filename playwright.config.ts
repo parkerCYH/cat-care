@@ -33,6 +33,7 @@ function apiServer(url: URL, appUrl: URL) {
 export default defineConfig({
   testDir: './e2e',
   fullyParallel: true,
+  forbidOnly: !!process.env.CI,
   outputDir: './test-results',
   reporter: [['list'], ['html', { open: 'never', outputFolder: 'playwright-report' }]],
   use: {
