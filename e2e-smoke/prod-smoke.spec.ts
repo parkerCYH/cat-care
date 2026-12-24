@@ -1,84 +1,86 @@
 import { test, expect } from '@playwright/test';
 
-const API_URL = process.env.SMOKE_API_URL ?? 'https://parker-api.vercel.app';
-const CAT_CARE_URL = process.env.SMOKE_CAT_CARE_URL ?? 'https://cat-care-hazel.vercel.app';
-const JSON_HEADERS = { 'content-type': 'application/json' };
+const API = '/api/v1/cat-care';
+const EXPECTED_COMMIT = process.env.SMOKE_COMMIT;
 
-test.describe('parker-api 正式站', () => {
-  test('/health 回 200 並帶 commit', async ({ request }) => {
-    const res = await request.get(`${API_URL}/health`);
-    expect(res.status()).toBe(200);
-    const body = await res.json();
-    expect(body.status).toBe('ok');
-    expect(body.commit).toMatch(/^[0-9a-f]{40}$/);
-    const expected = process.env.SMOKE_API_COMMIT;
-    if (expected) expect(body.commit.startsWith(expected)).toBe(true);
-  });
-
-  test('從 cat-care 網域開始 Google 登入導向 Google', async ({ request }) => {
-    const res = await request.get(`${API_URL}/api/v1/auth/google`, {
-      headers: { referer: `${CAT_CARE_URL}/login` },
-      maxRedirects: 0,
-    });
-    expect(res.status()).toBe(302);
-    expect(res.headers()['location']).toMatch(/^https:\/\/accounts\.google\.com\//);
-  });
-
-  test('沒登記的網域開始 Google 登入回 400', async ({ request }) => {
-    const res = await request.get(`${API_URL}/api/v1/auth/google`, {
-      headers: { referer: 'https://unregistered.example.com/login' },
-      maxRedirects: 0,
-    });
-    expect(res.status()).toBe(400);
-  });
-
-  test('亂填的一次性 code 換不到 session token', async ({ request }) => {
-    const res = await request.post(`${API_URL}/api/v1/auth/exchange`, {
-      headers: JSON_HEADERS,
-      data: { code: 'smoke-bogus-code' },
-    });
-    expect(res.status()).toBe(400);
-    expect(await res.json()).not.toHaveProperty('sessionToken');
-  });
-
-  for (const path of ['/api/v1/auth/me', '/api/v1/cat-care/cats']) {
-    test(`${path} 不帶 token 回 401`, async ({ request }) => {
-      expect((await request.get(`${API_URL}${path}`)).status()).toBe(401);
-    });
-    test(`${path} 帶亂填 token 回 401`, async ({ request }) => {
-      const res = await request.get(`${API_URL}${path}`, {
-        headers: { authorization: 'Bearer smoke-bogus-token' },
-      });
-      expect(res.status()).toBe(401);
+test.describe('cat-care 後端', () => {
+  for (const path of [`${API}/health`, '/version.json']) {
+    test(`${path} 帶著上版的 commit`, async ({ request }) => {
+      const response = await request.get(path);
+      expect(response.status()).toBe(200);
+      const { commit } = await response.json();
+      expect(commit).toMatch(/^[0-9a-f]{40}$/);
+      if (EXPECTED_COMMIT) expect(commit.startsWith(EXPECTED_COMMIT)).toBe(true);
     });
   }
 
-  for (const path of [
-    '/api/v1/auth/house-player',
-    '/api/v1/auth/house-player/delete',
-    '/api/v1/admin/house-player',
-    '/api/v1/admin/house-player/login-code',
-    '/api/v1/admin/house-player/delete',
-  ]) {
-    test(`${path} 回 404`, async ({ request }) => {
-      const res = await request.post(`${API_URL}${path}`, { headers: JSON_HEADERS, data: {} });
-      expect(res.status()).toBe(404);
+  test('連得到登入服務', async ({ request }) => {
+    const response = await request.get(`${API}/auth/service`);
+    expect(response.status()).toBe(200);
+    expect(await response.json()).toEqual({ reachable: true });
+  });
+
+  test('開始登入時導向登入服務,帶著登記的 client 與導回網址', async ({ request, baseURL }) => {
+    const { origin, protocol } = new URL(baseURL!);
+    const response = await request.post(`${API}/auth/sign-in/social`, {
+      headers: { origin },
+      data: {
+        provider: 'parker',
+        callbackURL: '/login/callback',
+        errorCallbackURL: '/login/callback',
+      },
     });
-  }
+    expect(response.status()).toBe(200);
+    const target = new URL((await response.json()).url);
+    expect(target.protocol).toBe(protocol);
+    expect(target.origin).not.toBe(origin);
+    expect(target.pathname).toMatch(/\/authorize$/);
+    expect(target.searchParams.get('redirect_uri')).toBe(`${origin}${API}/auth/callback/parker`);
+    expect(target.searchParams.get('client_id')).toBeTruthy();
+    expect(target.searchParams.get('client_id')).not.toBe('cat-care-local');
+  });
+
+  test('沒登入時 get-session 是 null', async ({ request }) => {
+    const response = await request.get(`${API}/auth/get-session`);
+    expect(response.status()).toBe(200);
+    expect(await response.json()).toBeNull();
+  });
+
+  test('沒登入讀貓咪清單回 401', async ({ request }) => {
+    expect((await request.get(`${API}/cats`)).status()).toBe(401);
+  });
+
+  test('亂填的 session cookie 與 bearer token 讀貓咪清單回 401', async ({ request }) => {
+    const response = await request.get(`${API}/cats`, {
+      headers: {
+        authorization: 'Bearer smoke-bogus-token',
+        cookie:
+          'better-auth.session_token=smoke-bogus; __Secure-better-auth.session_token=smoke-bogus',
+      },
+    });
+    expect(response.status()).toBe(401);
+  });
+
+  test('建測試帳號的路由是 404', async ({ request, baseURL }) => {
+    const response = await request.post(`${API}/auth/test-accounts`, {
+      headers: { origin: new URL(baseURL!).origin },
+      data: {},
+    });
+    expect(response.status()).toBe(404);
+  });
 });
 
-test.describe('cat-care 正式站', () => {
-  test('登入頁回 200,有 Google 登入按鈕,沒有 House Player 表單', async ({ page }) => {
-    const res = await page.goto('/login');
-    expect(res?.status()).toBe(200);
-    await expect(page.getByRole('button', { name: /google/i }).or(page.getByRole('link', { name: /google/i }))).toBeVisible();
-    await expect(page.locator('input[type="password"]')).toHaveCount(0);
-    await expect(page.locator('input[type="email"]')).toHaveCount(0);
+test.describe('cat-care 畫面', () => {
+  test('沒登入開首頁會到登入頁,只有 Google 登入', async ({ page }) => {
+    await page.goto('/');
+    await expect(page).toHaveURL(/\/login$/);
+    await expect(page.getByRole('button', { name: '使用 Google 登入' })).toBeVisible();
+    await expect(page.locator('input')).toHaveCount(0);
   });
 
   test('導回頁帶 error=access_denied 顯示對應訊息', async ({ page }) => {
-    const res = await page.goto('/auth/callback?error=access_denied');
-    expect(res?.status()).toBe(200);
-    await expect(page.getByText('你取消了 Google 登入')).toBeVisible();
+    await page.goto('/login/callback?error=access_denied');
+    await expect(page.getByRole('alert')).toHaveText('你取消了 Google 登入');
+    await expect(page.getByRole('link', { name: '重新登入' })).toBeVisible();
   });
 });
