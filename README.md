@@ -1,7 +1,8 @@
 # cat-care
 
-Mobile-only PWA for tracking a cat's bowel movements and weight. The screens still call the
-separate `parker-api` repo; this repo's own backend (`api/`) covers login, cats and caretakers.
+Mobile-only PWA for tracking a cat's bowel movements and weight. The screens and the backend
+(`api/`) live in this repo and are served from the same origin under `/api/v1/cat-care/*`,
+signed in with an httpOnly cookie.
 
 Spec source of truth: GitHub issue #1 (wayfinder map) and its child tickets — see
 `docs/agents/init-frontend.md` before touching anything here.
@@ -10,15 +11,14 @@ Spec source of truth: GitHub issue #1 (wayfinder map) and its child tickets — 
 
 ```bash
 npm install
-npm run dev          # start Vite dev server
+npm run dev          # start Vite dev server, /api is proxied to http://localhost:3005
 npm run build         # typecheck (tsc -b) + production build
 npm run lint           # eslint
 npm run test:e2e      # Playwright e2e (see below)
 npm run api:codegen   # regenerate src/api/generated* from the live backend OpenAPI spec
 ```
 
-`npm run api:codegen` requires the `parker-api` backend running locally and reachable at
-`http://localhost:3001` (override via `VITE_API_BASE_URL`, see `.env.example`).
+`npm run api:codegen` requires `npm run dev:api` running on `http://localhost:3005`.
 
 ## 後端
 
@@ -48,15 +48,14 @@ npm run db:generate            # 改了 schema 之後產生 migration
 
 ## e2e(Playwright)
 
-前置:本機 docker 的 Postgres 已啟動(`apps/parker-api` 裡 `docker compose up -d postgres`)且 `pnpm db:migrate` 已套用;Playwright 1.62.1 需要已安裝的 chromium-1234,不由專案下載。
+前置:`docker compose up -d postgres` 已啟動並跑過 `npm run db:migrate`(雲端容器照上面的 `cloud-test-env.mjs`);Playwright 需要已安裝的 chromium,不由專案下載。不需要 `parker-api`。
 
 ```bash
 npm run test:e2e
 ```
 
-- 自動啟動 parker-api(`:3011`,`HOUSE_PLAYER_ENABLED=true`)、cat-care dev server(`:5273`)、build 版的 preview(`:5274`,用來確認正式版也只有 Google 登入);port 被占用會直接失敗。可用 `E2E_API_URL`、`E2E_WEB_URL`、`E2E_PREVIEW_URL` 改。
-- `E2E_API_URL` 不是本機網址時,載入設定就停下,不會建立任何資料。
-- 登入頁只有 Google 登入,沒有帳號密碼表單。每個測試呼叫 parker-api 建立 House Player(沒有密碼,建立時直接拿到 session token),把 token 放進瀏覽器的 `cat-care-auth` 再開始測;結束後(失敗也一樣)用 parker-api 的刪除 API 刪掉自己建立的全部 House Player 與相關資料;清理失敗時測試也會失敗。強制停止(kill -9、斷電)不會清理,會留下資料。檔案內的測試同時跑(`fullyParallel`)。執行期間會在 `$TMPDIR/parker-api-test-runs/` 放鎖,parker-api 的 `pnpm db:reset` 會拒絕清空,結束或中斷後鎖失效。
+- 自動啟動 dev server(`:5273`)、build 版的 preview(`:5274`)、兩個自己的後端(`:3015`、`:3016`,AI 換成替身)和假的登入服務(`:4015`、`:4016`);port 被占用會直接失敗。
+- 每個測試用 `POST /api/v1/cat-care/auth/test-accounts` 建立自己的帳號。測試資料留在本機資料庫。
 - 測試結果、截圖、trace、`dist-e2e` 都在 gitignore 內。
 
 ## API client codegen — why generated output is committed
@@ -67,7 +66,7 @@ TanStack Query hooks (`src/api/generated/`, `client: 'react-query'`) and Zod sch
 issue #2's decision to not hand-maintain a second validation schema.
 
 This output is **committed**, not gitignored-and-regenerated-in-CI: the production build
-runs on Vercel, which has no route to a developer's `localhost:3001`. Codegen can only
+runs on Vercel, which has no route to a developer's `localhost:3005`. Codegen can only
 happen locally against a running backend, so the generated files have to already be in
 the tree for `vite build` to succeed anywhere else. Re-run `npm run api:codegen` and
 commit the diff whenever the backend's API surface changes — `docs/agents/init-frontend.md`
@@ -76,10 +75,9 @@ truth over any cached assumption.
 
 ## Layout
 
-- `src/stores/authStore.ts` — Zustand `useAuthStore`. `sessionToken` and `playerId`
-  persist to localStorage. The session token is opaque; there is no refresh flow.
-- `src/api/mutator.ts` — axios instance + orval's `client: 'react-query'` mutator. Attaches
-  the bearer token, and on any 401 clears the session so the router sends the user to `/login`.
+- `src/lib/session.ts` — 登入狀態(`/auth/get-session`)、登入、登出與清快取。登入資料只在 httpOnly cookie。
+- `src/api/mutator.ts` — axios instance + orval's `client: 'react-query'` mutator. On any 401 the
+  session is cleared so the router sends the user to `/login`.
 - `src/routes/router.tsx` — route table. Convention: any screen with an input field is a
   standalone route; a pure yes/no confirmation is `<ConfirmDialog>`
   (`src/components/ConfirmDialog.tsx`), never a route.
@@ -97,11 +95,11 @@ weight records, and cat management land in separate tickets/agents (#6–#9), se
 
 ## 正式站冒煙
 
-Better Auth 上線後對正式站 parker-api 與 cat-care 的只讀檢查,不進預設 `npm run test:e2e`。
+對正式站 cat-care 的檢查,不進預設 `npm run test:e2e`。
 
 - 指令:`npx playwright test -c playwright.smoke.config.ts --workers=3`
-- 環境變數(都有預設值):`SMOKE_API_URL`(`https://parker-api.vercel.app`)、`SMOKE_CAT_CARE_URL`(`https://cat-care-hazel.vercel.app`)、`SMOKE_API_COMMIT`(有帶就核對 `/health` 的 commit 開頭)。
-- 留下的資料:不建立、不修改任何正式資料。只有未登入的 GET 與亂填 code 的 POST。
+- 環境變數:`SMOKE_CAT_CARE_URL`(預設 `https://cat-care-hazel.vercel.app`)、`SMOKE_COMMIT`(有帶就核對 `/health` 的 commit 開頭)。
+- 留下的資料:不建立帳號、不改任何使用者資料;「開始登入」那條會寫一筆短效的登入 state。
 
 ## AI
 
