@@ -121,8 +121,10 @@ The end-to-end suite starts its own frontend, API and stand-in login service, an
 model with a stub. Each test creates its own account. It expects a Playwright Chromium to be
 installed already (`npx playwright install chromium`).
 
-GitHub Actions runs `verify`, the migrations and the API tests on pushes and pull requests to
-`main`.
+GitHub Actions runs two jobs in parallel on pushes and pull requests to `main`: one runs `verify`,
+the migrations and the API tests, the other runs the whole Playwright suite. When the Playwright job
+fails, its report, screenshots and traces can be downloaded from the run as the `playwright-results`
+artifact.
 
 A separate smoke test checks a deployed site without creating accounts or changing user data:
 
