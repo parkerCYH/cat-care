@@ -23,4 +23,23 @@ test.describe('登入頁', () => {
     await expect(page).toHaveURL(/\/weight\/new/);
     await expect(page.getByRole('button', { name: '使用 Google 登入' })).toHaveCount(0);
   });
+
+  test('從登入服務按上一頁由快取還原登入頁,登入按鈕可以再按', async ({ page }) => {
+    await page.route('**/api/v1/cat-care/auth/service', (route) => route.fulfill({ json: { reachable: true } }));
+    await page.route('**/api/v1/cat-care/auth/sign-in/social', (route) =>
+      route.fulfill({ json: { url: '/e2e-stay-on-page' } }),
+    );
+    await page.route('**/e2e-stay-on-page', (route) => route.fulfill({ status: 204 }));
+    await page.goto('/login');
+    const button = page.getByRole('button', { name: '使用 Google 登入' });
+
+    const leaving = page.waitForRequest('**/e2e-stay-on-page');
+    await button.click();
+    await leaving;
+    await expect(button).toBeDisabled();
+
+    await page.evaluate(() => window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true })));
+
+    await expect(button).toBeEnabled();
+  });
 });

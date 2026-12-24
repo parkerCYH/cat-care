@@ -1,10 +1,19 @@
 import { useState } from 'react';
+import { useMountEffect } from '@/hooks/useMountEffect';
 import { startGoogleSignIn } from '@/lib/session';
 import { LOGIN_UNREACHABLE_MESSAGE } from '@/lib/loginError';
 
 export function Login() {
   const [pending, setPending] = useState(false);
   const [failure, setFailure] = useState<string | null>(null);
+
+  useMountEffect(() => {
+    const releaseAfterBackForwardRestore = (event: PageTransitionEvent) => {
+      if (event.persisted) setPending(false);
+    };
+    window.addEventListener('pageshow', releaseAfterBackForwardRestore);
+    return () => window.removeEventListener('pageshow', releaseAfterBackForwardRestore);
+  });
 
   const signIn = () => {
     setPending(true);

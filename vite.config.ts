@@ -2,6 +2,7 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
 import path from 'node:path';
+import { CATS_CACHE_NAME } from './src/lib/catsCacheName';
 
 // https://vite.dev/config/
 export default defineConfig({
@@ -34,7 +35,7 @@ export default defineConfig({
             urlPattern: ({ url, request }) =>
               request.method === 'GET' && url.pathname === '/api/v1/cat-care/cats',
             handler: 'StaleWhileRevalidate',
-            options: { cacheName: 'cat-care-cats' },
+            options: { cacheName: CATS_CACHE_NAME },
           },
         ],
       },
