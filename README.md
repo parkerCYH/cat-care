@@ -6,32 +6,15 @@ after the cat.
 
 The interface is in Traditional Chinese.
 
-## Mockup 模式
+**Live site:** https://cat-care-hazel.vercel.app (using it requires signing in with Google)
 
-正式的頁面與元件配假資料(MSW),不用開後端,也不用登入。新畫面先在這裡定案。
+## Screenshots
 
-```bash
-npm run dev:mockup
-npm run test:mockup
-```
+All data shown is made-up test data.
 
-網址參數(存在該分頁的 sessionStorage,換頁後保留):
-
-| 參數 | 值 | 效果 |
-| --- | --- | --- |
-| `scenario` | `normal`(預設) | 有異常紀錄 |
-| `scenario` | `empty` | 沒有任何紀錄 |
-| `scenario` | `error` | 紀錄的 API 失敗 |
-| `scenario` | `loading` | 紀錄一直載入中 |
-| `variant` | `a`(預設)、`b` | 同一頁的不同版面 |
-
-目前有假資料的 API:登入狀態、貓咪清單、時間軸。其他請求回 501,畫面上方顯示是哪一支,不會轉到真的後端。
-
-**替新頁面加假資料**:在 `mockup/fixtures.ts` 用 `src/api/generated/model` 的型別寫資料,在 `mockup/handlers.ts` 加 handler(放在最後的 `/api/*` 之前)。後端改格式、重新產生 client 後,對不上的假資料會讓 `npm run build` 失敗。
-
-**試做還沒定案的畫面**:正式頁面只留一個插槽(`src/drafts/<頁面>.tsx`,預設什麼都不做),試做版放 `mockup/drafts/<頁面>.tsx`,在 `vite.config.ts` 加一行 alias。正式 build 只要包到 `mockup/` 或 `msw` 就失敗。
-
-**定案後**:把選上的版面從 `mockup/drafts/` 搬進 `src/`,刪掉插槽、試做檔與 alias;沒選上的版面跟著刪,`variant` 的分支一起拿掉。需要新欄位就先改後端、`npm run api:codegen`,假資料照新型別補齊。不做的話直接刪插槽、試做檔與 alias。
+| Home | History: list | History: calendar | History: chart |
+| --- | --- | --- | --- |
+| <img src="docs/screenshots/home.png" alt="Home screen with one button per record type and the latest records" width="200"> | <img src="docs/screenshots/history-list.png" alt="History as a list grouped by day" width="200"> | <img src="docs/screenshots/history-calendar.png" alt="History as a monthly calendar with abnormal days highlighted" width="200"> | <img src="docs/screenshots/history-chart.png" alt="History chart showing the weight trend and record dates" width="200"> |
 
 ## The problem
 
@@ -87,6 +70,7 @@ flowchart LR
 | Database | PostgreSQL with Drizzle ORM and SQL migrations in `drizzle/` |
 | Sign-in | Better Auth, as an OAuth client of a central account service shared with my other apps |
 | AI | Vercel AI SDK |
+| Error reporting | Sentry on the API, only when a DSN is configured |
 | Tests | Vitest for the API, Playwright for end-to-end flows |
 
 The frontend and the API are deployed together and served from one origin. The session is kept
@@ -161,6 +145,45 @@ npx playwright test -c playwright.smoke.config.ts --workers=3
 
 It targets `SMOKE_CAT_CARE_URL` and, if `SMOKE_COMMIT` is set, checks which commit is live.
 
+## Mockup mode
+
+The real pages and components running on fake data (MSW), with no backend and no sign-in. New
+screens are settled here first.
+
+```bash
+npm run dev:mockup
+npm run test:mockup
+```
+
+URL parameters (kept in the tab's sessionStorage, so they survive page changes):
+
+| Parameter | Value | Effect |
+| --- | --- | --- |
+| `scenario` | `normal` (default) | Includes abnormal records |
+| `scenario` | `empty` | No records at all |
+| `scenario` | `error` | The records API fails |
+| `scenario` | `loading` | Records never finish loading |
+| `variant` | `a` (default), `b` | Alternative layouts of the same page |
+
+The APIs with fake data are sign-in state, the cat list and the timeline. Any other request gets
+a 501, the screen shows which one it was at the top, and nothing is forwarded to a real backend.
+
+**Adding fake data for a new page:** write the data in `mockup/fixtures.ts` using the types in
+`src/api/generated/model`, and add a handler to `mockup/handlers.ts` (before the final `/api/*`
+one). If the backend format changes and the client is regenerated, fake data that no longer
+matches makes `npm run build` fail.
+
+**Trying out a screen that is not settled:** the real page keeps only a slot
+(`src/drafts/<page>.tsx`, which does nothing by default), the draft goes in
+`mockup/drafts/<page>.tsx`, and one alias line is added to `vite.config.ts`. The production build
+fails if it includes anything from `mockup/` or `msw`.
+
+**Once settled:** move the chosen layout from `mockup/drafts/` into `src/`, then delete the slot,
+the draft file and the alias; unchosen layouts and their `variant` branches are deleted too. If
+new fields are needed, change the backend first, run `npm run api:codegen` and complete the fake
+data to match the new types. If the idea is dropped, just delete the slot, the draft file and the
+alias.
+
 ## Project layout
 
 ```
@@ -169,4 +192,5 @@ server/    Hono app: modules (auth, cat-care, ai) and shared code
 drizzle/   database migrations
 src/       React app: pages, components, routes, generated API client
 e2e/       Playwright tests
+mockup/    fake data and drafts for mockup mode
 ```
