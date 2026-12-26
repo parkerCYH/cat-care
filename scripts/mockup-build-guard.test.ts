@@ -120,10 +120,27 @@ describe("正式 build 與 mockup 的界線", { timeout: 180_000 }, () => {
         expect(output).toContain("public/mockServiceWorker.js");
     });
 
-    it("vite build --mode mockup 也被擋下", async () => {
-        const { status, output } = await run("npx vite build --mode mockup");
+    it.each(["npm run build", "npx vite build --mode mockup"])(
+        "正式程式引用 mockup/ 的畫面元件,%s 失敗",
+        async (command) => {
+            fs.mkdirSync(path.join(project, "mockup/drafts"), { recursive: true });
+            fs.writeFileSync(
+                path.join(project, "mockup/drafts/probe.tsx"),
+                "export function Probe() {\n  return <p>probe</p>;\n}\n",
+            );
+            edit(
+                "src/pages/History.tsx",
+                (source) => "import { Probe } from '../../mockup/drafts/probe';\n" + source,
+            );
+            edit("src/pages/History.tsx", (source) =>
+                source.replace("{filter === 'bloodwork' && (", "<Probe />\n      {filter === 'bloodwork' && ("),
+            );
 
-        expect(status).not.toBe(0);
-        expect(output).toContain("mockup/drafts/history.tsx");
-    });
+            const { status, output } = await run(command);
+
+            expect(status).not.toBe(0);
+            expect(output).toContain("正式 build 包到 mockup 的內容");
+            expect(output).toContain("mockup/drafts/probe.tsx");
+        },
+    );
 });

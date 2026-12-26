@@ -87,9 +87,6 @@ export default defineConfig(({ mode }) => ({
   },
   resolve: {
     alias: {
-      ...(mode === 'mockup' && {
-        '@/drafts/history': path.resolve(__dirname, './mockup/drafts/history.tsx'),
-      }),
       '@': path.resolve(__dirname, './src'),
     },
   },

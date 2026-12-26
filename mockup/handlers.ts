@@ -13,7 +13,6 @@ async function respond(build: () => Response) {
 
 const timelineItems = {
   normal: [...bowelItems, ...normalItems],
-  clean: [...bowelItems.filter((item) => !item.isAbnormal), ...normalItems],
   empty: [],
   error: [],
   loading: [],

@@ -29,33 +29,12 @@ for (const [scenario, text] of [
   });
 }
 
-for (const [variant, role, name] of [
-  ['a', 'switch', '只看異常'],
-  ['b', 'button', '只看異常'],
-] as const) {
-  test(`版面 ${variant} 打開只看異常後只剩異常排便`, async ({ page }) => {
-    await page.goto(`/history?type=bowel&variant=${variant}`);
-    await expect(rows(page)).toHaveCount(5);
-    await page.getByRole(role, { name }).click();
-    await expect(rows(page)).toHaveCount(3);
-    await expect(rows(page).locator('.text-red-600')).toHaveCount(3);
-  });
-
-  test(`版面 ${variant} 篩選後沒有資料時有說明`, async ({ page }) => {
-    await page.goto(`/history?type=bowel&variant=${variant}&scenario=clean`);
-    await expect(rows(page)).toHaveCount(2);
-    await page.getByRole(role, { name }).click();
-    await expect(page.getByText('沒有異常的排便紀錄')).toBeVisible();
-    await expect(rows(page)).toHaveCount(0);
-  });
-}
-
-test('版面 a 的開關有套到樣式', async ({ page }) => {
-  await page.goto('/history?type=bowel&variant=a');
-  const track = page.getByRole('switch', { name: '只看異常' }).locator('span').first();
-  await expect(track).toHaveCSS('width', '44px');
-  await expect(track).toHaveCSS('padding', '2px');
-  await expect(track).not.toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+test('篩選排便列出全部排便紀錄,沒有多出控制項', async ({ page }) => {
+  await page.goto('/history?type=bowel');
+  await expect(rows(page)).toHaveCount(5);
+  await expect(page.getByText('沒有更早的紀錄')).toBeVisible();
+  await expect(page.getByRole('switch')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: /異常|全部排便/ })).toHaveCount(0);
 });
 
 test('沒有假資料的請求顯示是哪一支', async ({ page }) => {

@@ -20,13 +20,10 @@ npm run test:mockup
 | 參數 | 值 | 效果 |
 | --- | --- | --- |
 | `scenario` | `normal`(預設) | 有異常紀錄 |
-| `scenario` | `clean` | 有紀錄但沒有異常 |
 | `scenario` | `empty` | 沒有任何紀錄 |
 | `scenario` | `error` | 紀錄的 API 失敗 |
 | `scenario` | `loading` | 紀錄一直載入中 |
 | `variant` | `a`(預設)、`b` | 同一頁的不同版面 |
-
-目前試做中:歷史頁列表的「只看異常」,`/history?type=bowel&variant=a`(開關)與 `variant=b`(兩段切換)。
 
 目前有假資料的 API:登入狀態、貓咪清單、時間軸。其他請求回 501,畫面上方顯示是哪一支,不會轉到真的後端。
 
