@@ -42,7 +42,7 @@ export function CalendarView({ catId, filter }: { catId: string; filter: Timelin
           ‹
         </button>
         <span className="text-sm font-semibold">
-          {first.toLocaleDateString(m.common.locale, { year: 'numeric', month: 'long' })}
+          {m.history.monthTitle(first)}
         </span>
         <button
           type="button"
