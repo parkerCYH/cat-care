@@ -27,6 +27,7 @@ const BUILD_INPUTS = [
   'scripts',
   'public',
   'src',
+  'mockup',
   'e2e',
 ];
 
