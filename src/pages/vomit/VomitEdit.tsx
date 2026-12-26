@@ -10,23 +10,25 @@ import {
   usePatchApiV1CatCareCatsCatIdVomitRecordsId,
   useGetApiV1CatCareCatsCatIdVomitRecords,
 } from '@/api/generated/cat-care/cat-care';
+import { useMessages } from '@/i18n/language';
+import type { VomitError } from '@/i18n/messages/vomit';
 import { useCurrentCat } from '@/hooks/useCurrentCat';
 import { useCurrentUserId } from '@/lib/currentUser';
 import { RetryButton } from '@/components/RetryState/RetryButton';
-import { VOMIT_TYPE_LABELS, VOMIT_TYPE_OPTIONS } from '@/lib/vomit';
+import { VOMIT_TYPE_OPTIONS } from '@/lib/vomit';
 import { fromDateTimeLocalValue, toDateTimeLocalValue } from '@/lib/date';
 
 const formSchema = z
   .object({
-    recordedAt: z.string().min(1, '請選擇時間'),
+    recordedAt: z.string().min(1, 'timeRequired' satisfies VomitError),
     vomitType: z.nativeEnum(PostApiV1CatCareCatsCatIdVomitRecordsBodyVomitType, {
-      errorMap: () => ({ message: '請選擇型態' }),
+      errorMap: () => ({ message: 'typeRequired' satisfies VomitError }),
     }),
     vomitTypeOther: z.string().optional(),
     notes: z.string().optional(),
   })
   .refine((data) => data.vomitType !== 'other' || !!data.vomitTypeOther?.trim(), {
-    message: '請填寫型態說明',
+    message: 'typeOtherRequired' satisfies VomitError,
     path: ['vomitTypeOther'],
   });
 
@@ -35,6 +37,7 @@ type FormValues = z.infer<typeof formSchema>;
 export function VomitEdit() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
+  const { common, vomit } = useMessages();
   const queryClient = useQueryClient();
   const { catId, isLoading: isCatLoading } = useCurrentCat();
   const currentUserId = useCurrentUserId();
@@ -80,15 +83,15 @@ export function VomitEdit() {
   });
 
   if (isCatLoading || isLoading) {
-    return <div className="px-4 py-6 text-sm text-gray-500">載入中…</div>;
+    return <div className="px-4 py-6 text-sm text-gray-500">{common.loading}</div>;
   }
 
   if (!record) {
     return (
       <div className="flex flex-col items-center gap-3 px-6 py-16 text-center">
-        <p className="text-sm text-gray-500">找不到這筆嘔吐紀錄</p>
+        <p className="text-sm text-gray-500">{vomit.notFound}</p>
         <Link to="/" className="text-sm font-medium text-gray-900 underline">
-          回首頁
+          {vomit.backHome}
         </Link>
       </div>
     );
@@ -114,11 +117,11 @@ export function VomitEdit() {
 
   return (
     <form onSubmit={onSubmit} className="flex flex-col gap-5 px-4 py-6">
-      <h1 className="text-base font-semibold text-gray-900">編輯嘔吐紀錄</h1>
+      <h1 className="text-base font-semibold text-gray-900">{vomit.editTitle}</h1>
 
       <div className="flex flex-col gap-1.5">
         <label htmlFor="vomitType" className="text-sm font-medium text-gray-700">
-          型態
+          {vomit.type}
         </label>
         <select
           id="vomitType"
@@ -130,29 +133,29 @@ export function VomitEdit() {
           className="min-h-[44px] rounded-lg border border-gray-300 px-3 text-base"
         >
           <option value="" disabled>
-            請選擇
+            {vomit.choose}
           </option>
           {VOMIT_TYPE_OPTIONS.map((option) => (
             <option key={option} value={option}>
-              {VOMIT_TYPE_LABELS[option]}
+              {vomit.types[option]}
             </option>
           ))}
         </select>
-        {errors.vomitType && <p className="text-sm text-red-600">{errors.vomitType.message}</p>}
+        {errors.vomitType && <p className="text-sm text-red-600">{vomit.errors[errors.vomitType.message as VomitError]}</p>}
         {vomitType === 'other' && (
           <input
             type="text"
-            placeholder="請說明型態"
+            placeholder={vomit.otherPlaceholder}
             {...register('vomitTypeOther')}
             className="mt-1 rounded-lg border border-gray-300 px-3 py-2.5 text-base"
           />
         )}
-        {errors.vomitTypeOther && <p className="text-sm text-red-600">{errors.vomitTypeOther.message}</p>}
+        {errors.vomitTypeOther && <p className="text-sm text-red-600">{vomit.errors[errors.vomitTypeOther.message as VomitError]}</p>}
       </div>
 
       <div className="flex flex-col gap-1">
         <label htmlFor="recordedAt" className="text-sm font-medium text-gray-700">
-          時間
+          {common.time}
         </label>
         <input
           id="recordedAt"
@@ -160,12 +163,12 @@ export function VomitEdit() {
           {...register('recordedAt')}
           className="min-h-[44px] rounded-lg border border-gray-300 px-3 text-base"
         />
-        {errors.recordedAt && <p className="text-sm text-red-600">{errors.recordedAt.message}</p>}
+        {errors.recordedAt && <p className="text-sm text-red-600">{vomit.errors[errors.recordedAt.message as VomitError]}</p>}
       </div>
 
       <div className="flex flex-col gap-1">
         <label htmlFor="notes" className="text-sm font-medium text-gray-700">
-          備註
+          {common.notes}
         </label>
         <textarea
           id="notes"
@@ -177,7 +180,7 @@ export function VomitEdit() {
 
       {patchMutation.isError && (
         <div className="flex items-center justify-between">
-          <p className="text-sm font-medium text-red-600">儲存失敗</p>
+          <p className="text-sm font-medium text-red-600">{vomit.saveFailed}</p>
           <RetryButton onRetry={() => onSubmit()} isPending={patchMutation.isPending} />
         </div>
       )}
@@ -187,14 +190,14 @@ export function VomitEdit() {
           to={`/vomit/${record.id}`}
           className="flex-1 rounded-full border border-gray-200 px-4 py-3 text-center text-sm font-medium text-gray-700"
         >
-          取消
+          {vomit.cancel}
         </Link>
         <button
           type="submit"
           disabled={patchMutation.isPending}
           className="flex-1 rounded-full bg-gray-900 px-4 py-3 text-sm font-medium text-white disabled:opacity-50"
         >
-          {patchMutation.isPending ? '儲存中…' : '儲存'}
+          {patchMutation.isPending ? common.saving : common.save}
         </button>
       </div>
     </form>

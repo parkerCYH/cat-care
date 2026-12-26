@@ -8,6 +8,7 @@ import {
 } from '@/api/generated/cat-care/cat-care';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { RetryButton } from '@/components/RetryState/RetryButton';
+import { useMessages } from '@/i18n/language';
 import { useCurrentCat } from '@/hooks/useCurrentCat';
 import { useCurrentUserId } from '@/lib/currentUser';
 import { formatVomitType } from '@/lib/vomit';
@@ -19,6 +20,7 @@ export function VomitDetail() {
   const queryClient = useQueryClient();
   const { catId, isLoading: isCatLoading } = useCurrentCat();
   const currentUserId = useCurrentUserId();
+  const { common, vomit } = useMessages();
   const [confirmOpen, setConfirmOpen] = useState(false);
 
   const { data: records, isLoading } = useGetApiV1CatCareCatsCatIdVomitRecords(catId ?? '', undefined, {
@@ -41,15 +43,15 @@ export function VomitDetail() {
   });
 
   if (isCatLoading || isLoading) {
-    return <div className="px-4 py-6 text-sm text-gray-500">載入中…</div>;
+    return <div className="px-4 py-6 text-sm text-gray-500">{common.loading}</div>;
   }
 
   if (!record) {
     return (
       <div className="flex flex-col items-center gap-3 px-6 py-16 text-center">
-        <p className="text-sm text-gray-500">找不到這筆嘔吐紀錄</p>
+        <p className="text-sm text-gray-500">{vomit.notFound}</p>
         <Link to="/" className="text-sm font-medium text-gray-900 underline">
-          回首頁
+          {vomit.backHome}
         </Link>
       </div>
     );
@@ -61,20 +63,20 @@ export function VomitDetail() {
     <div className="flex flex-col gap-6 px-4 py-6">
       <dl className="flex flex-col gap-4">
         <div>
-          <dt className="text-xs text-gray-500">型態</dt>
+          <dt className="text-xs text-gray-500">{vomit.type}</dt>
           <dd className="break-words text-base text-gray-900">
             {formatVomitType(record.vomitType, record.vomitTypeOther)}
           </dd>
         </div>
         <div>
-          <dt className="text-xs text-gray-500">時間</dt>
+          <dt className="text-xs text-gray-500">{common.time}</dt>
           <dd className="text-base text-gray-900">
             {formatDateTime(record.recordedAt)}
           </dd>
         </div>
         {record.notes && (
           <div>
-            <dt className="text-xs text-gray-500">備註</dt>
+            <dt className="text-xs text-gray-500">{common.notes}</dt>
             <dd className="whitespace-pre-wrap break-words text-base text-gray-900">{record.notes}</dd>
           </div>
         )}
@@ -87,19 +89,19 @@ export function VomitDetail() {
               to={`/vomit/${record.id}/edit`}
               className="flex min-h-[44px] flex-1 items-center justify-center rounded-full bg-gray-900 px-4 text-sm font-medium text-white"
             >
-              編輯
+              {common.edit}
             </Link>
             <button
               type="button"
               onClick={() => setConfirmOpen(true)}
               className="flex min-h-[44px] flex-1 items-center justify-center rounded-full border border-red-300 px-4 text-sm font-medium text-red-600"
             >
-              刪除
+              {common.delete}
             </button>
           </div>
           {deleteMutation.isError && (
             <div className="flex items-center justify-between">
-              <p className="text-sm font-medium text-red-600">刪除失敗</p>
+              <p className="text-sm font-medium text-red-600">{common.deleteFailed}</p>
               <RetryButton
                 onRetry={() => catId && id && deleteMutation.mutate({ catId, id })}
                 isPending={deleteMutation.isPending}
@@ -111,9 +113,9 @@ export function VomitDetail() {
 
       <ConfirmDialog
         open={confirmOpen}
-        title="刪除這筆嘔吐紀錄?"
-        description="刪除後無法復原。"
-        confirmLabel="刪除"
+        title={vomit.deleteTitle}
+        description={common.irreversible}
+        confirmLabel={common.delete}
         danger
         onConfirm={() => {
           setConfirmOpen(false);
