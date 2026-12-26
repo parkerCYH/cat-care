@@ -1,3 +1,4 @@
+import { useMessages } from "@/i18n/language";
 interface HealthAdviceItem {
   advice: {
     abnormalFindings: string[];
@@ -12,20 +13,28 @@ interface HealthAdviceItem {
  * 觸發後的結果與歷史查看共用同一份呈現，不重打一份排版。
  */
 export function HealthAdviceCard({ advice, createdAt }: HealthAdviceItem) {
+  const m = useMessages();
   const generatedAt = new Date(createdAt);
 
   return (
     <div className="flex flex-col gap-3 rounded-xl border border-gray-100 p-4">
       <p className="text-xs text-gray-400">
-        {generatedAt.getFullYear()}/{String(generatedAt.getMonth() + 1).padStart(2, '0')}/
-        {String(generatedAt.getDate()).padStart(2, '0')} {String(generatedAt.getHours()).padStart(2, '0')}:
-        {String(generatedAt.getMinutes()).padStart(2, '0')} 產生
+        {m.blood.generated(
+          `${generatedAt.getFullYear()}/${pad(generatedAt.getMonth() + 1)}/${pad(generatedAt.getDate())} ${pad(generatedAt.getHours())}:${pad(generatedAt.getMinutes())}`,
+        )}
       </p>
-      <AdviceSection title="異常指標" items={advice.abnormalFindings} />
-      <AdviceSection title="可能原因" items={advice.possibleCauses} />
-      <AdviceSection title="建議行動" items={advice.recommendedActions} />
+      <AdviceSection title={m.blood.abnormal} items={advice.abnormalFindings} />
+      <AdviceSection title={m.blood.causes} items={advice.possibleCauses} />
+      <AdviceSection
+        title={m.blood.actions}
+        items={advice.recommendedActions}
+      />
     </div>
   );
+}
+
+function pad(value: number) {
+  return String(value).padStart(2, "0");
 }
 
 function AdviceSection({ title, items }: { title: string; items: string[] }) {
