@@ -6,7 +6,7 @@ export default defineConfig({
   testDir: './e2e-mockup',
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
-  outputDir: './test-results',
+  outputDir: './test-results/mockup',
   reporter: [['list']],
   use: { baseURL: URL, viewport: { width: 390, height: 844 }, trace: 'retain-on-failure' },
   expect: { timeout: 15_000 },
