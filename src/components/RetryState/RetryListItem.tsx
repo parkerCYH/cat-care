@@ -1,3 +1,4 @@
+import { useMessages } from '@/i18n/language';
 import type { ReactNode } from 'react';
 
 export interface RetryListItemProps {
@@ -15,6 +16,7 @@ export interface RetryListItemProps {
  * successfully retries. Always red per the shared color rule.
  */
 export function RetryListItem({ message, onRetry, isPending = false, children }: RetryListItemProps) {
+  const messages = useMessages();
   return (
     <div className="flex items-center gap-3 rounded-lg border border-red-200 bg-red-50 px-4 py-3">
       <span className="text-lg text-red-600" aria-hidden="true">
@@ -30,7 +32,7 @@ export function RetryListItem({ message, onRetry, isPending = false, children }:
         disabled={isPending}
         className="shrink-0 rounded-full border border-red-300 px-3 py-1 text-sm font-medium text-red-700 disabled:opacity-50"
       >
-        {isPending ? '重試中…' : '重試'}
+        {isPending ? messages.retry.retrying : messages.retry.retry}
       </button>
     </div>
   );

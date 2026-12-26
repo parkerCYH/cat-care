@@ -1,3 +1,4 @@
+import { useMessages } from '@/i18n/language';
 import { useCallback } from 'react';
 
 export interface ConfirmDialogProps {
@@ -22,12 +23,13 @@ export function ConfirmDialog({
   open,
   title,
   description,
-  confirmLabel = '確定',
-  cancelLabel = '取消',
+  confirmLabel,
+  cancelLabel,
   danger = false,
   onConfirm,
   onCancel,
 }: ConfirmDialogProps) {
+  const messages = useMessages();
 
   const dialogRef = useCallback(
     (dialog: HTMLDialogElement | null) => {
@@ -53,7 +55,7 @@ export function ConfirmDialog({
             onClick={onCancel}
             className="rounded-full px-4 py-2 text-sm font-medium text-gray-700"
           >
-            {cancelLabel}
+            {cancelLabel ?? messages.confirmDialog.cancel}
           </button>
           <button
             type="button"
@@ -62,7 +64,7 @@ export function ConfirmDialog({
               danger ? 'bg-red-600' : 'bg-gray-900'
             }`}
           >
-            {confirmLabel}
+            {confirmLabel ?? messages.confirmDialog.confirm}
           </button>
         </div>
       </div>

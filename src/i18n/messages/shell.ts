@@ -1,0 +1,79 @@
+const zh = {
+  nav: {
+    home: '首頁',
+    history: '歷史紀錄',
+    chat: '聊天',
+    cats: '貓咪管理',
+  },
+  layout: {
+    openMenu: '開啟選單',
+    closeMenu: '關閉選單',
+    signOut: '登出',
+    signOutFailed: '登出失敗,請再試一次',
+  },
+  settings: {
+    title: '系統設定',
+    language: '語言',
+    close: '關閉',
+  },
+  confirmDialog: {
+    confirm: '確定',
+    cancel: '取消',
+  },
+  retry: {
+    clickToRetry: '點擊重試',
+    retry: '重試',
+    retrying: '重試中…',
+  },
+  pwaUpdate: {
+    title: '有新版本可以更新',
+    description: '重新整理即可套用最新版本',
+    update: '立即更新',
+    updating: '更新中…',
+    later: '稍後',
+  },
+  notFound: {
+    message: '找不到頁面',
+  },
+};
+
+const en: typeof zh = {
+  nav: {
+    home: 'Home',
+    history: 'History',
+    chat: 'Chat',
+    cats: 'Cats',
+  },
+  layout: {
+    openMenu: 'Open menu',
+    closeMenu: 'Close menu',
+    signOut: 'Sign out',
+    signOutFailed: 'Sign-out failed. Please try again.',
+  },
+  settings: {
+    title: 'Settings',
+    language: 'Language',
+    close: 'Close',
+  },
+  confirmDialog: {
+    confirm: 'OK',
+    cancel: 'Cancel',
+  },
+  retry: {
+    clickToRetry: 'Tap to retry',
+    retry: 'Retry',
+    retrying: 'Retrying…',
+  },
+  pwaUpdate: {
+    title: 'A new version is available',
+    description: 'Reload to get the latest version',
+    update: 'Update now',
+    updating: 'Updating…',
+    later: 'Later',
+  },
+  notFound: {
+    message: 'Page not found',
+  },
+};
+
+export const shell = { zh, en };

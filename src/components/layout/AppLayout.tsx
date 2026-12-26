@@ -1,6 +1,8 @@
+import { useMessages } from '@/i18n/language';
 import { useState } from 'react';
 import { NavLink, Outlet, ScrollRestoration } from 'react-router-dom';
 import { CatSwitcher } from './CatSwitcher';
+import { SettingsDialog } from '@/components/SettingsDialog';
 import { navItems } from '@/routes/navConfig';
 import { signOut } from '@/lib/session';
 
@@ -10,7 +12,9 @@ import { signOut } from '@/lib/session';
  * bottom tab bar. Menu items open in a full-height slide-over panel.
  */
 export function AppLayout() {
+  const messages = useMessages();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
 
   return (
     <div className="flex min-h-full flex-col">
@@ -18,7 +22,7 @@ export function AppLayout() {
         <CatSwitcher />
         <button
           type="button"
-          aria-label="開啟選單"
+          aria-label={messages.layout.openMenu}
           aria-expanded={menuOpen}
           onClick={() => setMenuOpen(true)}
           className="flex h-12 w-12 items-center justify-center text-2xl"
@@ -31,7 +35,7 @@ export function AppLayout() {
         <div className="fixed inset-0 z-30">
           <button
             type="button"
-            aria-label="關閉選單"
+            aria-label={messages.layout.closeMenu}
             className="absolute inset-0 bg-black/40"
             onClick={() => setMenuOpen(false)}
           />
@@ -48,7 +52,7 @@ export function AppLayout() {
                       }`
                     }
                   >
-                    {item.label}
+                    {messages.nav[item.key]}
                   </NavLink>
                 </li>
               ))}
@@ -57,15 +61,27 @@ export function AppLayout() {
               type="button"
               onClick={() => {
                 setMenuOpen(false);
-                signOut().catch(() => window.alert('登出失敗,請再試一次'));
+                setSettingsOpen(true);
+              }}
+              className="mt-1 block min-h-[48px] w-full rounded-lg px-3 py-3 text-left text-sm font-medium text-gray-700"
+            >
+              {messages.settings.title}
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setMenuOpen(false);
+                signOut().catch(() => window.alert(messages.layout.signOutFailed));
               }}
               className="mt-4 block min-h-[48px] w-full rounded-lg px-3 py-3 text-left text-sm font-medium text-red-600"
             >
-              登出
+              {messages.layout.signOut}
             </button>
           </nav>
         </div>
       )}
+
+      {settingsOpen && <SettingsDialog onClose={() => setSettingsOpen(false)} />}
 
       <main className="flex-1">
         <Outlet />

@@ -1,3 +1,4 @@
+import { useMessages } from '@/i18n/language';
 import { useState } from 'react';
 import { useRegisterSW } from 'virtual:pwa-register/react';
 
@@ -10,6 +11,7 @@ import { useRegisterSW } from 'virtual:pwa-register/react';
 const UPDATE_TIMEOUT_MS = 8000;
 
 export function PwaUpdatePrompt() {
+  const messages = useMessages();
   const [updating, setUpdating] = useState(false);
   const {
     needRefresh: [needRefresh, setNeedRefresh],
@@ -43,8 +45,8 @@ export function PwaUpdatePrompt() {
         🔄
       </div>
       <div className="flex-1">
-        <p className="text-[13px] font-medium text-[#4A1B0C]">有新版本可以更新</p>
-        <p className="text-xs text-[#993C1D]">重新整理即可套用最新版本</p>
+        <p className="text-[13px] font-medium text-[#4A1B0C]">{messages.pwaUpdate.title}</p>
+        <p className="text-xs text-[#993C1D]">{messages.pwaUpdate.description}</p>
       </div>
       <div className="flex shrink-0 flex-col items-end gap-1">
         <button
@@ -53,7 +55,7 @@ export function PwaUpdatePrompt() {
           disabled={updating}
           className="rounded-full bg-gray-900 px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
         >
-          {updating ? '更新中…' : '立即更新'}
+          {updating ? messages.pwaUpdate.updating : messages.pwaUpdate.update}
         </button>
         <button
           type="button"
@@ -61,7 +63,7 @@ export function PwaUpdatePrompt() {
           disabled={updating}
           className="text-xs font-medium text-[#993C1D] disabled:opacity-50"
         >
-          稍後
+          {messages.pwaUpdate.later}
         </button>
       </div>
     </div>
