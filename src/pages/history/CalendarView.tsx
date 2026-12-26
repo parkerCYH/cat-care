@@ -1,3 +1,4 @@
+import { useMessages } from '@/i18n/language';
 import { keepPreviousData } from '@tanstack/react-query';
 import { useGetApiV1CatCareCatsCatIdTimeline } from '@/api/generated/cat-care/cat-care';
 import { addMonths, endOfMonth, toDateParam, toTaipeiDateParam } from '@/lib/date';
@@ -6,10 +7,10 @@ import { DayRecords } from './DayRecords';
 import { Legend } from './Legend';
 import { useHistoryParams } from './useHistoryParams';
 
-const WEEKDAYS = ['日', '一', '二', '三', '四', '五', '六'];
 const TYPES = Object.keys(TIMELINE_TYPES) as TimelineType[];
 
 export function CalendarView({ catId, filter }: { catId: string; filter: TimelineType | null }) {
+  const m = useMessages();
   const { searchParams, updateParams } = useHistoryParams();
   const today = toTaipeiDateParam(new Date().toISOString());
   const thisMonth = today.slice(0, 7);
@@ -37,15 +38,15 @@ export function CalendarView({ catId, filter }: { catId: string; filter: Timelin
   return (
     <div className="flex flex-col gap-3">
       <div className="flex items-center justify-between">
-        <button type="button" aria-label="上個月" className="h-10 w-10" onClick={() => showMonth(-1)}>
+        <button type="button" aria-label={m.history.previousMonth} className="h-10 w-10" onClick={() => showMonth(-1)}>
           ‹
         </button>
         <span className="text-sm font-semibold">
-          {first.getFullYear()} 年 {first.getMonth() + 1} 月
+          {first.toLocaleDateString(m.common.locale, { year: 'numeric', month: 'long' })}
         </span>
         <button
           type="button"
-          aria-label="下個月"
+          aria-label={m.history.nextMonth}
           className="h-10 w-10 disabled:text-gray-300"
           disabled={month >= thisMonth}
           onClick={() => showMonth(1)}
@@ -55,7 +56,7 @@ export function CalendarView({ catId, filter }: { catId: string; filter: Timelin
       </div>
 
       <div className="grid grid-cols-7 gap-1 text-center">
-        {WEEKDAYS.map((weekday) => (
+        {m.history.weekdays.map((weekday) => (
           <span key={weekday} className="text-xs text-gray-400">
             {weekday}
           </span>
@@ -97,7 +98,7 @@ export function CalendarView({ catId, filter }: { catId: string; filter: Timelin
       </div>
 
       <Legend types={TYPES} />
-      <p className="text-xs text-gray-500">紅底表示當天有排便異常</p>
+      <p className="text-xs text-gray-500">{m.history.abnormalHint}</p>
 
       <DayRecords
         day={selected}

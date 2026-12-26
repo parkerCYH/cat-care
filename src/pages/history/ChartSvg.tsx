@@ -1,3 +1,4 @@
+import { useMessages } from '@/i18n/language';
 import type { SVGProps } from 'react';
 import type { GetApiV1CatCareCatsCatIdTimeline200ItemsItem as TimelineItem } from '@/api/generated/model';
 import { fromDayNumber, toDayNumber } from '@/lib/date';
@@ -67,6 +68,7 @@ export function ChartSvg({
   toLabel,
   svgProps,
 }: ChartSvgProps) {
+  const m = useMessages();
   const start = range.end - range.span;
   const lineWeights = pickLineWeights(dated, start, range.end);
   const { min, max, dayX, kgToY } = scalesFor(
@@ -79,7 +81,7 @@ export function ChartSvg({
   return (
     <svg
       role="img"
-      aria-label="體重線圖"
+      aria-label={m.history.weightChart}
       viewBox={`0 0 ${WIDTH} 300`}
       className="w-full touch-pan-y select-none"
       {...svgProps}

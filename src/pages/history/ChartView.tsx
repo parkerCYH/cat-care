@@ -1,3 +1,4 @@
+import { useMessages } from '@/i18n/language';
 import { keepPreviousData } from '@tanstack/react-query';
 import { useGetApiV1CatCareCatsCatIdTimeline } from '@/api/generated/cat-care/cat-care';
 import { fromDayNumber, toDayNumber, toTaipeiDateParam } from '@/lib/date';
@@ -10,12 +11,13 @@ import { useChartRange } from './useChartRange';
 import { useHistoryParams } from './useHistoryParams';
 
 const RANGES = [
-  { span: 30, label: '1 個月' },
-  { span: 90, label: '3 個月' },
-  { span: 365, label: '1 年' },
-];
+  { span: 30, key: 'oneMonth' },
+  { span: 90, key: 'threeMonths' },
+  { span: 365, key: 'oneYear' },
+] as const;
 
 export function ChartView({ catId, filter }: { catId: string; filter: TimelineType | null }) {
+  const m = useMessages();
   const { searchParams } = useHistoryParams();
   const today = toTaipeiDateParam(new Date().toISOString());
   const selected = searchParams.get('day') ?? today;
@@ -49,13 +51,13 @@ export function ChartView({ catId, filter }: { catId: string; filter: TimelineTy
             onClick={() => showSpan(option.span)}
             className="min-h-9 flex-1 rounded-full border border-gray-200 text-[13px] aria-pressed:border-gray-900 aria-pressed:bg-gray-900 aria-pressed:text-white"
           >
-            {option.label}
+            {m.history[option.key]}
           </button>
         ))}
       </div>
 
       <p data-testid="chart-range" className="text-center text-xs tabular-nums text-gray-500">
-        {fromLabel} 至 {toLabel}
+        {fromLabel} {m.history.rangeSeparator} {toLabel}
       </p>
 
       <ChartSvg

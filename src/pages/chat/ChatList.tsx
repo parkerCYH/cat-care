@@ -1,3 +1,4 @@
+import { useMessages } from '@/i18n/language';
 import { useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useQueries, useQueryClient } from '@tanstack/react-query';
@@ -24,6 +25,7 @@ interface FlatConversation {
  * `useQueries` 對每隻貓平行查一次再前端合併,呼應 `CatSwitcher` 已有的「一次抓全部貓咪」模式。
  */
 export function ChatList() {
+  const m = useMessages();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const catsQuery = useGetApiV1CatCareCats();
@@ -73,13 +75,13 @@ export function ChatList() {
   }
 
   if (isLoading) {
-    return <div className="px-4 py-6 text-sm text-gray-500">載入中…</div>;
+    return <div className="px-4 py-6 text-sm text-gray-500">{m.common.loading}</div>;
   }
 
   if (isError) {
     return (
       <div className="flex flex-col items-center gap-2 px-4 py-8">
-        <p className="text-sm font-medium text-red-600">載入失敗</p>
+        <p className="text-sm font-medium text-red-600">{m.history.loadFailed}</p>
         <RetryButton
           onRetry={() => {
             catsQuery.refetch();
@@ -91,15 +93,15 @@ export function ChatList() {
   }
 
   if (cats.length === 0) {
-    return <div className="px-4 py-6 text-sm text-gray-500">尚未加入任何貓咪</div>;
+    return <div className="px-4 py-6 text-sm text-gray-500">{m.history.noCats}</div>;
   }
 
   return (
     <div className="flex flex-col gap-4 px-4 py-4 pb-24">
-      <h1 className="text-base font-semibold text-gray-900">聊天</h1>
+      <h1 className="text-base font-semibold text-gray-900">{m.chat.title}</h1>
 
       {conversations.length === 0 ? (
-        <EmptyState icon="💬" text="還沒有跟 AI 的對話" />
+        <EmptyState icon="💬" text={m.chat.empty} />
       ) : (
         <ul className="flex flex-col gap-2">
           {conversations.map((conversation) => (
@@ -124,7 +126,7 @@ export function ChatList() {
         type="button"
         onClick={handleNewConversationClick}
         disabled={createConversation.isPending}
-        aria-label="新建對話"
+        aria-label={m.chat.newConversation}
         className="fixed bottom-6 right-6 flex h-14 w-14 items-center justify-center rounded-full bg-gray-900 text-2xl text-white shadow-lg disabled:opacity-50"
       >
         ＋
@@ -134,12 +136,12 @@ export function ChatList() {
         <div className="fixed inset-0 z-30">
           <button
             type="button"
-            aria-label="關閉"
+            aria-label={m.chat.close}
             className="absolute inset-0 bg-black/40"
             onClick={() => setPickingCat(false)}
           />
           <div className="absolute inset-x-0 bottom-0 rounded-t-2xl bg-white p-4 pb-[max(1rem,env(safe-area-inset-bottom))] shadow-xl">
-            <p className="mb-3 text-sm font-medium text-gray-900">這則對話是關於哪隻貓？</p>
+            <p className="mb-3 text-sm font-medium text-gray-900">{m.chat.pickCat}</p>
             <ul className="flex flex-col gap-1">
               {cats.map((cat) => (
                 <li key={cat.id}>

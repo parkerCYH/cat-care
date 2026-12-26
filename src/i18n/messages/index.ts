@@ -1,5 +1,6 @@
 import { auth } from "./auth";
 import { blood } from "./blood";
+import { browse } from "./browse";
 import { bowel } from "./bowel";
 import { cats } from "./cats";
 import { common } from "./common";
@@ -14,6 +15,7 @@ export const messages = {
     ...auth.zh,
     ...blood.zh,
     ...bowel.zh,
+    ...browse.zh,
     ...cats.zh,
     ...common.zh,
     ...fluid.zh,
@@ -25,6 +27,7 @@ export const messages = {
     ...auth.en,
     ...blood.en,
     ...bowel.en,
+    ...browse.en,
     ...cats.en,
     ...common.en,
     ...fluid.en,

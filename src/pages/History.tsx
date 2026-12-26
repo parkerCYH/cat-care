@@ -1,3 +1,4 @@
+import { useMessages } from '@/i18n/language';
 import { useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import { useInfiniteQuery } from '@tanstack/react-query';
@@ -18,13 +19,7 @@ import { useHistoryParams } from './history/useHistoryParams';
 
 const WINDOW_DAYS = 30;
 
-const FILTERS: { value: TimelineType | null; label: string }[] = [
-  { value: null, label: '全部' },
-  ...(Object.keys(TIMELINE_TYPES) as TimelineType[]).map((value) => ({
-    value,
-    label: TIMELINE_TYPES[value].label,
-  })),
-];
+const FILTERS: (TimelineType | null)[] = [null, ...(Object.keys(TIMELINE_TYPES) as TimelineType[])];
 
 function windowEndingAt(to: string) {
   return { from: toDateParam(addDays(new Date(`${to}T00:00:00`), 1 - WINDOW_DAYS)), to };
@@ -45,42 +40,44 @@ function groupByDate(items: TimelineItem[]) {
 }
 
 export function History() {
+  const m = useMessages();
   const { catId, isLoading, isError, refetch } = useCurrentCat();
 
   if (isLoading) {
-    return <div className="px-4 py-6 text-sm text-gray-500">載入中…</div>;
+    return <div className="px-4 py-6 text-sm text-gray-500">{m.common.loading}</div>;
   }
 
   if (isError) {
     return (
       <div className="flex flex-col items-center gap-2 px-4 py-8">
-        <p className="text-sm font-medium text-red-600">載入失敗</p>
+        <p className="text-sm font-medium text-red-600">{m.history.loadFailed}</p>
         <RetryButton onRetry={() => refetch()} />
       </div>
     );
   }
 
   if (!catId) {
-    return <div className="px-4 py-6 text-sm text-gray-500">尚未加入任何貓咪</div>;
+    return <div className="px-4 py-6 text-sm text-gray-500">{m.history.noCats}</div>;
   }
 
   return <HistoryViews key={catId} catId={catId} />;
 }
 
 const VIEWS = [
-  { value: 'list', label: '列表' },
-  { value: 'chart', label: '線圖' },
-  { value: 'calendar', label: '月曆' },
+  { value: 'list' },
+  { value: 'chart' },
+  { value: 'calendar' },
 ] as const;
 
 function HistoryViews({ catId }: { catId: string }) {
+  const m = useMessages();
   const { searchParams, updateParams } = useHistoryParams();
-  const filter = FILTERS.find((f) => f.value === searchParams.get('type'))?.value ?? null;
+  const filter = FILTERS.find((value) => value === searchParams.get('type')) ?? null;
   const view = VIEWS.find((v) => v.value === searchParams.get('view'))?.value ?? 'list';
 
   return (
     <div className="flex flex-col gap-4 px-4 py-4">
-      <h1 className="text-base font-semibold text-gray-900">歷史紀錄</h1>
+      <h1 className="text-base font-semibold text-gray-900">{m.history.title}</h1>
 
       <div className="flex gap-1 rounded-xl bg-gray-100 p-1">
         {VIEWS.map((option) => (
@@ -93,7 +90,7 @@ function HistoryViews({ catId }: { catId: string }) {
               view === option.value ? 'bg-white font-semibold text-gray-900 shadow' : 'text-gray-500'
             }`}
           >
-            {option.label}
+            {m.history[option.value]}
           </button>
         ))}
       </div>
@@ -101,17 +98,17 @@ function HistoryViews({ catId }: { catId: string }) {
       <div className="flex gap-1">
         {FILTERS.map((option) => (
           <button
-            key={option.label}
+            key={option ?? 'all'}
             type="button"
-            aria-pressed={filter === option.value}
-            onClick={() => updateParams({ type: option.value })}
+            aria-pressed={filter === option}
+            onClick={() => updateParams({ type: option })}
             className={`min-h-9 flex-1 whitespace-nowrap rounded-full border text-[13px] ${
-              filter === option.value
+              filter === option
                 ? 'border-gray-900 bg-gray-900 text-white'
                 : 'border-gray-200 text-gray-700'
             }`}
           >
-            {option.label}
+            {option ? m.timeline[option] : m.history.all}
           </button>
         ))}
       </div>
@@ -121,7 +118,7 @@ function HistoryViews({ catId }: { catId: string }) {
           to="/bloodwork/table"
           className="rounded-xl border border-gray-900 py-3 text-center text-sm font-semibold text-gray-900"
         >
-          請 AI 給建議
+          {m.history.askAi}
         </Link>
       )}
 
@@ -137,6 +134,7 @@ function HistoryViews({ catId }: { catId: string }) {
 }
 
 function ListView({ catId, filter }: { catId: string; filter: TimelineType | null }) {
+  const m = useMessages();
   const today = toTaipeiDateParam(new Date().toISOString());
 
   const { data, isError, isFetching, hasNextPage, fetchNextPage, refetch, isFetchNextPageError } =
@@ -184,18 +182,18 @@ function ListView({ catId, filter }: { catId: string; filter: TimelineType | nul
 
       {isError ? (
         <div className="flex flex-col items-center gap-2 py-8">
-          <p className="text-sm font-medium text-red-600">載入失敗</p>
+          <p className="text-sm font-medium text-red-600">{m.history.loadFailed}</p>
           <RetryButton
             onRetry={() => (isFetchNextPageError ? fetchNextPage() : refetch())}
             isPending={isFetching}
           />
         </div>
       ) : reachedEnd && items.length === 0 ? (
-        <EmptyState icon="🐾" text="還沒有任何紀錄" ctaLabel="回首頁記一筆" ctaHref="/" />
+        <EmptyState icon="🐾" text={m.history.empty} ctaLabel={m.history.emptyCta} ctaHref="/" />
       ) : reachedEnd ? (
-        <p className="py-6 text-center text-sm text-gray-400">沒有更早的紀錄</p>
+        <p className="py-6 text-center text-sm text-gray-400">{m.history.noEarlier}</p>
       ) : isFetching ? (
-        <p className="py-6 text-center text-sm text-gray-400">載入中…</p>
+        <p className="py-6 text-center text-sm text-gray-400">{m.common.loading}</p>
       ) : (
         <div key={data?.pages.length} ref={sentinelRef} className="h-4" />
       )}

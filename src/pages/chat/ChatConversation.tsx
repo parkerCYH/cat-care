@@ -1,3 +1,4 @@
+import { useMessages } from '@/i18n/language';
 import { useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useGetApiV1CatCareCatsCatIdConversationsIdMessages } from '@/api/generated/cat-care/cat-care';
@@ -16,6 +17,7 @@ interface DisplayMessage {
  * 分隔線下用等寬字逐段流出)。歷史訊息復原走票 25 自己補的 `GET .../messages`(票 24 當時沒做)。
  */
 export function ChatConversation() {
+  const m = useMessages();
   const { catId = '', id = '' } = useParams<{ catId: string; id: string }>();
   const navigate = useNavigate();
 
@@ -26,7 +28,7 @@ export function ChatConversation() {
   if (historyQuery.isLoading) {
     return (
       <div className="fixed inset-0 z-40 flex items-center justify-center bg-white text-sm text-gray-500">
-        載入中…
+        {m.common.loading}
       </div>
     );
   }
@@ -34,13 +36,13 @@ export function ChatConversation() {
   if (historyQuery.isError) {
     return (
       <div className="fixed inset-0 z-40 flex flex-col items-center justify-center gap-3 bg-white px-6 text-center">
-        <p className="text-sm font-medium text-red-600">找不到這則對話</p>
+        <p className="text-sm font-medium text-red-600">{m.chat.notFound}</p>
         <button
           type="button"
           onClick={() => navigate('/chat', { replace: true })}
           className="rounded-full bg-gray-900 px-4 py-2 text-sm font-medium text-white"
         >
-          回對話列表
+          {m.chat.backToList}
         </button>
       </div>
     );
@@ -64,6 +66,7 @@ function ChatConversationView({
   id: string;
   initialMessages: DisplayMessage[];
 }) {
+  const m = useMessages();
   const navigate = useNavigate();
   const [messages, setMessages] = useState<DisplayMessage[]>(initialMessages);
   const [draft, setDraft] = useState('');
@@ -127,13 +130,13 @@ function ChatConversationView({
       <header className="flex h-14 shrink-0 items-center gap-2 border-b border-gray-100 px-2">
         <button
           type="button"
-          aria-label="關閉對話"
+          aria-label={m.chat.closeConversation}
           onClick={() => navigate('/chat')}
           className="flex h-12 w-12 items-center justify-center text-2xl text-gray-700"
         >
           ×
         </button>
-        <span className="text-sm font-semibold text-gray-900">跟 AI 聊聊</span>
+        <span className="text-sm font-semibold text-gray-900">{m.chat.talk}</span>
       </header>
 
       <div className="flex-1 overflow-y-auto px-4 py-6">
@@ -172,7 +175,7 @@ function ChatConversationView({
           type="text"
           value={draft}
           onChange={(event) => setDraft(event.target.value)}
-          placeholder="輸入訊息…"
+          placeholder={m.chat.placeholder}
           disabled={isSending}
           className="min-h-[44px] flex-1 rounded-full border border-gray-300 px-4 text-sm disabled:opacity-50"
         />
@@ -181,7 +184,7 @@ function ChatConversationView({
           disabled={isSending || draft.trim().length === 0}
           className="min-h-[44px] shrink-0 rounded-full bg-gray-900 px-5 text-sm font-semibold text-white disabled:opacity-50"
         >
-          送出
+          {m.chat.send}
         </button>
       </form>
     </div>

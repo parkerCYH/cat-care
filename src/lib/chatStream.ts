@@ -1,3 +1,4 @@
+import { getMessages } from '@/i18n/language';
 import { clearSession } from '@/lib/session';
 
 export type ChatStreamError = 'not_found' | 'ai_unavailable' | 'network';
@@ -48,10 +49,10 @@ export async function streamChatMessage(
 export function chatStreamErrorText(error: ChatStreamError): string {
   switch (error) {
     case 'not_found':
-      return '找不到這則對話,請回列表重新開始';
+      return getMessages().chat.errorNotFound;
     case 'ai_unavailable':
-      return 'AI 暫時無法回應,請稍後再試一次';
+      return getMessages().chat.errorAi;
     case 'network':
-      return '連線中斷,請再試一次';
+      return getMessages().chat.errorNetwork;
   }
 }

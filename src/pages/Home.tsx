@@ -1,3 +1,4 @@
+import { useMessages } from '@/i18n/language';
 import { Link } from 'react-router-dom';
 import { useGetApiV1CatCareCatsCatIdTimeline } from '@/api/generated/cat-care/cat-care';
 import { EmptyState } from '@/components/EmptyState';
@@ -7,21 +8,22 @@ import { useCurrentCat } from '@/hooks/useCurrentCat';
 import { addDays, toDateParam, toTaipeiDateParam } from '@/lib/date';
 
 const QUICK_ACTIONS = [
-  { to: '/bowel/new', icon: '💩', label: '排便' },
-  { to: '/vomit/new', icon: '🤮', label: '嘔吐' },
-  { to: '/fluid-injection/new', icon: '💉', label: '點滴' },
-  { to: '/weight/new', icon: '⚖️', label: '體重' },
-  { to: '/bloodwork/photo', icon: '📷', label: '驗血拍照' },
-  { to: '/bloodwork/new', icon: '✍️', label: '驗血手動' },
-];
+  { to: '/bowel/new', icon: '💩', key: 'bowel' },
+  { to: '/vomit/new', icon: '🤮', key: 'vomit' },
+  { to: '/fluid-injection/new', icon: '💉', key: 'fluid' },
+  { to: '/weight/new', icon: '⚖️', key: 'weight' },
+  { to: '/bloodwork/photo', icon: '📷', key: 'photo' },
+  { to: '/bloodwork/new', icon: '✍️', key: 'manual' },
+] as const;
 
 export function Home() {
+  const m = useMessages();
   const currentCat = useCurrentCat();
 
   if (currentCat.isLoading) {
     return (
       <div className="px-4 py-6">
-        <p className="text-sm text-gray-400">載入中…</p>
+        <p className="text-sm text-gray-400">{m.common.loading}</p>
       </div>
     );
   }
@@ -29,8 +31,8 @@ export function Home() {
   if (currentCat.isError) {
     return (
       <div className="px-4 py-6">
-        <p className="mb-2 text-sm text-gray-500">貓咪資料載入失敗</p>
-        <RetryButton onRetry={() => currentCat.refetch()} label="點擊重試" />
+        <p className="mb-2 text-sm text-gray-500">{m.home.catsFailed}</p>
+        <RetryButton onRetry={() => currentCat.refetch()} label={m.home.tapRetry} />
       </div>
     );
   }
@@ -39,8 +41,8 @@ export function Home() {
     return (
       <EmptyState
         icon="🐱"
-        text="還沒有任何貓咪"
-        ctaLabel="+ 新增貓咪"
+        text={m.home.noCats}
+        ctaLabel={m.home.addCat}
         ctaHref="/cats/new"
       />
     );
@@ -50,6 +52,7 @@ export function Home() {
 }
 
 function HomeContent({ catId }: { catId: string }) {
+  const m = useMessages();
   return (
     <div className="flex flex-col gap-4 px-4 py-4">
       <div className="grid grid-cols-3 gap-2">
@@ -60,7 +63,7 @@ function HomeContent({ catId }: { catId: string }) {
             className="flex min-h-14 items-center justify-center gap-1 whitespace-nowrap rounded-xl border border-gray-900 text-sm font-semibold text-gray-900"
           >
             <span aria-hidden="true">{action.icon}</span>
-            {action.label}
+            {action.key === 'photo' || action.key === 'manual' ? m.home[action.key] : m.timeline[action.key]}
           </Link>
         ))}
       </div>
@@ -71,13 +74,14 @@ function HomeContent({ catId }: { catId: string }) {
         to="/history"
         className="flex min-h-12 items-center justify-center text-sm text-gray-600 underline"
       >
-        看全部歷史
+        {m.home.allHistory}
       </Link>
     </div>
   );
 }
 
 function RecentRecords({ catId }: { catId: string }) {
+  const m = useMessages();
   const to = toTaipeiDateParam(new Date().toISOString());
   const from = toDateParam(addDays(new Date(`${to}T00:00:00`), -1));
   const { data, isError, isFetching, refetch } = useGetApiV1CatCareCatsCatIdTimeline(catId, {
@@ -88,37 +92,37 @@ function RecentRecords({ catId }: { catId: string }) {
   if (isError) {
     return (
       <div className="flex flex-col items-center gap-2 py-8">
-        <p className="text-sm font-medium text-red-600">載入失敗</p>
+        <p className="text-sm font-medium text-red-600">{m.history.loadFailed}</p>
         <RetryButton onRetry={() => refetch()} isPending={isFetching} />
       </div>
     );
   }
 
   if (!data) {
-    return <p className="py-6 text-center text-sm text-gray-400">載入中…</p>;
+    return <p className="py-6 text-center text-sm text-gray-400">{m.common.loading}</p>;
   }
 
   const days = [
-    { label: '今天', date: to },
-    { label: '昨天', date: from },
+    { label: m.common.today, date: to },
+    { label: m.common.yesterday, date: from },
   ].map((day) => ({
     ...day,
     items: data.items.filter((item) => toTaipeiDateParam(item.occurredAt) === day.date),
   }));
 
   if (days.every((day) => day.items.length === 0)) {
-    return <p className="py-6 text-center text-sm text-gray-400">今天和昨天還沒有紀錄</p>;
+    return <p className="py-6 text-center text-sm text-gray-400">{m.home.noRecent}</p>;
   }
 
   return (
     <>
       {days.map((day) => (
-        <section key={day.label} className="flex flex-col gap-2">
+        <section key={day.date} className="flex flex-col gap-2">
           <h2 className="text-xs font-medium text-gray-500">
             {day.label} {day.date}
           </h2>
           {day.items.length === 0 ? (
-            <p className="py-2 text-center text-sm text-gray-400">當天無紀錄</p>
+            <p className="py-2 text-center text-sm text-gray-400">{m.home.noneThatDay}</p>
           ) : (
             <ul className="flex flex-col gap-2">
               {day.items.map((item) => (
