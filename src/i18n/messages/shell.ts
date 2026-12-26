@@ -7,6 +7,7 @@ const zh = {
   },
   layout: {
     openMenu: '開啟選單',
+    switchCat: '切換貓咪',
     closeMenu: '關閉選單',
     signOut: '登出',
     signOutFailed: '登出失敗,請再試一次',
@@ -46,6 +47,7 @@ const en: typeof zh = {
   },
   layout: {
     openMenu: 'Open menu',
+    switchCat: 'Switch cat',
     closeMenu: 'Close menu',
     signOut: 'Sign out',
     signOutFailed: 'Sign-out failed. Please try again.',

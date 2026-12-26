@@ -1,11 +1,12 @@
+import { useMessages } from '@/i18n/language';
 import { useState } from 'react';
 import { useMountEffect } from '@/hooks/useMountEffect';
 import { startGoogleSignIn } from '@/lib/session';
-import { LOGIN_UNREACHABLE_MESSAGE } from '@/lib/loginError';
 
 export function Login() {
   const [pending, setPending] = useState(false);
-  const [failure, setFailure] = useState<string | null>(null);
+  const [failed, setFailed] = useState(false);
+  const messages = useMessages();
 
   useMountEffect(() => {
     const releaseAfterBackForwardRestore = (event: PageTransitionEvent) => {
@@ -17,19 +18,19 @@ export function Login() {
 
   const signIn = () => {
     setPending(true);
-    setFailure(null);
+    setFailed(false);
     startGoogleSignIn().catch(() => {
       setPending(false);
-      setFailure(LOGIN_UNREACHABLE_MESSAGE);
+      setFailed(true);
     });
   };
 
   return (
     <div className="flex min-h-full flex-col items-center justify-center gap-4 px-6 text-center">
       <p className="text-lg font-semibold text-gray-900">Cat Care</p>
-      {failure && (
+      {failed && (
         <p role="alert" className="text-sm font-medium text-red-600">
-          {failure}
+          {messages.login.unreachable}
         </p>
       )}
       <button
@@ -38,7 +39,7 @@ export function Login() {
         onClick={signIn}
         className="rounded-full bg-gray-900 px-5 py-3 text-sm font-medium text-white disabled:opacity-50"
       >
-        使用 Google 登入
+        {messages.login.googleSignIn}
       </button>
     </div>
   );

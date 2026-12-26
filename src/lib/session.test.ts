@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { queryClient } from '@/api/queryClient';
 import { AXIOS_INSTANCE } from '@/api/mutator';
 import { loginErrorMessage } from '@/lib/loginError';
+import { messages } from '@/i18n/messages';
 import { refreshSession, signOut } from '@/lib/session';
 
 const CATS_QUERY_KEY = ['/api/v1/cat-care/cats'];
@@ -94,7 +95,7 @@ describe('換人時清掉上一個人的資料 (#216)', () => {
 
 describe('登入失敗的訊息 (#216)', () => {
   it('取消與其他錯誤各有訊息', () => {
-    expect(loginErrorMessage('access_denied')).toBe('你取消了 Google 登入');
-    expect(loginErrorMessage('server_error')).toBe('登入失敗,請重新登入');
+    expect(loginErrorMessage('access_denied', messages.zh.login)).toBe('你取消了 Google 登入');
+    expect(loginErrorMessage('server_error', messages.zh.login)).toBe('登入失敗,請重新登入');
   });
 });

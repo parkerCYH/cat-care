@@ -1,3 +1,4 @@
+import { useMessages } from '@/i18n/language';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useGetApiV1CatCareCats } from '@/api/generated/cat-care/cat-care';
 import { useCurrentCatStore } from '@/stores/currentCatStore';
@@ -19,6 +20,7 @@ import { useCurrentCatStore } from '@/stores/currentCatStore';
  */
 export function CatSwitcher() {
   const navigate = useNavigate();
+  const messages = useMessages();
   const params = useParams<{ id?: string }>();
   const { data } = useGetApiV1CatCareCats();
   const currentCatId = useCurrentCatStore((state) => state.currentCatId);
@@ -29,7 +31,7 @@ export function CatSwitcher() {
     cats.find((cat) => cat.id === params.id) ?? cats.find((cat) => cat.id === currentCatId) ?? cats[0];
 
   if (cats.length === 0) {
-    return <span className="max-w-[45vw] truncate text-base font-semibold text-gray-900">貓咪管理</span>;
+    return <span className="max-w-[45vw] truncate text-base font-semibold text-gray-900">{messages.nav.cats}</span>;
   }
 
   if (cats.length === 1) {
@@ -48,7 +50,7 @@ export function CatSwitcher() {
 
   return (
     <select
-      aria-label="切換貓咪"
+      aria-label={messages.layout.switchCat}
       value={current?.id}
       onChange={(event) => handleChange(event.target.value)}
       className="max-w-[45vw] truncate bg-transparent text-base font-semibold text-gray-900"

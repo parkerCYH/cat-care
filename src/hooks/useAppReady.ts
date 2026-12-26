@@ -1,3 +1,4 @@
+import { useMessages } from '@/i18n/language';
 import { useState } from 'react';
 import { useSession } from '@/lib/session';
 import { useGetApiV1CatCareCats } from '@/api/generated/cat-care/cat-care';
@@ -11,6 +12,7 @@ export interface AppReadyState {
 export function useAppReady(): AppReadyState {
   const [hasBeenReady, setHasBeenReady] = useState(false);
   const session = useSession();
+  const messages = useMessages();
   const isAuthenticated = Boolean(session.data);
 
   const catsQuery = useGetApiV1CatCareCats({
@@ -26,8 +28,8 @@ export function useAppReady(): AppReadyState {
   }
 
   if (session.isPending) {
-    return { ready: false, progress: 0, stageText: '驗證登入中…' };
+    return { ready: false, progress: 0, stageText: messages.appReady.checkingSession };
   }
 
-  return { ready: false, progress: 50, stageText: '載入貓咪資料中…' };
+  return { ready: false, progress: 50, stageText: messages.appReady.loadingCats };
 }

@@ -1,20 +1,20 @@
+import { useMessages } from '@/i18n/language';
 import { useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useMountEffect } from '@/hooks/useMountEffect';
 import { REDIRECT_AFTER_LOGIN_KEY } from '@/routes/ProtectedRoute';
 import { SIGNED_OUT_KEY, refreshSession } from '@/lib/session';
-import {
-  LOGIN_UNREACHABLE_MESSAGE,
-  UNKNOWN_LOGIN_ERROR_MESSAGE,
-  loginErrorMessage,
-} from '@/lib/loginError';
+import { loginErrorMessage } from '@/lib/loginError';
 
 export function AuthCallback() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const error = searchParams.get('error');
-  const [sessionFailure, setSessionFailure] = useState<string | null>(null);
-  const failure = error ? loginErrorMessage(error) : sessionFailure;
+  const [sessionFailure, setSessionFailure] = useState<'unknownError' | 'unreachable' | null>(null);
+  const messages = useMessages();
+  const failure = error
+    ? loginErrorMessage(error, messages.login)
+    : sessionFailure && messages.login[sessionFailure];
 
   const started = useRef(false);
 
@@ -25,7 +25,7 @@ export function AuthCallback() {
     refreshSession()
       .then((user) => {
         if (!user) {
-          setSessionFailure(UNKNOWN_LOGIN_ERROR_MESSAGE);
+          setSessionFailure('unknownError');
           return;
         }
         const signedOut = sessionStorage.getItem(SIGNED_OUT_KEY) !== null;
@@ -34,7 +34,7 @@ export function AuthCallback() {
         sessionStorage.removeItem(REDIRECT_AFTER_LOGIN_KEY);
         navigate(redirectTo || '/', { replace: true });
       })
-      .catch(() => setSessionFailure(LOGIN_UNREACHABLE_MESSAGE));
+      .catch(() => setSessionFailure('unreachable'));
   });
 
   if (failure) {
@@ -44,7 +44,7 @@ export function AuthCallback() {
           {failure}
         </p>
         <a href="/login" className="text-sm font-medium text-gray-900 underline">
-          重新登入
+          {messages.login.signInAgain}
         </a>
       </div>
     );
@@ -52,7 +52,7 @@ export function AuthCallback() {
 
   return (
     <div className="flex min-h-full items-center justify-center px-6 text-center">
-      <p className="text-sm text-gray-500">登入中…</p>
+      <p className="text-sm text-gray-500">{messages.login.signingIn}</p>
     </div>
   );
 }
