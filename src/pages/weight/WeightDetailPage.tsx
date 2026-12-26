@@ -6,6 +6,7 @@ import {
   useDeleteApiV1CatCareCatsCatIdWeightRecordsId,
   useGetApiV1CatCareCatsCatIdWeightRecords,
 } from '@/api/generated/cat-care/cat-care';
+import { useMessages } from '@/i18n/language';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { RetryButton } from '@/components/RetryState/RetryButton';
 import { formatDateTime, formatKg, methodLabel } from './weightShared';
@@ -21,6 +22,7 @@ import { useCurrentUserId } from '@/lib/currentUser';
 export function WeightDetailPage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
+  const { common, weight } = useMessages();
   const queryClient = useQueryClient();
   const { catId, isLoading: isCatLoading } = useCurrentCat();
   const currentUserId = useCurrentUserId();
@@ -46,15 +48,15 @@ export function WeightDetailPage() {
   });
 
   if (isCatLoading || isLoading) {
-    return <div className="px-4 py-6 text-sm text-gray-500">載入中…</div>;
+    return <div className="px-4 py-6 text-sm text-gray-500">{common.loading}</div>;
   }
 
   if (!record) {
     return (
       <div className="flex flex-col items-center gap-3 px-6 py-16 text-center">
-        <p className="text-sm text-gray-500">找不到這筆體重紀錄</p>
+        <p className="text-sm text-gray-500">{weight.notFound}</p>
         <Link to="/history?type=weight" className="text-sm font-medium text-gray-900 underline">
-          回體重歷史
+          {weight.backToHistory}
         </Link>
       </div>
     );
@@ -66,20 +68,20 @@ export function WeightDetailPage() {
     <div className="flex flex-col gap-6 px-4 py-6">
       <dl className="flex flex-col gap-4">
         <div>
-          <dt className="text-xs text-gray-500">量測時間</dt>
+          <dt className="text-xs text-gray-500">{weight.measuredAt}</dt>
           <dd className="text-base text-gray-900">{formatDateTime(record.measuredAt)}</dd>
         </div>
         <div>
-          <dt className="text-xs text-gray-500">體重</dt>
+          <dt className="text-xs text-gray-500">{weight.weight}</dt>
           <dd className="text-2xl font-semibold text-gray-900">{formatKg(record.weightGrams)}</dd>
         </div>
         <div>
-          <dt className="text-xs text-gray-500">量測方式</dt>
+          <dt className="text-xs text-gray-500">{weight.method}</dt>
           <dd className="text-base text-gray-900">{methodLabel(record.method)}</dd>
         </div>
         {record.notes && (
           <div>
-            <dt className="text-xs text-gray-500">備註</dt>
+            <dt className="text-xs text-gray-500">{common.notes}</dt>
             <dd className="text-base text-gray-900 whitespace-pre-wrap">{record.notes}</dd>
           </div>
         )}
@@ -92,19 +94,19 @@ export function WeightDetailPage() {
               to={`/weight/${record.id}/edit`}
               className="flex min-h-[44px] flex-1 items-center justify-center rounded-full bg-gray-900 px-4 text-sm font-medium text-white"
             >
-              編輯
+              {common.edit}
             </Link>
             <button
               type="button"
               onClick={() => setConfirmOpen(true)}
               className="flex min-h-[44px] flex-1 items-center justify-center rounded-full border border-red-300 px-4 text-sm font-medium text-red-600"
             >
-              刪除
+              {common.delete}
             </button>
           </div>
           {deleteMutation.isError && (
             <div className="flex items-center justify-between">
-              <p className="text-sm font-medium text-red-600">刪除失敗</p>
+              <p className="text-sm font-medium text-red-600">{common.deleteFailed}</p>
               <RetryButton
                 onRetry={() => catId && id && deleteMutation.mutate({ catId, id })}
                 isPending={deleteMutation.isPending}
@@ -116,9 +118,9 @@ export function WeightDetailPage() {
 
       <ConfirmDialog
         open={confirmOpen}
-        title="刪除這筆體重紀錄?"
-        description="刪除後無法復原。"
-        confirmLabel="刪除"
+        title={weight.deleteTitle}
+        description={common.irreversible}
+        confirmLabel={common.delete}
         danger
         onConfirm={() => {
           setConfirmOpen(false);

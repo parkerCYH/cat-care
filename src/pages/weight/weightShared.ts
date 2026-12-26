@@ -1,3 +1,4 @@
+import { getMessages } from '@/i18n/language';
 import type { GetApiV1CatCareCatsCatIdWeightRecords200ItemMethod } from '@/api/generated/model/getApiV1CatCareCatsCatIdWeightRecords200ItemMethod';
 
 // "current user id" (owner check for issue #8's hidden edit/delete rule) now lives in the
@@ -15,28 +16,14 @@ export function gramsFromKgInput(weightKg: number): number {
   return Math.round(weightKg * 1000);
 }
 
-type NonNullMethod = Exclude<GetApiV1CatCareCatsCatIdWeightRecords200ItemMethod, null>;
-
-/** 後端 method enum 中文對照表(issue #8 決議,沿用後端 enum,不自訂)。 */
-export const METHOD_LABELS: Record<NonNullMethod, string> = {
-  catScale: '貓用體重計',
-  holdAndSubtract: '抱著量再扣除自己體重',
-  other: '其他',
-};
-
 export function methodLabel(method: GetApiV1CatCareCatsCatIdWeightRecords200ItemMethod | null | undefined): string {
-  return method ? METHOD_LABELS[method] : '未提供';
+  const { weight, common } = getMessages();
+  return method ? weight.methodLong[method] : common.notProvided;
 }
-
-export const METHOD_OPTIONS: { value: NonNullMethod; label: string }[] = [
-  { value: 'catScale', label: '貓用體重計' },
-  { value: 'holdAndSubtract', label: '抱著量再扣除自己體重' },
-  { value: 'other', label: '其他' },
-];
 
 export function formatDateTime(iso: string): string {
   const date = new Date(iso);
-  return date.toLocaleString('zh-TW', {
+  return date.toLocaleString(getMessages().common.locale, {
     year: 'numeric',
     month: '2-digit',
     day: '2-digit',

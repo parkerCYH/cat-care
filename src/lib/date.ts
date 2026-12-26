@@ -1,3 +1,5 @@
+import { getMessages } from '@/i18n/language';
+
 /** Format a Date as a local `YYYY-MM-DD` string (backend `from`/`to` query params are date-only). */
 export function toDateParam(date: Date): string {
   const year = date.getFullYear();
@@ -37,8 +39,8 @@ export function formatGroupLabel(recordedAt: string): string {
   const today = new Date();
   const yesterday = addDays(today, -1);
 
-  if (isSameDay(date, today)) return '今天';
-  if (isSameDay(date, yesterday)) return '昨天';
+  if (isSameDay(date, today)) return getMessages().common.today;
+  if (isSameDay(date, yesterday)) return getMessages().common.yesterday;
 
   return `${date.getFullYear()}/${String(date.getMonth() + 1).padStart(2, '0')}/${String(
     date.getDate(),

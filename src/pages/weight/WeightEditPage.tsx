@@ -4,6 +4,9 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
+import { useMessages } from '@/i18n/language';
+import type { WeightError } from '@/i18n/messages/weight';
+import { WEIGHT_METHOD_OPTIONS } from '@/lib/weightMethod';
 import {
   getGetApiV1CatCareCatsCatIdWeightRecordsQueryKey,
   usePatchApiV1CatCareCatsCatIdWeightRecordsId,
@@ -11,7 +14,6 @@ import {
 } from '@/api/generated/cat-care/cat-care';
 import { patchApiV1CatCareCatsCatIdWeightRecordsIdBodyWeightGramsMin } from '@/api/generated-zod/cat-care/cat-care';
 import {
-  METHOD_OPTIONS,
   fromDatetimeLocalValue,
   gramsFromKgInput,
   toDatetimeLocalValue,
@@ -27,10 +29,10 @@ import { useCurrentUserId } from '@/lib/currentUser';
  * the kg value is converted back to whole grams right before the PATCH call.
  */
 const editSchema = z.object({
-  measuredAt: z.string().min(1, '請選擇量測時間'),
+  measuredAt: z.string().min(1, 'measuredAtRequired' satisfies WeightError),
   weightKg: z.coerce
     .number()
-    .gt(patchApiV1CatCareCatsCatIdWeightRecordsIdBodyWeightGramsMin / 1000, '體重需大於 0'),
+    .gt(patchApiV1CatCareCatsCatIdWeightRecordsIdBodyWeightGramsMin / 1000, 'weightPositive' satisfies WeightError),
   method: z.enum(['catScale', 'holdAndSubtract', 'other']),
   notes: z.string().optional(),
 });
@@ -40,6 +42,7 @@ type EditFormValues = z.infer<typeof editSchema>;
 export function WeightEditPage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
+  const { common, weight } = useMessages();
   const queryClient = useQueryClient();
   const { catId, isLoading: isCatLoading } = useCurrentCat();
   const currentUserId = useCurrentUserId();
@@ -81,15 +84,15 @@ export function WeightEditPage() {
   });
 
   if (isCatLoading || isLoading) {
-    return <div className="px-4 py-6 text-sm text-gray-500">載入中…</div>;
+    return <div className="px-4 py-6 text-sm text-gray-500">{common.loading}</div>;
   }
 
   if (!record) {
     return (
       <div className="flex flex-col items-center gap-3 px-6 py-16 text-center">
-        <p className="text-sm text-gray-500">找不到這筆體重紀錄</p>
+        <p className="text-sm text-gray-500">{weight.notFound}</p>
         <Link to="/history?type=weight" className="text-sm font-medium text-gray-900 underline">
-          回體重歷史
+          {weight.backToHistory}
         </Link>
       </div>
     );
@@ -120,7 +123,7 @@ export function WeightEditPage() {
     <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-5 px-4 py-6">
       <div className="flex flex-col gap-1">
         <label htmlFor="measuredAt" className="text-sm font-medium text-gray-700">
-          量測時間
+          {weight.measuredAt}
         </label>
         <input
           id="measuredAt"
@@ -128,12 +131,12 @@ export function WeightEditPage() {
           className="min-h-[44px] rounded-lg border border-gray-300 px-3 text-base"
           {...register('measuredAt')}
         />
-        {errors.measuredAt && <p className="text-sm text-red-600">{errors.measuredAt.message}</p>}
+        {errors.measuredAt && <p className="text-sm text-red-600">{weight.errors[errors.measuredAt.message as WeightError]}</p>}
       </div>
 
       <div className="flex flex-col gap-1">
         <label htmlFor="weightKg" className="text-sm font-medium text-gray-700">
-          體重(公斤)
+          {weight.weightKilograms}
         </label>
         <input
           id="weightKg"
@@ -143,21 +146,21 @@ export function WeightEditPage() {
           className="min-h-[44px] rounded-lg border border-gray-300 px-3 text-base"
           {...register('weightKg')}
         />
-        {errors.weightKg && <p className="text-sm text-red-600">{errors.weightKg.message}</p>}
+        {errors.weightKg && <p className="text-sm text-red-600">{weight.errors[errors.weightKg.message as WeightError]}</p>}
       </div>
 
       <div className="flex flex-col gap-1">
         <label htmlFor="method" className="text-sm font-medium text-gray-700">
-          量測方式
+          {weight.method}
         </label>
         <select
           id="method"
           className="min-h-[44px] rounded-lg border border-gray-300 px-3 text-base"
           {...register('method')}
         >
-          {METHOD_OPTIONS.map((option) => (
-            <option key={option.value} value={option.value}>
-              {option.label}
+          {WEIGHT_METHOD_OPTIONS.map((option) => (
+            <option key={option} value={option}>
+              {weight.methodLong[option]}
             </option>
           ))}
         </select>
@@ -165,7 +168,7 @@ export function WeightEditPage() {
 
       <div className="flex flex-col gap-1">
         <label htmlFor="notes" className="text-sm font-medium text-gray-700">
-          備註
+          {common.notes}
         </label>
         <textarea
           id="notes"
@@ -175,14 +178,14 @@ export function WeightEditPage() {
         />
       </div>
 
-      {patchMutation.isError && <p className="text-sm font-medium text-red-600">儲存失敗,請再試一次</p>}
+      {patchMutation.isError && <p className="text-sm font-medium text-red-600">{common.saveFailed}</p>}
 
       <button
         type="submit"
         disabled={patchMutation.isPending}
         className="min-h-[44px] rounded-full bg-gray-900 px-4 text-sm font-medium text-white disabled:opacity-50"
       >
-        {patchMutation.isPending ? '儲存中…' : '儲存'}
+        {patchMutation.isPending ? common.saving : common.save}
       </button>
     </form>
   );

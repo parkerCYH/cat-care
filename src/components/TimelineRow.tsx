@@ -5,7 +5,7 @@ import { formatSite, formatVolume } from '@/lib/fluidInjection';
 import { formatStoolType } from '@/lib/stoolType';
 import { TIMELINE_TYPES } from '@/lib/timeline';
 import { formatVomitType } from '@/lib/vomit';
-import { WEIGHT_METHOD_LABELS } from '@/lib/weightMethod';
+import { getMessages } from '@/i18n/language';
 import { formatKg } from '@/pages/weight/weightShared';
 
 function summarize(item: TimelineItem): string {
@@ -17,7 +17,7 @@ function summarize(item: TimelineItem): string {
     case 'fluid':
       return `${formatSite(item.site, item.siteOther)} · ${formatVolume(item.volumeMl)}`;
     case 'weight':
-      return [formatKg(item.weightGrams), item.method && WEIGHT_METHOD_LABELS[item.method]]
+      return [formatKg(item.weightGrams), item.method && getMessages().weight.methodShort[item.method]]
         .filter(Boolean)
         .join(' · ');
     case 'bloodwork':
