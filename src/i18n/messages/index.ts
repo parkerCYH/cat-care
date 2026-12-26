@@ -2,6 +2,7 @@ import { auth } from "./auth";
 import { bowel } from "./bowel";
 import { cats } from "./cats";
 import { common } from "./common";
+import { fluid } from "./fluid";
 import { shell } from "./shell";
 import { vomit } from "./vomit";
 import { weight } from "./weight";
@@ -13,6 +14,7 @@ export const messages = {
     ...bowel.zh,
     ...cats.zh,
     ...common.zh,
+    ...fluid.zh,
     ...vomit.zh,
     ...weight.zh,
   },
@@ -22,6 +24,7 @@ export const messages = {
     ...bowel.en,
     ...cats.en,
     ...common.en,
+    ...fluid.en,
     ...vomit.en,
     ...weight.en,
   },
