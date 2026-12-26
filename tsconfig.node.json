@@ -12,5 +12,5 @@
     "strict": true,
     "types": ["node", "vite/client"]
   },
-  "include": ["vite.config.ts", "orval.config.ts", "playwright.config.ts", "e2e"]
+  "include": ["vite.config.ts", "orval.config.ts", "playwright.config.ts", "playwright.mockup.config.ts", "e2e", "e2e-mockup", "mockup/vite.ts"]
 }

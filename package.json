@@ -5,6 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "dev:mockup": "vite --mode mockup",
+    "test:mockup": "playwright test -c playwright.mockup.config.ts",
     "build": "tsc -b && vite build",
     "lint": "eslint .",
     "verify": "npm run lint && npm run build && vitest run --config vitest.api.config.ts server/shared/vercel-entry.test.ts server/shared/error-scrub.test.ts server/shared/module-boundary.scan.test.ts server/shared/local-database-guard.test.ts server/shared/test-run-lock.test.ts server/shared/db.test.ts",
@@ -56,6 +58,7 @@
     "eslint-plugin-react-hooks": "^5.0.0",
     "eslint-plugin-react-refresh": "^0.4.12",
     "globals": "^15.10.0",
+    "msw": "^2.15.0",
     "orval": "^7.3.0",
     "postcss": "^8.4.47",
     "tailwindcss": "^3.4.13",

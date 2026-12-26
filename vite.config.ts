@@ -1,12 +1,14 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
+import { forbidMockupInBuild, serveMockup } from './mockup/vite';
 import path from 'node:path';
 import { CATS_CACHE_NAME } from './src/lib/catsCacheName';
 
 // https://vite.dev/config/
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
   plugins: [
+    mode === 'mockup' ? serveMockup() : forbidMockupInBuild(),
     react(),
     {
       name: 'write-version-json',
@@ -77,11 +79,17 @@ export default defineConfig({
     }),
   ],
   server: {
-    proxy: { '/api': process.env.API_PROXY_TARGET ?? 'http://localhost:3005' },
+    proxy:
+      mode === 'mockup'
+        ? undefined
+        : { '/api': process.env.API_PROXY_TARGET ?? 'http://localhost:3005' },
   },
   resolve: {
     alias: {
+      ...(mode === 'mockup' && {
+        '@/drafts/history': path.resolve(__dirname, './mockup/drafts/history.tsx'),
+      }),
       '@': path.resolve(__dirname, './src'),
     },
   },
-});
+}));

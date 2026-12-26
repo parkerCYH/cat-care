@@ -6,6 +6,36 @@ after the cat.
 
 The interface is in Traditional Chinese.
 
+## Mockup 模式
+
+正式的頁面與元件配假資料(MSW),不用開後端,也不用登入。新畫面先在這裡定案。
+
+```bash
+npm run dev:mockup
+npm run test:mockup
+```
+
+網址參數(存在該分頁的 sessionStorage,換頁後保留):
+
+| 參數 | 值 | 效果 |
+| --- | --- | --- |
+| `scenario` | `normal`(預設) | 有異常紀錄 |
+| `scenario` | `clean` | 有紀錄但沒有異常 |
+| `scenario` | `empty` | 沒有任何紀錄 |
+| `scenario` | `error` | 紀錄的 API 失敗 |
+| `scenario` | `loading` | 紀錄一直載入中 |
+| `variant` | `a`(預設)、`b` | 同一頁的不同版面 |
+
+目前試做中:歷史頁列表的「只看異常」,`/history?type=bowel&variant=a`(開關)與 `variant=b`(兩段切換)。
+
+目前有假資料的 API:登入狀態、貓咪清單、時間軸。其他請求回 501,畫面上方顯示是哪一支,不會轉到真的後端。
+
+**替新頁面加假資料**:在 `mockup/fixtures.ts` 用 `src/api/generated/model` 的型別寫資料,在 `mockup/handlers.ts` 加 handler(放在最後的 `/api/*` 之前)。後端改格式、重新產生 client 後,對不上的假資料會讓 `npm run build` 失敗。
+
+**試做還沒定案的畫面**:正式頁面只留一個插槽(`src/drafts/<頁面>.tsx`,預設什麼都不做),試做版放 `mockup/drafts/<頁面>.tsx`,在 `vite.config.ts` 加一行 alias。正式 build 只要包到 `mockup/` 或 `msw` 就失敗。
+
+**定案後**:把選上的版面從 `mockup/drafts/` 搬進 `src/`,刪掉插槽、試做檔與 alias;沒選上的版面跟著刪,`variant` 的分支一起拿掉。需要新欄位就先改後端、`npm run api:codegen`,假資料照新型別補齊。不做的話直接刪插槽、試做檔與 alias。
+
 ## The problem
 
 Looking after a cat with health issues means remembering when it last had a bowel movement, how
