@@ -6,6 +6,7 @@ import {
   getGetApiV1CatCareCatsCatIdTimelineQueryKey,
 } from '@/api/generated/cat-care/cat-care';
 import type { GetApiV1CatCareCatsCatIdTimeline200ItemsItem as TimelineItem } from '@/api/generated/model';
+import { HistoryDraftControl, useHistoryDraft } from '@/drafts/history';
 import { EmptyState } from '@/components/EmptyState';
 import { RetryButton } from '@/components/RetryState/RetryButton';
 import { TimelineRow } from '@/components/TimelineRow';
@@ -116,6 +117,8 @@ function HistoryViews({ catId }: { catId: string }) {
         ))}
       </div>
 
+      {view === 'list' && <HistoryDraftControl filter={filter} />}
+
       {filter === 'bloodwork' && (
         <Link
           to="/bloodwork/table"
@@ -164,7 +167,10 @@ function ListView({ catId, filter }: { catId: string; filter: TimelineType | nul
   );
 
   const items = data?.pages.flatMap((page) => page.items) ?? [];
-  const visible = filter ? items.filter((item) => item.type === filter) : items;
+  const draft = useHistoryDraft(filter);
+  const visible = (filter ? items.filter((item) => item.type === filter) : items).filter(
+    draft.matches,
+  );
   const reachedEnd = !!data && !hasNextPage;
 
   return (
@@ -192,6 +198,8 @@ function ListView({ catId, filter }: { catId: string; filter: TimelineType | nul
         </div>
       ) : reachedEnd && items.length === 0 ? (
         <EmptyState icon="🐾" text="還沒有任何紀錄" ctaLabel="回首頁記一筆" ctaHref="/" />
+      ) : reachedEnd && draft.emptyText && visible.length === 0 ? (
+        <p className="py-6 text-center text-sm text-gray-500">{draft.emptyText}</p>
       ) : reachedEnd ? (
         <p className="py-6 text-center text-sm text-gray-400">沒有更早的紀錄</p>
       ) : isFetching ? (
