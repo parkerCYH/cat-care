@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test';
 import { test, expect, signInContextWith } from './support/fixtures';
+import { createBowel, createCat, createFluid, createWeight } from './support/api';
 
 async function openSettings(page: Page, menu: string, settings: string) {
   await page.getByRole('button', { name: menu }).click();
@@ -40,4 +41,82 @@ test.describe('系統語言是中文', () => {
     await expect(page.getByRole('button', { name: '開啟選單' })).toBeVisible();
     await expect(page.locator('html')).toHaveAttribute('lang', 'zh-Hant');
   });
+});
+
+async function visibleChinese(page: Page, userData: string) {
+  const text = await page.evaluate(() =>
+    [
+      document.body.innerText,
+      ...Array.from(document.querySelectorAll('[aria-label], [placeholder]')).map(
+        (node) => `${node.getAttribute('aria-label') ?? ''} ${node.getAttribute('placeholder') ?? ''}`,
+      ),
+    ].join('\n'),
+  );
+  return text.replaceAll(userData, '').match(/[\u4e00-\u9fff]+/g) ?? [];
+}
+
+test.describe('英文畫面', () => {
+  test.use({ locale: 'en-US' });
+
+  test('每個頁面除了使用者資料看不到中文', async ({ signedInPage: page, session, housePlayer }) => {
+    const cat = await createCat(session, 'Mimi');
+    const weight = await createWeight(session, cat.id, 4200, 'ok');
+    const fluid = await createFluid(session, cat.id, {
+      site: 'other',
+      siteOther: 'neck',
+      fluidType: 'other',
+      fluidTypeOther: 'saline',
+      volumeMl: 100,
+    });
+    const bowel = await createBowel(session, cat.id, { isAbnormal: true });
+    const paths = [
+      '/',
+      '/history',
+      '/history?view=chart',
+      '/history?view=calendar',
+      '/history?type=bloodwork',
+      '/bowel/new',
+      `/bowel/${bowel.id}`,
+      `/bowel/${bowel.id}/edit`,
+      '/vomit/new',
+      '/weight/new',
+      `/weight/${weight.id}`,
+      `/weight/${weight.id}/edit`,
+      '/fluid-injection/new',
+      `/fluid-injection/${fluid.id}`,
+      `/fluid-injection/${fluid.id}/edit`,
+      '/bloodwork/new',
+      '/bloodwork/photo',
+      '/bloodwork/table',
+      '/chat',
+      '/cats',
+      '/cats/new',
+      `/cats/${cat.id}`,
+      `/cats/${cat.id}/edit`,
+      `/cats/${cat.id}/invite`,
+      `/cats/${cat.id}/transfer-chip`,
+      '/nowhere',
+    ];
+
+    for (const path of paths) {
+      await page.goto(path);
+      await page.waitForLoadState('networkidle');
+      await expect(page.locator('body')).not.toContainText('Loading');
+      expect.soft(await visibleChinese(page, housePlayer.name), path).toEqual([]);
+    }
+  });
+});
+
+test('表單填到一半切換語言,填的內容還在', async ({ signedInPage: page, session }) => {
+  await createCat(session, 'Mimi');
+  await page.goto('/weight/new');
+  await page.getByLabel('體重 (kg)').fill('4.37');
+  await page.getByLabel('備註').fill('half done');
+
+  await openSettings(page, '開啟選單', '系統設定');
+  await page.getByRole('button', { name: 'English' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Close' }).click();
+
+  await expect(page.getByLabel('Weight (kg)')).toHaveValue('4.37');
+  await expect(page.getByLabel('Notes')).toHaveValue('half done');
 });

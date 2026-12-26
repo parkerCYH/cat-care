@@ -3,14 +3,12 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useNavigate, useParams } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
-import type { AxiosError } from "axios";
 import {
   useGetApiV1CatCareCatsCatIdPlayers,
   usePutApiV1CatCareCatsCatIdChipPlayer,
 } from "@/api/generated/cat-care/cat-care";
 import { putApiV1CatCareCatsCatIdChipPlayerBody } from "@/api/generated-zod/cat-care/cat-care";
 import type {
-  PutApiV1CatCareCatsCatIdChipPlayer409,
   PutApiV1CatCareCatsCatIdChipPlayerBody,
 } from "@/api/generated/model";
 import { RetryButton } from "@/components/RetryState/RetryButton";
@@ -50,13 +48,8 @@ export function TransferChipPlayer() {
           queryClient.invalidateQueries();
           navigate(`/cats/${catId}`, { replace: true });
         },
-        onError: (error) => {
-          const axiosError =
-            error as AxiosError<PutApiV1CatCareCatsCatIdChipPlayer409>;
-          setError("email", {
-            type: "manual",
-            message: axiosError.response?.data?.error ?? "transferFailed",
-          });
+        onError: () => {
+          setError("email", { type: "manual" });
         },
       },
     );
@@ -110,9 +103,9 @@ export function TransferChipPlayer() {
             </select>
             {errors.email && (
               <p className="mt-1 text-sm text-red-600">
-                {errors.email.message === "transferFailed"
+                {errors.email.type === "manual"
                   ? m.cats.transferFailed
-                  : errors.email.message}
+                  : m.cats.chooseMember}
               </p>
             )}
           </div>

@@ -56,6 +56,7 @@ const zh = {
       `確定要刪除「${name}」嗎?刪除後將從清單中消失。`,
     errors: {
       nameRequired: "請輸入名字",
+      emailInvalid: "Email 格式不正確",
       birthdateFuture: "出生日期不可為未來日期",
     },
   },
@@ -120,6 +121,7 @@ const en: typeof zh = {
       `Delete "${name}"? It will disappear from your list.`,
     errors: {
       nameRequired: "Please enter a name",
+      emailInvalid: "Enter a valid email address",
       birthdateFuture: "Date of birth cannot be in the future",
     },
   },

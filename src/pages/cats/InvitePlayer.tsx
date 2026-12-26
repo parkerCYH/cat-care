@@ -81,7 +81,7 @@ export function InvitePlayer() {
                 ? m.cats[
                     errors.email.message as "accountNotFound" | "inviteFailed"
                   ]
-                : errors.email.message}
+                : m.cats.errors.emailInvalid}
             </p>
           )}
         </div>
