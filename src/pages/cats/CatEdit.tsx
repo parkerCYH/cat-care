@@ -1,23 +1,28 @@
-import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
-import { useForm } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { useQueryClient } from '@tanstack/react-query';
-import { z } from 'zod';
+import { useMessages } from "@/i18n/language";
+import { Link, Navigate, useNavigate, useParams } from "react-router-dom";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useQueryClient } from "@tanstack/react-query";
+import { z } from "zod";
 import {
   getGetApiV1CatCareCatsCatIdQueryKey,
   useGetApiV1CatCareCatsCatId,
   useGetApiV1CatCareCatsCatIdPlayers,
   usePatchApiV1CatCareCatsCatId,
-} from '@/api/generated/cat-care/cat-care';
-import { RetryButton } from '@/components/RetryState/RetryButton';
-import { toDateParam } from '@/lib/date';
+} from "@/api/generated/cat-care/cat-care";
+import { RetryButton } from "@/components/RetryState/RetryButton";
+import { toDateParam } from "@/lib/date";
+import type { CatFormError } from "@/i18n/messages/cats";
 
 const formSchema = z.object({
-  name: z.string().min(1, '請輸入名字'),
+  name: z.string().min(1, "nameRequired" satisfies CatFormError),
   birthdate: z
     .string()
     .optional()
-    .refine((value) => !value || value <= toDateParam(new Date()), '出生日期不可為未來日期'),
+    .refine(
+      (value) => !value || value <= toDateParam(new Date()),
+      "birthdateFuture" satisfies CatFormError,
+    ),
   notes: z.string().optional(),
 });
 
@@ -28,8 +33,9 @@ type FormValues = z.infer<typeof formSchema>;
  * 連到既有 `TransferChipPlayer.tsx` 轉移頁)，取代原本因後端無 PATCH 而擋下來的唯讀 stub。
  */
 export function CatEdit() {
+  const m = useMessages();
   const { id } = useParams<{ id: string }>();
-  const catId = id ?? '';
+  const catId = id ?? "";
   const navigate = useNavigate();
   const queryClient = useQueryClient();
 
@@ -45,13 +51,22 @@ export function CatEdit() {
     formState: { errors },
   } = useForm<FormValues>({
     resolver: zodResolver(formSchema),
-    values: cat ? { name: cat.name, birthdate: cat.birthdate ?? '', notes: cat.notes ?? '' } : undefined,
+    values: cat
+      ? {
+          name: cat.name,
+          birthdate: cat.birthdate ?? "",
+          notes: cat.notes ?? "",
+        }
+      : undefined,
   });
 
   const patchMutation = usePatchApiV1CatCareCatsCatId({
     mutation: {
       onSuccess: (updatedCat) => {
-        queryClient.setQueryData(getGetApiV1CatCareCatsCatIdQueryKey(catId), updatedCat);
+        queryClient.setQueryData(
+          getGetApiV1CatCareCatsCatIdQueryKey(catId),
+          updatedCat,
+        );
         navigate(`/cats/${catId}`, { replace: true });
       },
     },
@@ -69,14 +84,21 @@ export function CatEdit() {
   });
 
   if (catQuery.isLoading) {
-    return <p className="px-4 py-8 text-center text-sm text-gray-500">載入中…</p>;
+    return (
+      <p className="px-4 py-8 text-center text-sm text-gray-500">
+        {m.cats.loading}
+      </p>
+    );
   }
 
   if (catQuery.isError || !cat) {
     return (
       <div className="flex items-center justify-center gap-2 px-4 py-8">
-        <p className="text-sm font-medium text-red-600">貓咪資料載入失敗</p>
-        <RetryButton onRetry={() => catQuery.refetch()} isPending={catQuery.isFetching} />
+        <p className="text-sm font-medium text-red-600">{m.cats.catFailed}</p>
+        <RetryButton
+          onRetry={() => catQuery.refetch()}
+          isPending={catQuery.isFetching}
+        />
       </div>
     );
   }
@@ -87,71 +109,100 @@ export function CatEdit() {
 
   return (
     <div className="px-4 py-6">
-      <h1 className="mb-4 text-lg font-semibold text-gray-900">編輯貓咪資料</h1>
+      <h1 className="mb-4 text-lg font-semibold text-gray-900">
+        {m.cats.editTitle}
+      </h1>
 
       <form onSubmit={onSubmit} className="flex flex-col gap-4">
         <div>
-          <label htmlFor="name" className="mb-1 block text-sm font-medium text-gray-700">
-            名字
+          <label
+            htmlFor="name"
+            className="mb-1 block text-sm font-medium text-gray-700"
+          >
+            {m.cats.name}
           </label>
           <input
             id="name"
             type="text"
-            {...register('name')}
+            {...register("name")}
             className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm"
           />
-          {errors.name && <p className="mt-1 text-sm text-red-600">{errors.name.message}</p>}
+          {errors.name && (
+            <p className="mt-1 text-sm text-red-600">
+              {m.cats.errors[errors.name.message as CatFormError]}
+            </p>
+          )}
         </div>
 
         <div>
-          <label htmlFor="birthdate" className="mb-1 block text-sm font-medium text-gray-700">
-            出生日期(選填)
+          <label
+            htmlFor="birthdate"
+            className="mb-1 block text-sm font-medium text-gray-700"
+          >
+            {m.cats.birthdateOptional}
           </label>
           <input
             id="birthdate"
             type="date"
-            {...register('birthdate')}
+            {...register("birthdate")}
             className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm"
           />
-          {errors.birthdate && <p className="mt-1 text-sm text-red-600">{errors.birthdate.message}</p>}
+          {errors.birthdate && (
+            <p className="mt-1 text-sm text-red-600">
+              {m.cats.errors[errors.birthdate.message as CatFormError]}
+            </p>
+          )}
         </div>
 
         <div>
-          <label htmlFor="notes" className="mb-1 block text-sm font-medium text-gray-700">
-            備註(選填)
+          <label
+            htmlFor="notes"
+            className="mb-1 block text-sm font-medium text-gray-700"
+          >
+            {m.cats.notesOptional}
           </label>
           <textarea
             id="notes"
             rows={3}
-            {...register('notes')}
+            {...register("notes")}
             className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm"
           />
         </div>
 
         <div className="rounded-lg border border-gray-100 bg-gray-50 px-4 py-3">
-          <p className="text-xs text-gray-400">晶片登記人</p>
+          <p className="text-xs text-gray-400">{m.cats.chipHolder}</p>
           <div className="mt-1 flex items-center justify-between">
             <p className="text-sm text-gray-900">
-              {playersQuery.isLoading ? '載入中…' : (chipPlayer?.name ?? '尚未設定')}
+              {playersQuery.isLoading
+                ? m.cats.loading
+                : (chipPlayer?.name ?? m.cats.notAssigned)}
             </p>
-            <Link to={`/cats/${catId}/transfer-chip`} className="text-sm font-medium text-gray-600 underline">
-              轉移
+            <Link
+              to={`/cats/${catId}/transfer-chip`}
+              className="text-sm font-medium text-gray-600 underline"
+            >
+              {m.cats.transfer}
             </Link>
           </div>
         </div>
 
-        {patchMutation.isError && <p className="text-sm text-red-600">儲存失敗,請再試一次</p>}
+        {patchMutation.isError && (
+          <p className="text-sm text-red-600">{m.cats.saveFailed}</p>
+        )}
 
         <button
           type="submit"
           disabled={patchMutation.isPending}
           className="mt-2 rounded-full bg-gray-900 px-4 py-3 text-sm font-medium text-white disabled:opacity-50"
         >
-          {patchMutation.isPending ? '儲存中…' : '儲存'}
+          {patchMutation.isPending ? m.cats.saving : m.cats.save}
         </button>
 
-        <Link to={`/cats/${catId}`} className="text-center text-sm font-medium text-gray-600 underline">
-          返回貓咪詳情
+        <Link
+          to={`/cats/${catId}`}
+          className="text-center text-sm font-medium text-gray-600 underline"
+        >
+          {m.cats.backToCat}
         </Link>
       </form>
     </div>

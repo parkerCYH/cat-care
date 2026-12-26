@@ -1,13 +1,30 @@
-import { auth } from './auth';
-import { bowel } from './bowel';
-import { common } from './common';
-import { shell } from './shell';
-import { vomit } from './vomit';
-import { weight } from './weight';
+import { auth } from "./auth";
+import { bowel } from "./bowel";
+import { cats } from "./cats";
+import { common } from "./common";
+import { shell } from "./shell";
+import { vomit } from "./vomit";
+import { weight } from "./weight";
 
 export const messages = {
-  zh: { ...shell.zh, ...auth.zh, ...bowel.zh, ...common.zh, ...vomit.zh, ...weight.zh },
-  en: { ...shell.en, ...auth.en, ...bowel.en, ...common.en, ...vomit.en, ...weight.en },
+  zh: {
+    ...shell.zh,
+    ...auth.zh,
+    ...bowel.zh,
+    ...cats.zh,
+    ...common.zh,
+    ...vomit.zh,
+    ...weight.zh,
+  },
+  en: {
+    ...shell.en,
+    ...auth.en,
+    ...bowel.en,
+    ...cats.en,
+    ...common.en,
+    ...vomit.en,
+    ...weight.en,
+  },
 };
 
 export type Language = keyof typeof messages;

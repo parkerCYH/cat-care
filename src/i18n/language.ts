@@ -1,6 +1,6 @@
-import { create } from 'zustand';
-import { persist, createJSONStorage } from 'zustand/middleware';
-import { messages, type Language } from './messages';
+import { create } from "zustand";
+import { persist, createJSONStorage } from "zustand/middleware";
+import { messages, type Language } from "./messages";
 
 interface LanguageState {
   chosenLanguage: Language | null;
@@ -14,14 +14,14 @@ const useLanguageStore = create<LanguageState>()(
       chooseLanguage: (language) => set({ chosenLanguage: language }),
     }),
     {
-      name: 'cat-care-language',
+      name: "cat-care-language",
       storage: createJSONStorage(() => localStorage),
     },
   ),
 );
 
 function systemLanguage(): Language {
-  return navigator.language.toLowerCase().startsWith('zh') ? 'zh' : 'en';
+  return navigator.language.toLowerCase().startsWith("zh") ? "zh" : "en";
 }
 
 function resolveLanguage(state: LanguageState): Language {
@@ -29,7 +29,8 @@ function resolveLanguage(state: LanguageState): Language {
 }
 
 function applyDocumentLanguage(state: LanguageState) {
-  document.documentElement.lang = resolveLanguage(state) === 'zh' ? 'zh-Hant' : 'en';
+  document.documentElement.lang =
+    resolveLanguage(state) === "zh" ? "zh-Hant" : "en";
 }
 
 applyDocumentLanguage(useLanguageStore.getState());

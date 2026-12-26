@@ -1,5 +1,6 @@
-import { useCallback } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useMessages } from "@/i18n/language";
+import { useCallback } from "react";
+import { useNavigate } from "react-router-dom";
 
 export interface LeaveConfirmDialogProps {
   open: boolean;
@@ -31,6 +32,7 @@ export function LeaveConfirmDialog({
   onConfirm,
   onCancel,
 }: LeaveConfirmDialogProps) {
+  const m = useMessages();
   const navigate = useNavigate();
 
   const dialogRef = useCallback(
@@ -49,8 +51,10 @@ export function LeaveConfirmDialog({
       className="w-[calc(100%-2rem)] max-w-sm rounded-xl p-0 backdrop:bg-black/40"
     >
       <div className="p-5">
-        <h2 className="text-base font-semibold text-gray-900">退出共同照護</h2>
-        <p className="mt-2 text-sm text-gray-600">確定要退出這隻貓咪的共同照護嗎?</p>
+        <h2 className="text-base font-semibold text-gray-900">
+          {m.cats.leaveTitle}
+        </h2>
+        <p className="mt-2 text-sm text-gray-600">{m.cats.leaveQuestion}</p>
 
         {errorMessage && (
           <div className="mt-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2">
@@ -61,7 +65,7 @@ export function LeaveConfirmDialog({
                 onClick={() => navigate(`/cats/${catId}/transfer-chip`)}
                 className="mt-2 text-sm font-medium text-red-700 underline"
               >
-                前往轉移晶片登記人
+                {m.cats.goTransfer}
               </button>
             )}
           </div>
@@ -73,7 +77,7 @@ export function LeaveConfirmDialog({
             onClick={onCancel}
             className="rounded-full px-4 py-2 text-sm font-medium text-gray-700"
           >
-            取消
+            {m.cats.cancel}
           </button>
           <button
             type="button"
@@ -81,7 +85,7 @@ export function LeaveConfirmDialog({
             disabled={isPending}
             className="rounded-full bg-red-600 px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
           >
-            {isPending ? '處理中…' : '確定退出'}
+            {isPending ? m.cats.processing : m.cats.confirmLeave}
           </button>
         </div>
       </div>

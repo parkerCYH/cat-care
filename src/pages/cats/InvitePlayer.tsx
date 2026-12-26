@@ -1,11 +1,15 @@
-import { useForm } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { useNavigate, useParams } from 'react-router-dom';
-import { useQueryClient } from '@tanstack/react-query';
-import type { AxiosError } from 'axios';
-import { usePostApiV1CatCareCatsCatIdPlayers } from '@/api/generated/cat-care/cat-care';
-import { postApiV1CatCareCatsCatIdPlayersBody } from '@/api/generated-zod/cat-care/cat-care';
-import type { PostApiV1CatCareCatsCatIdPlayers404, PostApiV1CatCareCatsCatIdPlayersBody } from '@/api/generated/model';
+import { useMessages } from "@/i18n/language";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useNavigate, useParams } from "react-router-dom";
+import { useQueryClient } from "@tanstack/react-query";
+import type { AxiosError } from "axios";
+import { usePostApiV1CatCareCatsCatIdPlayers } from "@/api/generated/cat-care/cat-care";
+import { postApiV1CatCareCatsCatIdPlayersBody } from "@/api/generated-zod/cat-care/cat-care";
+import type {
+  PostApiV1CatCareCatsCatIdPlayers404,
+  PostApiV1CatCareCatsCatIdPlayersBody,
+} from "@/api/generated/model";
 
 /**
  * `/cats/:id/invite` — invite by email (issue #9 resolution): waits for the actual API
@@ -14,8 +18,9 @@ import type { PostApiV1CatCareCatsCatIdPlayers404, PostApiV1CatCareCatsCatIdPlay
  * inline and keeps the entered email so the user can fix a typo.
  */
 export function InvitePlayer() {
+  const m = useMessages();
   const { id } = useParams<{ id: string }>();
-  const catId = id ?? '';
+  const catId = id ?? "";
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const mutation = usePostApiV1CatCareCatsCatIdPlayers();
@@ -38,11 +43,12 @@ export function InvitePlayer() {
           navigate(`/cats/${catId}`, { replace: true });
         },
         onError: (error) => {
-          const axiosError = error as AxiosError<PostApiV1CatCareCatsCatIdPlayers404>;
+          const axiosError =
+            error as AxiosError<PostApiV1CatCareCatsCatIdPlayers404>;
           if (axiosError.response?.status === 404) {
-            setError('email', { type: 'manual', message: '查無此帳號,請對方先用 Google 登入一次 cat-care,再邀請一次' });
+            setError("email", { type: "manual", message: "accountNotFound" });
           } else {
-            setError('email', { type: 'manual', message: '邀請失敗,請再試一次' });
+            setError("email", { type: "manual", message: "inviteFailed" });
           }
         },
       },
@@ -51,20 +57,33 @@ export function InvitePlayer() {
 
   return (
     <div className="px-4 py-6">
-      <h1 className="mb-4 text-lg font-semibold text-gray-900">邀請共同照護者</h1>
+      <h1 className="mb-4 text-lg font-semibold text-gray-900">
+        {m.cats.inviteTitle}
+      </h1>
 
       <form onSubmit={onSubmit} className="flex flex-col gap-4">
         <div>
-          <label htmlFor="email" className="mb-1 block text-sm font-medium text-gray-700">
+          <label
+            htmlFor="email"
+            className="mb-1 block text-sm font-medium text-gray-700"
+          >
             Email
           </label>
           <input
             id="email"
             type="email"
-            {...register('email')}
+            {...register("email")}
             className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm"
           />
-          {errors.email && <p className="mt-1 text-sm text-red-600">{errors.email.message}</p>}
+          {errors.email && (
+            <p className="mt-1 text-sm text-red-600">
+              {errors.email.type === "manual"
+                ? m.cats[
+                    errors.email.message as "accountNotFound" | "inviteFailed"
+                  ]
+                : errors.email.message}
+            </p>
+          )}
         </div>
 
         <button
@@ -72,7 +91,7 @@ export function InvitePlayer() {
           disabled={mutation.isPending}
           className="mt-2 rounded-full bg-gray-900 px-4 py-3 text-sm font-medium text-white disabled:opacity-50"
         >
-          {mutation.isPending ? '送出中…' : '送出邀請'}
+          {mutation.isPending ? m.cats.sending : m.cats.sendInvite}
         </button>
       </form>
     </div>

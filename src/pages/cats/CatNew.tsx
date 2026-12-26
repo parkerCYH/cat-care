@@ -1,9 +1,10 @@
-import { useForm } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { useNavigate } from 'react-router-dom';
-import { usePostApiV1CatCareCats } from '@/api/generated/cat-care/cat-care';
-import { postApiV1CatCareCatsBody } from '@/api/generated-zod/cat-care/cat-care';
-import type { PostApiV1CatCareCatsBody } from '@/api/generated/model';
+import { useMessages } from "@/i18n/language";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useNavigate } from "react-router-dom";
+import { usePostApiV1CatCareCats } from "@/api/generated/cat-care/cat-care";
+import { postApiV1CatCareCatsBody } from "@/api/generated-zod/cat-care/cat-care";
+import type { PostApiV1CatCareCatsBody } from "@/api/generated/model";
 
 /**
  * `/cats/new` — independent page, back-navigation only (issue #4 pattern: any screen
@@ -11,6 +12,7 @@ import type { PostApiV1CatCareCatsBody } from '@/api/generated/model';
  * page per the resolution reference input.
  */
 export function CatNew() {
+  const m = useMessages();
   const navigate = useNavigate();
   const mutation = usePostApiV1CatCareCats();
 
@@ -35,54 +37,69 @@ export function CatNew() {
 
   return (
     <div className="px-4 py-6">
-      <h1 className="mb-4 text-lg font-semibold text-gray-900">新增貓咪</h1>
+      <h1 className="mb-4 text-lg font-semibold text-gray-900">
+        {m.cats.newTitle}
+      </h1>
 
       <form onSubmit={onSubmit} className="flex flex-col gap-4">
         <div>
-          <label htmlFor="name" className="mb-1 block text-sm font-medium text-gray-700">
-            名字
+          <label
+            htmlFor="name"
+            className="mb-1 block text-sm font-medium text-gray-700"
+          >
+            {m.cats.name}
           </label>
           <input
             id="name"
             type="text"
-            {...register('name')}
+            {...register("name")}
             className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm"
           />
-          {errors.name && <p className="mt-1 text-sm text-red-600">{errors.name.message}</p>}
+          {errors.name && (
+            <p className="mt-1 text-sm text-red-600">{errors.name.message}</p>
+          )}
         </div>
 
         <div>
-          <label htmlFor="birthdate" className="mb-1 block text-sm font-medium text-gray-700">
-            出生日期(選填)
+          <label
+            htmlFor="birthdate"
+            className="mb-1 block text-sm font-medium text-gray-700"
+          >
+            {m.cats.birthdateOptional}
           </label>
           <input
             id="birthdate"
             type="date"
-            {...register('birthdate')}
+            {...register("birthdate")}
             className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm"
           />
         </div>
 
         <div>
-          <label htmlFor="notes" className="mb-1 block text-sm font-medium text-gray-700">
-            備註(選填)
+          <label
+            htmlFor="notes"
+            className="mb-1 block text-sm font-medium text-gray-700"
+          >
+            {m.cats.notesOptional}
           </label>
           <textarea
             id="notes"
             rows={3}
-            {...register('notes')}
+            {...register("notes")}
             className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm"
           />
         </div>
 
-        {mutation.isError && <p className="text-sm text-red-600">新增失敗,請再試一次</p>}
+        {mutation.isError && (
+          <p className="text-sm text-red-600">{m.cats.createFailed}</p>
+        )}
 
         <button
           type="submit"
           disabled={mutation.isPending}
           className="mt-2 rounded-full bg-gray-900 px-4 py-3 text-sm font-medium text-white disabled:opacity-50"
         >
-          {mutation.isPending ? '送出中…' : '新增'}
+          {mutation.isPending ? m.cats.sending : m.cats.create}
         </button>
       </form>
     </div>
