@@ -50,6 +50,14 @@ for (const [variant, role, name] of [
   });
 }
 
+test('版面 a 的開關有套到樣式', async ({ page }) => {
+  await page.goto('/history?type=bowel&variant=a');
+  const track = page.getByRole('switch', { name: '只看異常' }).locator('span').first();
+  await expect(track).toHaveCSS('width', '44px');
+  await expect(track).toHaveCSS('padding', '2px');
+  await expect(track).not.toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+});
+
 test('沒有假資料的請求顯示是哪一支', async ({ page }) => {
   await page.goto('/history');
   await expect(page.getByRole('heading', { name: '歷史紀錄' })).toBeVisible();

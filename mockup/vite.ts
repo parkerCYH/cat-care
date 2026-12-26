@@ -1,15 +1,25 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
+import autoprefixer from 'autoprefixer';
+import tailwindcss from 'tailwindcss';
+import loadConfig from 'tailwindcss/loadConfig';
 import type { Plugin } from 'vite';
 
 const WORKER_FILE = 'mockServiceWorker.js';
+
+function tailwindWithMockup() {
+  const config = loadConfig(path.resolve('tailwind.config.js'));
+  const files = Array.isArray(config.content) ? config.content : config.content.files;
+  return tailwindcss({ ...config, content: [...files, './mockup/**/*.{ts,tsx}'] });
+}
 
 export function serveMockup(): Plugin {
   const workerPath = createRequire(import.meta.url).resolve(`msw/${WORKER_FILE}`);
   return {
     name: 'serve-mockup',
     apply: 'serve',
+    config: () => ({ css: { postcss: { plugins: [tailwindWithMockup(), autoprefixer()] } } }),
     configureServer(server) {
       server.middlewares.use(`/${WORKER_FILE}`, (_request, response) => {
         response.setHeader('Content-Type', 'text/javascript');
