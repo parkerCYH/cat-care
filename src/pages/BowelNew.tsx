@@ -2,9 +2,10 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useGetApiV1CatCareCats, usePostApiV1CatCareCatsCatIdBowelMovements } from '@/api/generated/cat-care/cat-care';
 import type { PostApiV1CatCareCatsCatIdBowelMovementsBodyStoolType } from '@/api/generated/model';
+import { useMessages } from '@/i18n/language';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { useConfirmBackNavigation } from '@/hooks/useConfirmBackNavigation';
-import { STOOL_TYPE_LABELS, STOOL_TYPE_OPTIONS } from '@/lib/stoolType';
+import { STOOL_TYPE_OPTIONS } from '@/lib/stoolType';
 
 /**
  * `/bowel/new` — reached via Home's single 記一筆排便 button (issue #6). Since the user is
@@ -13,6 +14,7 @@ import { STOOL_TYPE_LABELS, STOOL_TYPE_OPTIONS } from '@/lib/stoolType';
  */
 export function BowelNew() {
   const navigate = useNavigate();
+  const { common, bowel } = useMessages();
   const catsQuery = useGetApiV1CatCareCats();
   const catId = catsQuery.data?.find((cat) => !cat.archivedAt)?.id;
 
@@ -47,11 +49,11 @@ export function BowelNew() {
 
   return (
     <div className="px-4 py-6">
-      <h1 className="mb-5 text-lg font-semibold text-gray-900">記一筆排便</h1>
+      <h1 className="mb-5 text-lg font-semibold text-gray-900">{bowel.newTitle}</h1>
 
       <form onSubmit={handleSubmit} className="flex flex-col gap-6">
         <label className="flex flex-col gap-1.5">
-          <span className="text-sm font-medium text-gray-700">時間</span>
+          <span className="text-sm font-medium text-gray-700">{common.time}</span>
           <input
             type="datetime-local"
             value={recordedAt}
@@ -61,7 +63,7 @@ export function BowelNew() {
         </label>
 
         <div className="flex flex-col gap-1.5">
-          <span className="text-sm font-medium text-gray-700">形狀</span>
+          <span className="text-sm font-medium text-gray-700">{bowel.shape}</span>
           <div className="flex flex-wrap gap-2">
             {STOOL_TYPE_OPTIONS.map((option) => (
               <button
@@ -75,14 +77,14 @@ export function BowelNew() {
                     : 'border-gray-300 text-gray-700'
                 }`}
               >
-                {STOOL_TYPE_LABELS[option]}
+                {bowel.types[option]}
               </button>
             ))}
           </div>
         </div>
 
         <label className="flex items-center justify-between">
-          <span className="text-sm font-medium text-gray-700">異常</span>
+          <span className="text-sm font-medium text-gray-700">{bowel.abnormal}</span>
           <input
             type="checkbox"
             checked={isAbnormal}
@@ -92,7 +94,7 @@ export function BowelNew() {
         </label>
 
         <label className="flex flex-col gap-1.5">
-          <span className="text-sm font-medium text-gray-700">備註</span>
+          <span className="text-sm font-medium text-gray-700">{common.notes}</span>
           <textarea
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
@@ -102,7 +104,7 @@ export function BowelNew() {
         </label>
 
         {mutation.isError && (
-          <p className="text-sm font-medium text-red-600">記錄失敗,請重試</p>
+          <p className="text-sm font-medium text-red-600">{bowel.createFailed}</p>
         )}
 
         <button
@@ -110,16 +112,16 @@ export function BowelNew() {
           disabled={!catId || mutation.isPending}
           className="min-h-[48px] rounded-full bg-gray-900 text-base font-semibold text-white disabled:opacity-50"
         >
-          {mutation.isPending ? '送出中…' : '儲存'}
+          {mutation.isPending ? bowel.sending : common.save}
         </button>
       </form>
 
       <ConfirmDialog
         open={pendingLeave}
-        title="放棄這筆紀錄?"
-        description="返回將不會儲存目前輸入的內容。"
-        confirmLabel="離開"
-        cancelLabel="繼續填寫"
+        title={common.discardTitle}
+        description={common.discardDescription}
+        confirmLabel={common.leave}
+        cancelLabel={common.keepEditing}
         danger
         onConfirm={confirmLeave}
         onCancel={cancelLeave}

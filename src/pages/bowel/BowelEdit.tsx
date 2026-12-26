@@ -11,8 +11,9 @@ import {
 import { patchApiV1CatCareCatsCatIdBowelMovementsIdBody } from '@/api/generated-zod/cat-care/cat-care';
 import { useCurrentCat } from '@/hooks/useCurrentCat';
 import { useCurrentUserId } from '@/lib/currentUser';
+import { useMessages } from '@/i18n/language';
 import { RetryButton } from '@/components/RetryState/RetryButton';
-import { STOOL_TYPE_LABELS } from '@/lib/stoolType';
+import { STOOL_TYPE_OPTIONS } from '@/lib/stoolType';
 import { fromDateTimeLocalValue, toDateTimeLocalValue } from '@/lib/date';
 
 // The generated body schema validates `recordedAt` as a strict `.datetime()` ISO string
@@ -21,7 +22,7 @@ import { fromDateTimeLocalValue, toDateTimeLocalValue } from '@/lib/date';
 // submit handler converts to a real ISO string before it hits the generated PATCH body type.
 const formSchema = patchApiV1CatCareCatsCatIdBowelMovementsIdBody
   .omit({ recordedAt: true })
-  .extend({ recordedAt: zod.string().min(1, '請選擇時間') });
+  .extend({ recordedAt: zod.string().min(1, 'timeRequired') });
 
 type FormValues = zod.infer<typeof formSchema>;
 
@@ -34,6 +35,7 @@ type FormValues = zod.infer<typeof formSchema>;
 export function BowelEdit() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
+  const { common, bowel } = useMessages();
   const queryClient = useQueryClient();
   const { catId, isLoading: isCatLoading } = useCurrentCat();
   const currentUserId = useCurrentUserId();
@@ -68,13 +70,13 @@ export function BowelEdit() {
   });
 
   if (isCatLoading || isLoading) {
-    return <div className="px-4 py-6 text-sm text-gray-500">載入中…</div>;
+    return <div className="px-4 py-6 text-sm text-gray-500">{common.loading}</div>;
   }
 
   if (isError) {
     return (
       <div className="flex flex-col items-center gap-2 px-4 py-8">
-        <p className="text-sm font-medium text-red-600">載入失敗</p>
+        <p className="text-sm font-medium text-red-600">{bowel.loadFailed}</p>
         <RetryButton onRetry={() => refetch()} />
       </div>
     );
@@ -83,9 +85,9 @@ export function BowelEdit() {
   if (!record) {
     return (
       <div className="flex flex-col items-center gap-3 px-4 py-8 text-center">
-        <p className="text-sm text-gray-500">找不到這筆紀錄</p>
+        <p className="text-sm text-gray-500">{bowel.notFound}</p>
         <Link to="/history?type=bowel" className="text-sm font-medium text-gray-900 underline">
-          回排便歷史
+          {bowel.backToHistory}
         </Link>
       </div>
     );
@@ -121,11 +123,11 @@ export function BowelEdit() {
 
   return (
     <form onSubmit={onSubmit} className="flex flex-col gap-5 px-4 py-4">
-      <h1 className="text-base font-semibold text-gray-900">編輯排便紀錄</h1>
+      <h1 className="text-base font-semibold text-gray-900">{bowel.editTitle}</h1>
 
       <div className="flex flex-col gap-1">
         <label htmlFor="recordedAt" className="text-sm font-medium text-gray-700">
-          時間
+          {common.time}
         </label>
         <input
           id="recordedAt"
@@ -133,21 +135,21 @@ export function BowelEdit() {
           {...register('recordedAt')}
           className="rounded-lg border border-gray-200 px-3 py-2 text-sm"
         />
-        {errors.recordedAt && <p className="text-sm text-red-600">{errors.recordedAt.message}</p>}
+        {errors.recordedAt && <p className="text-sm text-red-600">{bowel.timeRequired}</p>}
       </div>
 
       <div className="flex flex-col gap-1">
         <label htmlFor="stoolType" className="text-sm font-medium text-gray-700">
-          形狀
+          {bowel.shape}
         </label>
         <select
           id="stoolType"
           {...register('stoolType')}
           className="rounded-lg border border-gray-200 px-3 py-2 text-sm"
         >
-          {Object.entries(STOOL_TYPE_LABELS).map(([value, label]) => (
+          {STOOL_TYPE_OPTIONS.map((value) => (
             <option key={value} value={value}>
-              {label}
+              {bowel.types[value]}
             </option>
           ))}
         </select>
@@ -155,12 +157,12 @@ export function BowelEdit() {
 
       <label className="flex items-center gap-2 text-sm font-medium text-gray-700">
         <input type="checkbox" {...register('isAbnormal')} className="h-5 w-5" />
-        標記為異常
+        {bowel.markAbnormal}
       </label>
 
       <div className="flex flex-col gap-1">
         <label htmlFor="notes" className="text-sm font-medium text-gray-700">
-          備註
+          {common.notes}
         </label>
         <textarea
           id="notes"
@@ -171,7 +173,7 @@ export function BowelEdit() {
       </div>
 
       {patchMutation.isError && (
-        <p className="text-sm font-medium text-red-600">儲存失敗,請重試</p>
+        <p className="text-sm font-medium text-red-600">{bowel.saveFailed}</p>
       )}
 
       <div className="flex gap-3">
@@ -179,14 +181,14 @@ export function BowelEdit() {
           to={`/bowel/${record.id}`}
           className="flex-1 rounded-full border border-gray-200 px-4 py-3 text-center text-sm font-medium text-gray-700"
         >
-          取消
+          {bowel.cancel}
         </Link>
         <button
           type="submit"
           disabled={isSubmitting || patchMutation.isPending}
           className="flex-1 rounded-full bg-gray-900 px-4 py-3 text-sm font-medium text-white disabled:opacity-50"
         >
-          {patchMutation.isPending ? '儲存中…' : '儲存'}
+          {patchMutation.isPending ? common.saving : common.save}
         </button>
       </div>
     </form>

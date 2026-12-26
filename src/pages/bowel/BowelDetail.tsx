@@ -8,6 +8,7 @@ import {
 } from '@/api/generated/cat-care/cat-care';
 import { useCurrentCat } from '@/hooks/useCurrentCat';
 import { useCurrentUserId } from '@/lib/currentUser';
+import { useMessages } from '@/i18n/language';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { RetryButton } from '@/components/RetryState/RetryButton';
 import { formatStoolType } from '@/lib/stoolType';
@@ -25,6 +26,7 @@ import { formatDateTime } from '@/lib/date';
 export function BowelDetail() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
+  const { common, bowel } = useMessages();
   const queryClient = useQueryClient();
   const { catId, isLoading: isCatLoading } = useCurrentCat();
   const currentUserId = useCurrentUserId();
@@ -61,13 +63,13 @@ export function BowelDetail() {
   };
 
   if (isCatLoading || isLoading) {
-    return <div className="px-4 py-6 text-sm text-gray-500">載入中…</div>;
+    return <div className="px-4 py-6 text-sm text-gray-500">{common.loading}</div>;
   }
 
   if (isError) {
     return (
       <div className="flex flex-col items-center gap-2 px-4 py-8">
-        <p className="text-sm font-medium text-red-600">載入失敗</p>
+        <p className="text-sm font-medium text-red-600">{bowel.loadFailed}</p>
         <RetryButton onRetry={() => refetch()} />
       </div>
     );
@@ -76,9 +78,9 @@ export function BowelDetail() {
   if (!record) {
     return (
       <div className="flex flex-col items-center gap-3 px-4 py-8 text-center">
-        <p className="text-sm text-gray-500">找不到這筆紀錄</p>
+        <p className="text-sm text-gray-500">{bowel.notFound}</p>
         <Link to="/history?type=bowel" className="text-sm font-medium text-gray-900 underline">
-          回排便歷史
+          {bowel.backToHistory}
         </Link>
       </div>
     );
@@ -93,27 +95,27 @@ export function BowelDetail() {
           className={`h-2.5 w-2.5 rounded-full ${record.isAbnormal ? 'bg-red-600' : 'bg-green-600'}`}
         />
         <h1 className="text-base font-semibold text-gray-900">
-          {record.isAbnormal ? '異常紀錄' : '正常紀錄'}
+          {record.isAbnormal ? bowel.abnormalRecord : bowel.normalRecord}
         </h1>
       </div>
 
       <dl className="flex flex-col divide-y divide-gray-100 rounded-xl border border-gray-100">
         <div className="flex justify-between px-4 py-3">
-          <dt className="text-sm text-gray-500">時間</dt>
+          <dt className="text-sm text-gray-500">{common.time}</dt>
           <dd className="text-sm text-gray-900">
             {formatDateTime(record.recordedAt)}
           </dd>
         </div>
         <div className="flex justify-between px-4 py-3">
-          <dt className="text-sm text-gray-500">形狀</dt>
+          <dt className="text-sm text-gray-500">{bowel.shape}</dt>
           <dd className="text-sm text-gray-900">{formatStoolType(record.stoolType)}</dd>
         </div>
         <div className="flex justify-between px-4 py-3">
-          <dt className="text-sm text-gray-500">是否異常</dt>
-          <dd className="text-sm text-gray-900">{record.isAbnormal ? '是' : '否'}</dd>
+          <dt className="text-sm text-gray-500">{bowel.isAbnormal}</dt>
+          <dd className="text-sm text-gray-900">{record.isAbnormal ? bowel.yes : bowel.no}</dd>
         </div>
         <div className="flex flex-col gap-1 px-4 py-3">
-          <dt className="text-sm text-gray-500">備註</dt>
+          <dt className="text-sm text-gray-500">{common.notes}</dt>
           <dd className="text-sm text-gray-900">{record.notes || '—'}</dd>
         </div>
       </dl>
@@ -124,23 +126,23 @@ export function BowelDetail() {
             to={`/bowel/${record.id}/edit`}
             className="flex-1 rounded-full bg-gray-900 px-4 py-3 text-center text-sm font-medium text-white"
           >
-            編輯
+            {common.edit}
           </Link>
           <button
             type="button"
             onClick={() => setConfirmOpen(true)}
             className="flex-1 rounded-full border border-red-200 px-4 py-3 text-sm font-medium text-red-600"
           >
-            刪除
+            {common.delete}
           </button>
         </div>
       )}
 
       <ConfirmDialog
         open={confirmOpen}
-        title="刪除這筆排便紀錄？"
-        description="刪除後無法復原。"
-        confirmLabel="刪除"
+        title={bowel.deleteTitle}
+        description={common.irreversible}
+        confirmLabel={common.delete}
         danger
         onConfirm={handleDelete}
         onCancel={() => setConfirmOpen(false)}
