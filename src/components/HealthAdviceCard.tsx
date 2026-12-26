@@ -1,4 +1,5 @@
 import { useMessages } from "@/i18n/language";
+import { formatDateTime } from "@/lib/date";
 interface HealthAdviceItem {
   advice: {
     abnormalFindings: string[];
@@ -14,14 +15,11 @@ interface HealthAdviceItem {
  */
 export function HealthAdviceCard({ advice, createdAt }: HealthAdviceItem) {
   const m = useMessages();
-  const generatedAt = new Date(createdAt);
 
   return (
     <div className="flex flex-col gap-3 rounded-xl border border-gray-100 p-4">
       <p className="text-xs text-gray-400">
-        {m.blood.generated(
-          `${generatedAt.getFullYear()}/${pad(generatedAt.getMonth() + 1)}/${pad(generatedAt.getDate())} ${pad(generatedAt.getHours())}:${pad(generatedAt.getMinutes())}`,
-        )}
+        {m.blood.generated(formatDateTime(createdAt))}
       </p>
       <AdviceSection title={m.blood.abnormal} items={advice.abnormalFindings} />
       <AdviceSection title={m.blood.causes} items={advice.possibleCauses} />
@@ -31,10 +29,6 @@ export function HealthAdviceCard({ advice, createdAt }: HealthAdviceItem) {
       />
     </div>
   );
-}
-
-function pad(value: number) {
-  return String(value).padStart(2, "0");
 }
 
 function AdviceSection({ title, items }: { title: string; items: string[] }) {

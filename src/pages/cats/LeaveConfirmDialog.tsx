@@ -1,6 +1,6 @@
-import { useMessages } from "@/i18n/language";
-import { useCallback } from "react";
-import { useNavigate } from "react-router-dom";
+import { useMessages } from '@/i18n/language';
+import { useCallback } from 'react';
+import { useNavigate } from 'react-router-dom';
 
 export interface LeaveConfirmDialogProps {
   open: boolean;
@@ -51,9 +51,7 @@ export function LeaveConfirmDialog({
       className="w-[calc(100%-2rem)] max-w-sm rounded-xl p-0 backdrop:bg-black/40"
     >
       <div className="p-5">
-        <h2 className="text-base font-semibold text-gray-900">
-          {m.cats.leaveTitle}
-        </h2>
+        <h2 className="text-base font-semibold text-gray-900">{m.cats.leaveTitle}</h2>
         <p className="mt-2 text-sm text-gray-600">{m.cats.leaveQuestion}</p>
 
         {errorMessage && (
@@ -72,11 +70,7 @@ export function LeaveConfirmDialog({
         )}
 
         <div className="mt-5 flex justify-end gap-2">
-          <button
-            type="button"
-            onClick={onCancel}
-            className="rounded-full px-4 py-2 text-sm font-medium text-gray-700"
-          >
+          <button type="button" onClick={onCancel} className="rounded-full px-4 py-2 text-sm font-medium text-gray-700">
             {m.cats.cancel}
           </button>
           <button

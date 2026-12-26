@@ -1,12 +1,12 @@
-import { getMessages } from "@/i18n/language";
+import { getMessages } from '@/i18n/language';
 import {
   PostApiV1CatCareCatsCatIdFluidInjectionsBodySite,
   PostApiV1CatCareCatsCatIdFluidInjectionsBodyFluidType,
-} from "@/api/generated/model";
+} from '@/api/generated/model';
 import type {
   GetApiV1CatCareCatsCatIdFluidInjections200ItemSite,
   GetApiV1CatCareCatsCatIdFluidInjections200ItemFluidType,
-} from "@/api/generated/model";
+} from '@/api/generated/model';
 
 export const SITE_OPTIONS = Object.values(
   PostApiV1CatCareCatsCatIdFluidInjectionsBodySite,
@@ -21,7 +21,7 @@ export function formatSite(
   siteOther?: string | null,
 ): string {
   const labels = getMessages().fluid.sites;
-  if (site === "other") return siteOther || labels.other;
+  if (site === 'other') return siteOther || labels.other;
   return labels[site] ?? site;
 }
 
@@ -30,7 +30,7 @@ export function formatFluidType(
   fluidTypeOther?: string | null,
 ): string {
   const labels = getMessages().fluid.fluidTypes;
-  if (fluidType === "other") return fluidTypeOther || labels.other;
+  if (fluidType === 'other') return fluidTypeOther || labels.other;
   return labels[fluidType] ?? fluidType;
 }
 

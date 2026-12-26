@@ -1,11 +1,11 @@
-import { useMessages } from "@/i18n/language";
-import { useMemo, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
-import { useGetApiV1CatCareCatsCatIdBloodworkRecords } from "@/api/generated/cat-care/cat-care";
-import { EmptyState } from "@/components/EmptyState";
-import { RetryButton } from "@/components/RetryState/RetryButton";
-import { useCurrentCat } from "@/hooks/useCurrentCat";
-import { formatGroupLabel, formatTime } from "@/lib/date";
+import { useMessages } from '@/i18n/language';
+import { useMemo, useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { useGetApiV1CatCareCatsCatIdBloodworkRecords } from '@/api/generated/cat-care/cat-care';
+import { EmptyState } from '@/components/EmptyState';
+import { RetryButton } from '@/components/RetryState/RetryButton';
+import { useCurrentCat } from '@/hooks/useCurrentCat';
+import { formatGroupLabel, formatTime } from '@/lib/date';
 
 /**
  * `/bloodwork/table` — 票 23：驗血歷史列表，先前只能在剛建立紀錄後導向單筆詳情頁
@@ -16,32 +16,23 @@ import { formatGroupLabel, formatTime } from "@/lib/date";
 export function BloodworkTable() {
   const m = useMessages();
   const navigate = useNavigate();
-  const {
-    catId,
-    isLoading: isCatLoading,
-    isError: isCatError,
-    refetch: refetchCat,
-  } = useCurrentCat();
+  const { catId, isLoading: isCatLoading, isError: isCatError, refetch: refetchCat } = useCurrentCat();
   const {
     data: records,
     isLoading,
     isError,
     refetch,
-  } = useGetApiV1CatCareCatsCatIdBloodworkRecords(catId ?? "", undefined, {
+  } = useGetApiV1CatCareCatsCatIdBloodworkRecords(catId ?? '', undefined, {
     query: { enabled: !!catId },
   });
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
 
   const sorted = useMemo(
-    () =>
-      [...(records ?? [])].sort(
-        (a, b) =>
-          new Date(b.recordedAt).getTime() - new Date(a.recordedAt).getTime(),
-      ),
+    () => [...(records ?? [])].sort((a, b) => new Date(b.recordedAt).getTime() - new Date(a.recordedAt).getTime()),
     [records],
   );
 
-  const groups = useMemo(() => {
+  const groups = (() => {
     const ordered: { label: string; items: typeof sorted }[] = [];
     for (const record of sorted) {
       const label = formatGroupLabel(record.recordedAt);
@@ -53,20 +44,16 @@ export function BloodworkTable() {
       }
     }
     return ordered;
-  }, [sorted]);
+  })();
 
   function toggleSelected(id: string) {
     setSelectedIds((current) =>
-      current.includes(id)
-        ? current.filter((selectedId) => selectedId !== id)
-        : [...current, id],
+      current.includes(id) ? current.filter((selectedId) => selectedId !== id) : [...current, id],
     );
   }
 
   if (isCatLoading || isLoading) {
-    return (
-      <div className="px-4 py-6 text-sm text-gray-500">{m.common.loading}</div>
-    );
+    return <div className="px-4 py-6 text-sm text-gray-500">{m.common.loading}</div>;
   }
 
   if (isCatError || isError) {
@@ -79,27 +66,16 @@ export function BloodworkTable() {
   }
 
   if (!catId) {
-    return (
-      <div className="px-4 py-6 text-sm text-gray-500">{m.blood.noCat}</div>
-    );
+    return <div className="px-4 py-6 text-sm text-gray-500">{m.blood.noCat}</div>;
   }
 
   if (sorted.length === 0) {
-    return (
-      <EmptyState
-        icon="🩸"
-        text={m.blood.empty}
-        ctaLabel={m.blood.emptyCta}
-        ctaHref="/"
-      />
-    );
+    return <EmptyState icon="🩸" text={m.blood.empty} ctaLabel={m.blood.emptyCta} ctaHref="/" />;
   }
 
   return (
     <div className="flex flex-col gap-4 px-4 py-4 pb-24">
-      <h1 className="text-base font-semibold text-gray-900">
-        {m.blood.historyTitle}
-      </h1>
+      <h1 className="text-base font-semibold text-gray-900">{m.blood.historyTitle}</h1>
 
       <div className="flex flex-col gap-5">
         {groups.map((group) => (
@@ -118,14 +94,9 @@ export function BloodworkTable() {
                     onChange={() => toggleSelected(record.id)}
                     className="h-5 w-5 shrink-0 rounded border-gray-300"
                   />
-                  <Link
-                    to={`/bloodwork/${record.id}`}
-                    className="flex flex-1 items-center gap-3"
-                  >
-                    <span className="text-sm text-gray-900">
-                      {formatTime(record.recordedAt)}
-                    </span>
-                    {record.status === "draft" ? (
+                  <Link to={`/bloodwork/${record.id}`} className="flex flex-1 items-center gap-3">
+                    <span className="text-sm text-gray-900">{formatTime(record.recordedAt)}</span>
+                    {record.status === 'draft' ? (
                       <span className="rounded-full bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-700">
                         {m.blood.draft}
                       </span>
@@ -134,9 +105,7 @@ export function BloodworkTable() {
                         {m.blood.confirmed}
                       </span>
                     )}
-                    <span className="ml-auto shrink-0 text-sm text-gray-400">
-                      ›
-                    </span>
+                    <span className="ml-auto shrink-0 text-sm text-gray-400">›</span>
                   </Link>
                 </li>
               ))}
@@ -147,13 +116,11 @@ export function BloodworkTable() {
 
       {selectedIds.length > 0 && (
         <div className="fixed inset-x-0 bottom-0 z-10 flex items-center justify-between gap-3 border-t border-gray-100 bg-white px-4 py-3">
-          <p className="text-sm text-gray-600">
-            {m.blood.selected(selectedIds.length)}
-          </p>
+          <p className="text-sm text-gray-600">{m.blood.selected(selectedIds.length)}</p>
           <button
             type="button"
             onClick={() =>
-              navigate("/bloodwork/health-advice", {
+              navigate('/bloodwork/health-advice', {
                 state: { bloodworkRecordIds: selectedIds },
               })
             }

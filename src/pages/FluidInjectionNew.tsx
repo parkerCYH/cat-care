@@ -1,47 +1,41 @@
-import { useMessages } from "@/i18n/language";
-import type { FluidError } from "@/i18n/messages/fluid";
-import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { z } from "zod";
-import { useNavigate } from "react-router-dom";
-import {
-  useGetApiV1CatCareCats,
-  usePostApiV1CatCareCatsCatIdFluidInjections,
-} from "@/api/generated/cat-care/cat-care";
-import { ConfirmDialog } from "@/components/ConfirmDialog";
-import { useConfirmBackNavigation } from "@/hooks/useConfirmBackNavigation";
-import { FLUID_TYPE_OPTIONS, SITE_OPTIONS } from "@/lib/fluidInjection";
+import { useMessages } from '@/i18n/language';
+import type { FluidError } from '@/i18n/messages/fluid';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { z } from 'zod';
+import { useNavigate } from 'react-router-dom';
+import { useGetApiV1CatCareCats, usePostApiV1CatCareCatsCatIdFluidInjections } from '@/api/generated/cat-care/cat-care';
+import { ConfirmDialog } from '@/components/ConfirmDialog';
+import { useConfirmBackNavigation } from '@/hooks/useConfirmBackNavigation';
+import { FLUID_TYPE_OPTIONS, SITE_OPTIONS } from '@/lib/fluidInjection';
 
 // 票 01 的驗證規則（site/fluidType 選 other 時對應自由文字欄位必填）在前端先擋一次，避免使用者送出後
 // 才從 400 得知漏填；後端仍是最終防線。
 const formSchema = z
   .object({
-    injectedAt: z.string().min(1, "timeRequired" satisfies FluidError),
+    injectedAt: z.string().min(1, 'timeRequired' satisfies FluidError),
     site: z.enum(SITE_OPTIONS as [string, ...string[]], {
-      required_error: "siteRequired" satisfies FluidError,
+      errorMap: () => ({ message: 'siteRequired' satisfies FluidError }),
     }),
     siteOther: z.string().optional(),
     volumeMl: z.coerce
-      .number({ invalid_type_error: "volumeRequired" satisfies FluidError })
-      .int("volumeInteger" satisfies FluidError)
-      .positive("volumePositive" satisfies FluidError),
+      .number({ invalid_type_error: 'volumeRequired' satisfies FluidError })
+      .int('volumeInteger' satisfies FluidError)
+      .positive('volumePositive' satisfies FluidError),
     fluidType: z.enum(FLUID_TYPE_OPTIONS as [string, ...string[]], {
-      required_error: "fluidRequired" satisfies FluidError,
+      errorMap: () => ({ message: 'fluidRequired' satisfies FluidError }),
     }),
     fluidTypeOther: z.string().optional(),
     notes: z.string().optional(),
   })
-  .refine((data) => data.site !== "other" || !!data.siteOther?.trim(), {
-    message: "siteOtherRequired" satisfies FluidError,
-    path: ["siteOther"],
+  .refine((data) => data.site !== 'other' || !!data.siteOther?.trim(), {
+    message: 'siteOtherRequired' satisfies FluidError,
+    path: ['siteOther'],
   })
-  .refine(
-    (data) => data.fluidType !== "other" || !!data.fluidTypeOther?.trim(),
-    {
-      message: "fluidOtherRequired" satisfies FluidError,
-      path: ["fluidTypeOther"],
-    },
-  );
+  .refine((data) => data.fluidType !== 'other' || !!data.fluidTypeOther?.trim(), {
+    message: 'fluidOtherRequired' satisfies FluidError,
+    path: ['fluidTypeOther'],
+  });
 
 type FormValues = z.infer<typeof formSchema>;
 
@@ -66,19 +60,18 @@ export function FluidInjectionNew() {
     resolver: zodResolver(formSchema),
     defaultValues: {
       injectedAt: toLocalInputValue(new Date()),
-      notes: "",
+      notes: '',
     },
   });
 
-  const site = watch("site");
-  const fluidType = watch("fluidType");
+  const site = watch('site');
+  const fluidType = watch('fluidType');
 
-  const { pendingLeave, confirmLeave, cancelLeave } =
-    useConfirmBackNavigation();
+  const { pendingLeave, confirmLeave, cancelLeave } = useConfirmBackNavigation();
 
   const mutation = usePostApiV1CatCareCatsCatIdFluidInjections({
     mutation: {
-      onSuccess: () => navigate("/", { replace: true }),
+      onSuccess: () => navigate('/', { replace: true }),
     },
   });
 
@@ -89,14 +82,10 @@ export function FluidInjectionNew() {
       data: {
         injectedAt: new Date(values.injectedAt).toISOString(),
         site: values.site as (typeof SITE_OPTIONS)[number],
-        siteOther:
-          values.site === "other" ? values.siteOther?.trim() : undefined,
+        siteOther: values.site === 'other' ? values.siteOther?.trim() : undefined,
         volumeMl: values.volumeMl,
         fluidType: values.fluidType as (typeof FLUID_TYPE_OPTIONS)[number],
-        fluidTypeOther:
-          values.fluidType === "other"
-            ? values.fluidTypeOther?.trim()
-            : undefined,
+        fluidTypeOther: values.fluidType === 'other' ? values.fluidTypeOther?.trim() : undefined,
         notes: values.notes?.trim() || undefined,
       },
     });
@@ -104,105 +93,80 @@ export function FluidInjectionNew() {
 
   return (
     <div className="px-4 py-6">
-      <h1 className="mb-5 text-lg font-semibold text-gray-900">
-        {m.fluid.newTitle}
-      </h1>
+      <h1 className="mb-5 text-lg font-semibold text-gray-900">{m.fluid.newTitle}</h1>
 
-      <div className="mb-5 rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-800">
-        {m.fluid.chipHint}
-      </div>
+      <div className="mb-5 rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-800">{m.fluid.chipHint}</div>
 
       <form onSubmit={onSubmit} className="flex flex-col gap-6">
         <label className="flex flex-col gap-1.5">
-          <span className="text-sm font-medium text-gray-700">
-            {m.common.time}
-          </span>
+          <span className="text-sm font-medium text-gray-700">{m.common.time}</span>
           <input
             type="datetime-local"
-            {...register("injectedAt")}
+            {...register('injectedAt')}
             className="rounded-lg border border-gray-300 px-3 py-2.5 text-base"
           />
           {errors.injectedAt && (
-            <p className="text-sm text-red-600">
-              {m.fluid.errors[errors.injectedAt.message as FluidError]}
-            </p>
+            <p className="text-sm text-red-600">{m.fluid.errors[errors.injectedAt.message as FluidError]}</p>
           )}
         </label>
 
         <div className="flex flex-col gap-1.5">
-          <span className="text-sm font-medium text-gray-700">
-            {m.fluid.site}
-          </span>
+          <span className="text-sm font-medium text-gray-700">{m.fluid.site}</span>
           <div className="flex flex-wrap gap-2">
             {SITE_OPTIONS.map((option) => (
               <button
                 key={option}
                 type="button"
                 onClick={() => {
-                  setValue("site", option, { shouldValidate: true });
-                  if (option !== "other") setValue("siteOther", "");
+                  setValue('site', option, { shouldValidate: true });
+                  if (option !== 'other') setValue('siteOther', '');
                 }}
                 aria-pressed={site === option}
                 className={`rounded-full border px-4 py-2 text-sm font-medium ${
-                  site === option
-                    ? "border-gray-900 bg-gray-900 text-white"
-                    : "border-gray-300 text-gray-700"
+                  site === option ? 'border-gray-900 bg-gray-900 text-white' : 'border-gray-300 text-gray-700'
                 }`}
               >
                 {m.fluid.sites[option]}
               </button>
             ))}
           </div>
-          {errors.site && (
-            <p className="text-sm text-red-600">
-              {m.fluid.errors[errors.site.message as FluidError]}
-            </p>
-          )}
-          {site === "other" && (
+          {errors.site && <p className="text-sm text-red-600">{m.fluid.errors[errors.site.message as FluidError]}</p>}
+          {site === 'other' && (
             <input
               type="text"
               placeholder={m.fluid.siteOtherPlaceholder}
-              {...register("siteOther")}
+              {...register('siteOther')}
               className="mt-1 rounded-lg border border-gray-300 px-3 py-2.5 text-base"
             />
           )}
           {errors.siteOther && (
-            <p className="text-sm text-red-600">
-              {m.fluid.errors[errors.siteOther.message as FluidError]}
-            </p>
+            <p className="text-sm text-red-600">{m.fluid.errors[errors.siteOther.message as FluidError]}</p>
           )}
         </div>
 
         <label className="flex flex-col gap-1.5">
-          <span className="text-sm font-medium text-gray-700">
-            {m.fluid.volume}
-          </span>
+          <span className="text-sm font-medium text-gray-700">{m.fluid.volume}</span>
           <div className="flex items-center gap-2">
             <input
               type="number"
               inputMode="numeric"
               step="1"
-              {...register("volumeMl")}
+              {...register('volumeMl')}
               className="min-w-0 flex-1 rounded-lg border border-gray-300 px-3 py-2.5 text-base"
             />
             <span className="text-sm text-gray-500">ml</span>
           </div>
           {errors.volumeMl && (
-            <p className="text-sm text-red-600">
-              {m.fluid.errors[errors.volumeMl.message as FluidError]}
-            </p>
+            <p className="text-sm text-red-600">{m.fluid.errors[errors.volumeMl.message as FluidError]}</p>
           )}
         </label>
 
         <div className="flex flex-col gap-1.5">
-          <span className="text-sm font-medium text-gray-700">
-            {m.fluid.fluidType}
-          </span>
+          <span className="text-sm font-medium text-gray-700">{m.fluid.fluidType}</span>
           <select
-            {...register("fluidType", {
+            {...register('fluidType', {
               onChange: (event) => {
-                if (event.target.value !== "other")
-                  setValue("fluidTypeOther", "");
+                if (event.target.value !== 'other') setValue('fluidTypeOther', '');
               },
             })}
             defaultValue=""
@@ -218,41 +182,31 @@ export function FluidInjectionNew() {
             ))}
           </select>
           {errors.fluidType && (
-            <p className="text-sm text-red-600">
-              {m.fluid.errors[errors.fluidType.message as FluidError]}
-            </p>
+            <p className="text-sm text-red-600">{m.fluid.errors[errors.fluidType.message as FluidError]}</p>
           )}
-          {fluidType === "other" && (
+          {fluidType === 'other' && (
             <input
               type="text"
               placeholder={m.fluid.fluidOtherPlaceholder}
-              {...register("fluidTypeOther")}
+              {...register('fluidTypeOther')}
               className="mt-1 rounded-lg border border-gray-300 px-3 py-2.5 text-base"
             />
           )}
           {errors.fluidTypeOther && (
-            <p className="text-sm text-red-600">
-              {m.fluid.errors[errors.fluidTypeOther.message as FluidError]}
-            </p>
+            <p className="text-sm text-red-600">{m.fluid.errors[errors.fluidTypeOther.message as FluidError]}</p>
           )}
         </div>
 
         <label className="flex flex-col gap-1.5">
-          <span className="text-sm font-medium text-gray-700">
-            {m.common.notes}
-          </span>
+          <span className="text-sm font-medium text-gray-700">{m.common.notes}</span>
           <textarea
-            {...register("notes")}
+            {...register('notes')}
             rows={3}
             className="rounded-lg border border-gray-300 px-3 py-2.5 text-base"
           />
         </label>
 
-        {mutation.isError && (
-          <p className="text-sm font-medium text-red-600">
-            {m.fluid.createFailed}
-          </p>
-        )}
+        {mutation.isError && <p className="text-sm font-medium text-red-600">{m.fluid.createFailed}</p>}
 
         <button
           type="submit"
@@ -278,6 +232,6 @@ export function FluidInjectionNew() {
 }
 
 function toLocalInputValue(date: Date): string {
-  const pad = (n: number) => String(n).padStart(2, "0");
+  const pad = (n: number) => String(n).padStart(2, '0');
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
 }

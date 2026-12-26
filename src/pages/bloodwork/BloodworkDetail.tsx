@@ -1,36 +1,29 @@
-import { useMessages } from "@/i18n/language";
-import { useMemo, useState } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
-import { useQueryClient } from "@tanstack/react-query";
-import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { z } from "zod";
+import { useMessages } from '@/i18n/language';
+import { useMemo, useState } from 'react';
+import { Link, useNavigate, useParams } from 'react-router-dom';
+import { useQueryClient } from '@tanstack/react-query';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { z } from 'zod';
 import {
   getGetApiV1CatCareCatsCatIdBloodworkRecordsQueryKey,
   useGetApiV1CatCareCatsCatIdBloodworkRecords,
   useGetApiV1CatCareCatsCatIdBloodworkRecordsIdHealthAdvice,
   usePatchApiV1CatCareCatsCatIdBloodworkRecordsId,
-} from "@/api/generated/cat-care/cat-care";
-import { patchApiV1CatCareCatsCatIdBloodworkRecordsIdBody } from "@/api/generated-zod/cat-care/cat-care";
-import { HealthAdviceCard } from "@/components/HealthAdviceCard";
-import { RetryButton } from "@/components/RetryState/RetryButton";
-import { useCurrentCat } from "@/hooks/useCurrentCat";
-import { useCurrentUserId } from "@/lib/currentUser";
-import {
-  BIOCHEM_FIELDS,
-  BLOODWORK_FIELDS,
-  CBC_FIELDS,
-  formatBloodworkValue,
-  type BloodworkField,
-} from "@/lib/bloodwork";
-import { formatDateTime } from "@/lib/date";
+} from '@/api/generated/cat-care/cat-care';
+import { patchApiV1CatCareCatsCatIdBloodworkRecordsIdBody } from '@/api/generated-zod/cat-care/cat-care';
+import { HealthAdviceCard } from '@/components/HealthAdviceCard';
+import { RetryButton } from '@/components/RetryState/RetryButton';
+import { useCurrentCat } from '@/hooks/useCurrentCat';
+import { useCurrentUserId } from '@/lib/currentUser';
+import { BIOCHEM_FIELDS, BLOODWORK_FIELDS, CBC_FIELDS, formatBloodworkValue, type BloodworkField } from '@/lib/bloodwork';
+import { formatDateTime } from '@/lib/date';
 
 // 比照票 19 BloodworkNew 的作法:空字串代表沒填,轉成 undefined 避免 z.coerce.number() 把它
 // 強制轉成 0。
 const optionalNumberInput = z.preprocess(
-  (value) =>
-    typeof value === "string" && value.trim() === "" ? undefined : value,
-  z.coerce.number({ invalid_type_error: "enterNumber" }).nullish(),
+  (value) => (typeof value === 'string' && value.trim() === '' ? undefined : value),
+  z.coerce.number({ invalid_type_error: 'enterNumber' }).nullish(),
 );
 
 // 直接複用票 18 orval 產生的 PATCH zod schema 當底稿,只覆寫 34 個數值欄位的輸入轉型
@@ -38,16 +31,12 @@ const optionalNumberInput = z.preprocess(
 // 物件裡保留至少一個明確的 key(而非整個引數都是 Object.fromEntries 的展開)——單純展開會讓
 // TS 把整個 extend 引數推成索引簽名型別,連帶讓 z.infer 之後的 keyof 被拓寬成 `string | number`,
 // 導致 register()/reset() 的呼叫端型別檢查失敗。
-const confirmFormSchema =
-  patchApiV1CatCareCatsCatIdBloodworkRecordsIdBody.extend({
-    status: z.literal("confirmed").optional(),
-    ...Object.fromEntries(
-      [...BIOCHEM_FIELDS, ...CBC_FIELDS].map((field) => [
-        field.key,
-        optionalNumberInput,
-      ]),
-    ),
-  });
+const confirmFormSchema = patchApiV1CatCareCatsCatIdBloodworkRecordsIdBody.extend({
+  status: z.literal('confirmed').optional(),
+  ...Object.fromEntries(
+    [...BIOCHEM_FIELDS, ...CBC_FIELDS].map((field) => [field.key, optionalNumberInput]),
+  ),
+});
 
 type ConfirmFormValues = z.infer<typeof confirmFormSchema>;
 
@@ -65,12 +54,11 @@ export function BloodworkDetail() {
   const queryClient = useQueryClient();
   const { catId, isLoading: isCatLoading } = useCurrentCat();
   const currentUserId = useCurrentUserId();
-  const [mode, setMode] = useState<"readonly" | "edit">("readonly");
+  const [mode, setMode] = useState<'readonly' | 'edit'>('readonly');
 
-  const { data: records, isLoading } =
-    useGetApiV1CatCareCatsCatIdBloodworkRecords(catId ?? "", undefined, {
-      query: { enabled: !!catId },
-    });
+  const { data: records, isLoading } = useGetApiV1CatCareCatsCatIdBloodworkRecords(catId ?? '', undefined, {
+    query: { enabled: !!catId },
+  });
 
   // 票 23:歷史建議查詢——已產生過的建議直接從這支 GET 端點的快取結果顯示,不重新呼叫 eve/Gemini。
   const {
@@ -78,21 +66,13 @@ export function BloodworkDetail() {
     isLoading: isAdviceHistoryLoading,
     isError: isAdviceHistoryError,
     refetch: refetchAdviceHistory,
-  } = useGetApiV1CatCareCatsCatIdBloodworkRecordsIdHealthAdvice(
-    catId ?? "",
-    id ?? "",
-    {
-      query: { enabled: !!catId && !!id },
-    },
-  );
+  } = useGetApiV1CatCareCatsCatIdBloodworkRecordsIdHealthAdvice(catId ?? '', id ?? '', {
+    query: { enabled: !!catId && !!id },
+  });
 
-  const record = useMemo(
-    () => records?.find((item) => item.id === id),
-    [records, id],
-  );
-  const isOwner =
-    !!currentUserId && !!record && record.recordedBy === currentUserId;
-  const isDraft = record?.status === "draft";
+  const record = useMemo(() => records?.find((item) => item.id === id), [records, id]);
+  const isOwner = !!currentUserId && !!record && record.recordedBy === currentUserId;
+  const isDraft = record?.status === 'draft';
 
   const {
     register,
@@ -104,9 +84,7 @@ export function BloodworkDetail() {
       ? (Object.fromEntries(
           BIOCHEM_FIELDS.concat(CBC_FIELDS).map((field) => [
             field.key,
-            (record as unknown as Record<string, number | null | undefined>)[
-              field.key
-            ],
+            (record as unknown as Record<string, number | null | undefined>)[field.key],
           ]),
         ) as ConfirmFormValues)
       : undefined,
@@ -117,19 +95,16 @@ export function BloodworkDetail() {
       onSuccess: () => {
         if (catId) {
           queryClient.invalidateQueries({
-            queryKey:
-              getGetApiV1CatCareCatsCatIdBloodworkRecordsQueryKey(catId),
+            queryKey: getGetApiV1CatCareCatsCatIdBloodworkRecordsQueryKey(catId),
           });
         }
-        setMode("readonly");
+        setMode('readonly');
       },
     },
   });
 
   if (isCatLoading || isLoading) {
-    return (
-      <div className="px-4 py-6 text-sm text-gray-500">{m.common.loading}</div>
-    );
+    return <div className="px-4 py-6 text-sm text-gray-500">{m.common.loading}</div>;
   }
 
   if (!record) {
@@ -143,20 +118,17 @@ export function BloodworkDetail() {
     );
   }
 
-  const fieldMode = isDraft && isOwner ? mode : "readonly";
+  const fieldMode = isDraft && isOwner ? mode : 'readonly';
 
   const onConfirm = handleSubmit((values) => {
     if (!catId || !id) return;
     const fieldValues = Object.fromEntries(
-      BLOODWORK_FIELDS.map((field) => [
-        field.key,
-        values[field.key as keyof ConfirmFormValues],
-      ]),
+      BLOODWORK_FIELDS.map((field) => [field.key, values[field.key as keyof ConfirmFormValues]]),
     );
     confirmMutation.mutate({
       catId,
       id,
-      data: { ...fieldValues, status: "confirmed" },
+      data: { ...fieldValues, status: 'confirmed' },
     });
   });
 
@@ -165,9 +137,7 @@ export function BloodworkDetail() {
       <div className="flex items-center justify-between">
         <div>
           <p className="text-xs text-gray-500">{m.blood.testDate}</p>
-          <p className="text-base text-gray-900">
-            {formatDateTime(record.recordedAt)}
-          </p>
+          <p className="text-base text-gray-900">{formatDateTime(record.recordedAt)}</p>
         </div>
         <div className="flex items-center gap-2">
           {isDraft ? (
@@ -182,10 +152,10 @@ export function BloodworkDetail() {
           {isDraft && isOwner && (
             <button
               type="button"
-              onClick={() => setMode(mode === "readonly" ? "edit" : "readonly")}
+              onClick={() => setMode(mode === 'readonly' ? 'edit' : 'readonly')}
               className="rounded-full border border-gray-300 px-3 py-1.5 text-xs font-medium text-gray-700"
             >
-              {mode === "readonly" ? m.common.edit : m.blood.doneEditing}
+              {mode === 'readonly' ? m.common.edit : m.blood.doneEditing}
             </button>
           )}
         </div>
@@ -209,11 +179,7 @@ export function BloodworkDetail() {
           errors={errors}
         />
 
-        {confirmMutation.isError && (
-          <p className="text-sm font-medium text-red-600">
-            {m.blood.confirmFailed}
-          </p>
-        )}
+        {confirmMutation.isError && <p className="text-sm font-medium text-red-600">{m.blood.confirmFailed}</p>}
 
         {isDraft && isOwner && (
           <button
@@ -221,22 +187,18 @@ export function BloodworkDetail() {
             disabled={confirmMutation.isPending}
             className="min-h-[48px] rounded-full bg-gray-900 text-base font-semibold text-white disabled:opacity-50"
           >
-            {confirmMutation.isPending
-              ? m.blood.sending
-              : m.blood.confirmSubmit}
+            {confirmMutation.isPending ? m.blood.sending : m.blood.confirmSubmit}
           </button>
         )}
       </form>
 
       <div className="flex flex-col gap-3">
         <div className="flex items-center justify-between">
-          <h2 className="text-sm font-medium text-gray-700">
-            {m.blood.advice}
-          </h2>
+          <h2 className="text-sm font-medium text-gray-700">{m.blood.advice}</h2>
           <button
             type="button"
             onClick={() =>
-              navigate("/bloodwork/health-advice", {
+              navigate('/bloodwork/health-advice', {
                 state: { bloodworkRecordIds: [id] },
               })
             }
@@ -246,29 +208,19 @@ export function BloodworkDetail() {
           </button>
         </div>
 
-        {isAdviceHistoryLoading && (
-          <p className="text-sm text-gray-400">{m.blood.adviceLoading}</p>
-        )}
+        {isAdviceHistoryLoading && <p className="text-sm text-gray-400">{m.blood.adviceLoading}</p>}
 
         {isAdviceHistoryError && (
           <div className="flex items-center gap-2">
-            <p className="text-sm font-medium text-red-600">
-              {m.blood.adviceLoadFailed}
-            </p>
+            <p className="text-sm font-medium text-red-600">{m.blood.adviceLoadFailed}</p>
             <RetryButton onRetry={() => refetchAdviceHistory()} />
           </div>
         )}
 
-        {adviceHistory?.length === 0 && (
-          <p className="text-sm text-gray-400">{m.blood.noAdvice}</p>
-        )}
+        {adviceHistory?.length === 0 && <p className="text-sm text-gray-400">{m.blood.noAdvice}</p>}
 
         {adviceHistory?.map((item) => (
-          <HealthAdviceCard
-            key={item.id}
-            advice={item.advice}
-            createdAt={item.createdAt}
-          />
+          <HealthAdviceCard key={item.id} advice={item.advice} createdAt={item.createdAt} />
         ))}
       </div>
     </div>
@@ -286,27 +238,22 @@ function FieldGroup({
   title: string;
   fields: BloodworkField[];
   record: Record<string, unknown>;
-  mode: "readonly" | "edit";
-  register: ReturnType<typeof useForm<ConfirmFormValues>>["register"];
-  errors: ReturnType<typeof useForm<ConfirmFormValues>>["formState"]["errors"];
+  mode: 'readonly' | 'edit';
+  register: ReturnType<typeof useForm<ConfirmFormValues>>['register'];
+  errors: ReturnType<typeof useForm<ConfirmFormValues>>['formState']['errors'];
 }) {
   const m = useMessages();
   return (
     <div className="overflow-hidden rounded-xl border border-gray-100">
-      <div className="bg-gray-50 px-4 py-3 text-sm font-medium text-gray-700">
-        {title}
-      </div>
+      <div className="bg-gray-50 px-4 py-3 text-sm font-medium text-gray-700">{title}</div>
       <div className="flex flex-col divide-y divide-gray-50">
         {fields.map((field) => (
           <div key={field.key} className="flex flex-col gap-1 px-4 py-2.5">
             <div className="flex items-center justify-between gap-3">
-              <span className="text-sm text-gray-600">{field.label}</span>
-              {mode === "readonly" ? (
+              <span className="text-sm text-gray-600">{m.blood.fields[field.key]}</span>
+              {mode === 'readonly' ? (
                 <span className="text-sm font-medium text-gray-900">
-                  {formatBloodworkValue(
-                    record[field.key] as number | null | undefined,
-                    field.unit,
-                  )}
+                  {formatBloodworkValue(record[field.key] as number | null | undefined, field.unit)}
                 </span>
               ) : (
                 <div className="flex items-center gap-2">
@@ -318,18 +265,13 @@ function FieldGroup({
                     {...register(field.key as keyof ConfirmFormValues)}
                     className="w-24 rounded-lg border border-gray-300 px-2 py-1 text-right text-sm"
                   />
-                  {field.unit && (
-                    <span className="text-xs text-gray-400">{field.unit}</span>
-                  )}
+                  {field.unit && <span className="text-xs text-gray-400">{field.unit}</span>}
                 </div>
               )}
             </div>
-            {mode === "edit" &&
-              errors[field.key as keyof ConfirmFormValues] && (
-                <p className="text-right text-xs text-red-600">
-                  {m.blood.enterNumber}
-                </p>
-              )}
+            {mode === 'edit' && errors[field.key as keyof ConfirmFormValues] && (
+              <p className="text-right text-xs text-red-600">{m.blood.enterNumber}</p>
+            )}
           </div>
         ))}
       </div>

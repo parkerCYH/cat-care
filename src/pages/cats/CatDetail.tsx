@@ -1,19 +1,19 @@
-import { useMessages } from "@/i18n/language";
-import { useState } from "react";
-import { Link, Navigate, useNavigate, useParams } from "react-router-dom";
+import { useMessages } from '@/i18n/language';
+import { useState } from 'react';
+import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 import {
   useDeleteApiV1CatCareCatsCatId,
   useDeleteApiV1CatCareCatsCatIdPlayersMe,
   useGetApiV1CatCareCatsCatId,
   useGetApiV1CatCareCatsCatIdPlayers,
-} from "@/api/generated/cat-care/cat-care";
-import type { DeleteApiV1CatCareCatsCatIdPlayersMe409 } from "@/api/generated/model";
-import { useQueryClient } from "@tanstack/react-query";
-import { ConfirmDialog } from "@/components/ConfirmDialog";
-import { LeaveConfirmDialog } from "./LeaveConfirmDialog";
-import { RetryButton } from "@/components/RetryState/RetryButton";
-import { useCurrentUserId } from "@/lib/currentUser";
-import type { AxiosError } from "axios";
+} from '@/api/generated/cat-care/cat-care';
+import type { DeleteApiV1CatCareCatsCatIdPlayersMe409 } from '@/api/generated/model';
+import { useQueryClient } from '@tanstack/react-query';
+import { ConfirmDialog } from '@/components/ConfirmDialog';
+import { LeaveConfirmDialog } from './LeaveConfirmDialog';
+import { RetryButton } from '@/components/RetryState/RetryButton';
+import { useCurrentUserId } from '@/lib/currentUser';
+import type { AxiosError } from 'axios';
 
 /**
  * `/cats/:id` — cat detail (issue #9 resolution): read-only basic info + "編輯基本資料"
@@ -21,17 +21,16 @@ import type { AxiosError } from "axios";
  * leave actions.
  */
 const LEAVE_ERROR_KEYS = {
-  chip_holder: "chipHolderError",
-  would_orphan: "orphanError",
+  chip_holder: 'chipHolderError',
+  would_orphan: 'orphanError',
 } as const;
 
-type LeaveError =
-  (typeof LEAVE_ERROR_KEYS)[keyof typeof LEAVE_ERROR_KEYS] | "leaveFailed";
+type LeaveError = (typeof LEAVE_ERROR_KEYS)[keyof typeof LEAVE_ERROR_KEYS] | 'leaveFailed';
 
 export function CatDetail() {
   const m = useMessages();
   const { id } = useParams<{ id: string }>();
-  const catId = id ?? "";
+  const catId = id ?? '';
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const currentPlayerId = useCurrentUserId();
@@ -56,7 +55,7 @@ export function CatDetail() {
         onSuccess: () => {
           setArchiveOpen(false);
           queryClient.invalidateQueries();
-          navigate("/cats", { replace: true });
+          navigate('/cats', { replace: true });
         },
       },
     );
@@ -70,16 +69,12 @@ export function CatDetail() {
         onSuccess: () => {
           setLeaveOpen(false);
           queryClient.invalidateQueries();
-          navigate("/cats", { replace: true });
+          navigate('/cats', { replace: true });
         },
         onError: (error) => {
-          const axiosError =
-            error as AxiosError<DeleteApiV1CatCareCatsCatIdPlayersMe409>;
+          const axiosError = error as AxiosError<DeleteApiV1CatCareCatsCatIdPlayersMe409>;
           const code = axiosError.response?.data?.error;
-          setLeaveError(
-            LEAVE_ERROR_KEYS[code as keyof typeof LEAVE_ERROR_KEYS] ??
-              "leaveFailed",
-          );
+          setLeaveError(LEAVE_ERROR_KEYS[code as keyof typeof LEAVE_ERROR_KEYS] ?? 'leaveFailed');
         },
       },
     );
@@ -91,11 +86,7 @@ export function CatDetail() {
   };
 
   if (catQuery.isLoading) {
-    return (
-      <p className="px-4 py-8 text-center text-sm text-gray-500">
-        {m.cats.loading}
-      </p>
-    );
+    return <p className="px-4 py-8 text-center text-sm text-gray-500">{m.cats.loading}</p>;
   }
 
   // Issue #10 resolution: "貓咪已被刪除(封存)或不存在:/cats/:id 一律導回 /cats,不區分
@@ -110,10 +101,7 @@ export function CatDetail() {
       <div className="rounded-xl border border-gray-100 bg-white p-4 shadow-sm">
         <div className="flex items-start justify-between">
           <h1 className="text-lg font-semibold text-gray-900">{cat.name}</h1>
-          <Link
-            to={`/cats/${catId}/edit`}
-            className="text-sm font-medium text-gray-600 underline"
-          >
+          <Link to={`/cats/${catId}/edit`} className="text-sm font-medium text-gray-600 underline">
             {m.cats.editBasics}
           </Link>
         </div>
@@ -131,9 +119,7 @@ export function CatDetail() {
 
       <div className="mt-6">
         <div className="mb-2 flex items-center justify-between">
-          <h2 className="text-sm font-semibold text-gray-900">
-            {m.cats.caregivers}
-          </h2>
+          <h2 className="text-sm font-semibold text-gray-900">{m.cats.caregivers}</h2>
           <Link
             to={`/cats/${catId}/invite`}
             className="rounded-full bg-gray-900 px-3 py-1.5 text-sm font-medium text-white"
@@ -142,19 +128,12 @@ export function CatDetail() {
           </Link>
         </div>
 
-        {playersQuery.isLoading && (
-          <p className="text-sm text-gray-500">{m.cats.loading}</p>
-        )}
+        {playersQuery.isLoading && <p className="text-sm text-gray-500">{m.cats.loading}</p>}
 
         {playersQuery.isError && (
           <div className="flex items-center gap-2">
-            <p className="text-sm font-medium text-red-600">
-              {m.cats.membersFailed}
-            </p>
-            <RetryButton
-              onRetry={() => playersQuery.refetch()}
-              isPending={playersQuery.isFetching}
-            />
+            <p className="text-sm font-medium text-red-600">{m.cats.membersFailed}</p>
+            <RetryButton onRetry={() => playersQuery.refetch()} isPending={playersQuery.isFetching} />
           </div>
         )}
 
@@ -170,23 +149,15 @@ export function CatDetail() {
                 >
                   <div className="flex-1 min-w-0">
                     <div className="flex flex-wrap items-center gap-1.5">
-                      <span className="truncate text-sm font-medium text-gray-900">
-                        {player.name}
-                      </span>
-                      {isMe && (
-                        <span className="text-xs text-gray-400">
-                          {m.cats.you}
-                        </span>
-                      )}
+                      <span className="truncate text-sm font-medium text-gray-900">{player.name}</span>
+                      {isMe && <span className="text-xs text-gray-400">{m.cats.you}</span>}
                       {isChipPlayer && (
                         <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-700">
                           {m.cats.chipHolder}
                         </span>
                       )}
                     </div>
-                    <p className="truncate text-xs text-gray-500">
-                      {player.email}
-                    </p>
+                    <p className="truncate text-xs text-gray-500">{player.email}</p>
                   </div>
                   {isMe && (
                     <button
@@ -219,9 +190,7 @@ export function CatDetail() {
         title={m.cats.deleteCat}
         description={m.cats.deleteDescription(cat.name)}
         danger
-        confirmLabel={
-          archiveMutation.isPending ? m.cats.processing : m.cats.confirmDelete
-        }
+        confirmLabel={archiveMutation.isPending ? m.cats.processing : m.cats.confirmDelete}
         onConfirm={handleArchiveConfirm}
         onCancel={() => setArchiveOpen(false)}
       />

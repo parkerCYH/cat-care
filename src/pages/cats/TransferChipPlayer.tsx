@@ -1,17 +1,15 @@
-import { useMessages } from "@/i18n/language";
-import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { useNavigate, useParams } from "react-router-dom";
-import { useQueryClient } from "@tanstack/react-query";
+import { useMessages } from '@/i18n/language';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { useNavigate, useParams } from 'react-router-dom';
+import { useQueryClient } from '@tanstack/react-query';
 import {
   useGetApiV1CatCareCatsCatIdPlayers,
   usePutApiV1CatCareCatsCatIdChipPlayer,
-} from "@/api/generated/cat-care/cat-care";
-import { putApiV1CatCareCatsCatIdChipPlayerBody } from "@/api/generated-zod/cat-care/cat-care";
-import type {
-  PutApiV1CatCareCatsCatIdChipPlayerBody,
-} from "@/api/generated/model";
-import { RetryButton } from "@/components/RetryState/RetryButton";
+} from '@/api/generated/cat-care/cat-care';
+import { putApiV1CatCareCatsCatIdChipPlayerBody } from '@/api/generated-zod/cat-care/cat-care';
+import type { PutApiV1CatCareCatsCatIdChipPlayerBody } from '@/api/generated/model';
+import { RetryButton } from '@/components/RetryState/RetryButton';
 
 /**
  * `/cats/:id/transfer-chip` — standalone route, not a dialog (issue #9 resolution: this
@@ -22,7 +20,7 @@ import { RetryButton } from "@/components/RetryState/RetryButton";
 export function TransferChipPlayer() {
   const m = useMessages();
   const { id } = useParams<{ id: string }>();
-  const catId = id ?? "";
+  const catId = id ?? '';
   const navigate = useNavigate();
   const queryClient = useQueryClient();
 
@@ -49,7 +47,7 @@ export function TransferChipPlayer() {
           navigate(`/cats/${catId}`, { replace: true });
         },
         onError: () => {
-          setError("email", { type: "manual" });
+          setError('email', { type: 'manual' });
         },
       },
     );
@@ -57,38 +55,26 @@ export function TransferChipPlayer() {
 
   return (
     <div className="px-4 py-6">
-      <h1 className="mb-4 text-lg font-semibold text-gray-900">
-        {m.cats.transferTitle}
-      </h1>
+      <h1 className="mb-4 text-lg font-semibold text-gray-900">{m.cats.transferTitle}</h1>
 
-      {playersQuery.isLoading && (
-        <p className="text-sm text-gray-500">{m.cats.loading}</p>
-      )}
+      {playersQuery.isLoading && <p className="text-sm text-gray-500">{m.cats.loading}</p>}
 
       {playersQuery.isError && (
         <div className="flex items-center gap-2">
-          <p className="text-sm font-medium text-red-600">
-            {m.cats.membersFailed}
-          </p>
-          <RetryButton
-            onRetry={() => playersQuery.refetch()}
-            isPending={playersQuery.isFetching}
-          />
+          <p className="text-sm font-medium text-red-600">{m.cats.membersFailed}</p>
+          <RetryButton onRetry={() => playersQuery.refetch()} isPending={playersQuery.isFetching} />
         </div>
       )}
 
       {!playersQuery.isLoading && !playersQuery.isError && (
         <form onSubmit={onSubmit} className="flex flex-col gap-4">
           <div>
-            <label
-              htmlFor="email"
-              className="mb-1 block text-sm font-medium text-gray-700"
-            >
+            <label htmlFor="email" className="mb-1 block text-sm font-medium text-gray-700">
               {m.cats.newHolder}
             </label>
             <select
               id="email"
-              {...register("email")}
+              {...register('email')}
               defaultValue=""
               className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm"
             >
@@ -103,9 +89,7 @@ export function TransferChipPlayer() {
             </select>
             {errors.email && (
               <p className="mt-1 text-sm text-red-600">
-                {errors.email.type === "manual"
-                  ? m.cats.transferFailed
-                  : m.cats.chooseMember}
+                {errors.email.type === 'manual' ? m.cats.transferFailed : m.cats.chooseMember}
               </p>
             )}
           </div>
