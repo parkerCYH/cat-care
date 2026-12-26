@@ -8,7 +8,8 @@ import { CATS_CACHE_NAME } from './src/lib/catsCacheName';
 // https://vite.dev/config/
 export default defineConfig(({ mode }) => ({
   plugins: [
-    mode === 'mockup' ? serveMockup() : forbidMockupInBuild(),
+    mode === 'mockup' && serveMockup(),
+    forbidMockupInBuild(),
     react(),
     {
       name: 'write-version-json',
