@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import type { Page } from '@playwright/test';
+import type { Page, Request } from '@playwright/test';
 import { test, expect, type HousePlayerSession } from './support/fixtures';
 import { apiRequest, createBowel, createCat } from './support/api';
 
@@ -47,6 +47,35 @@ async function seed(session: HousePlayerSession) {
   }
   await post('vomit-records', { recordedAt: at('2026-11-15'), vomitType: 'hairball' });
   return cat;
+}
+
+async function trackTimeline(page: Page) {
+  const calls: string[] = [];
+  const log: string[] = [];
+  const startedAt = Date.now();
+  let loads = 0;
+  const note = (line: string) => log.push(`${Date.now() - startedAt}ms ${line}`);
+  const noteApi = (request: Request, event: string) => {
+    const { pathname, search } = new URL(request.url());
+    if (pathname.startsWith('/api/')) note(`${event} ${request.method()} ${pathname}${search}`);
+  };
+  page.on('request', (request) => noteApi(request, '送出'));
+  page.on('response', (response) => noteApi(response.request(), `回應 ${response.status()}`));
+  page.on('requestfailed', (request) => noteApi(request, `失敗 ${request.failure()?.errorText}`));
+  page.on('requestfinished', (request) => {
+    noteApi(request, '完成');
+    const url = new URL(request.url());
+    if (request.method() === 'GET' && url.pathname.endsWith('/timeline')) calls.push(url.search);
+  });
+  page.on('domcontentloaded', () => note(`頁面載入第 ${++loads} 次`));
+  page.on('console', (message) => note(`console.${message.type()} ${message.text()}`));
+  page.on('pageerror', (error) => note(`pageerror ${error.message}`));
+  await page.addInitScript(() => {
+    for (const type of ['online', 'offline']) {
+      window.addEventListener(type, () => console.info(`window ${type}`));
+    }
+  });
+  return { calls, report: () => `頁面載入 ${loads} 次\n${log.join('\n')}` };
 }
 
 async function open(page: Page, path: string) {
@@ -263,20 +292,16 @@ test.describe('歷史頁看法驗收:觸控裝置', () => {
   for (const view of ['chart', 'calendar']) {
     test(`${view} 顯示一段期間只呼叫一次 timeline`, async ({ signedInPage: page, session }) => {
       await seed(session);
-      const calls: string[] = [];
-      page.on('requestfinished', (request) => {
-        const url = new URL(request.url());
-        if (request.method() === 'GET' && url.pathname.endsWith('/timeline')) calls.push(url.search);
-      });
+      const { calls, report } = await trackTimeline(page);
       await open(page, `/history?view=${view}`);
       await expect(records(page)).toHaveCount(5);
       await page.waitForLoadState('networkidle');
-      expect(calls).toHaveLength(1);
+      expect(calls, report()).toHaveLength(1);
       if (view === 'calendar') {
         await button(page, '上個月').click();
         await expect(calendarDay(page, '2026-11-15').locator('[data-type]')).toHaveCount(1);
         await page.waitForLoadState('networkidle');
-        expect(calls).toHaveLength(2);
+        expect(calls, report()).toHaveLength(2);
       }
     });
   }
@@ -346,21 +371,17 @@ test.describe('歷史頁看法驗收:觸控裝置', () => {
   }) => {
     const cat = await seed(session);
     await createBowel(session, cat.id, { recordedAt: at('2025-06-01'), isAbnormal: false });
-    const calls: string[] = [];
-    page.on('requestfinished', (request) => {
-      const url = new URL(request.url());
-      if (request.method() === 'GET' && url.pathname.endsWith('/timeline')) calls.push(url.search);
-    });
+    const { calls, report } = await trackTimeline(page);
     await open(page, '/history?view=chart');
     await expect(records(page)).toHaveCount(5);
     await button(page, '1 年').click();
     await expect(range(page)).toHaveText('2025-12-22 至 2026-12-21');
     await page.waitForLoadState('networkidle');
-    expect(calls).toHaveLength(1);
+    expect(calls, report()).toHaveLength(1);
     await drag(page, 0.2, 0.9);
     await expect(dot(page, 'bowel', '2025-06-01')).toHaveCount(1);
     await page.waitForLoadState('networkidle');
-    expect(calls).toHaveLength(2);
+    expect(calls, report()).toHaveLength(2);
     expect(new URL(page.url()).searchParams.get('span')).toBe('365');
   });
 
