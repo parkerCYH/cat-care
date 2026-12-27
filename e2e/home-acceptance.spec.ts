@@ -243,14 +243,16 @@ test.describe('首頁驗收', () => {
     }
     await page.goto('/');
     await expect(page.getByText('載入失敗')).toBeVisible();
+    await page.getByRole('link', { name: '看全部歷史' }).click();
+    await expect(page).toHaveURL(/\/history$/);
+    await page.goto('/');
+    await expect(page.getByText('載入失敗')).toBeVisible();
     await page.unroute(timelinePattern);
     await page.getByRole('button', { name: '點擊重試' }).click();
     await expect(rows(page)).toContainText(['偏軟']);
-    await page.getByRole('link', { name: '看全部歷史' }).click();
-    await expect(page).toHaveURL(/\/history$/);
   });
 
-  test('390px 寬、長文字紀錄下沒有橫向捲動,按鈕排成 2 排各 3 顆', async ({
+  test('390px 寬、長文字紀錄下沒有橫向捲動,按鈕排成 2 排各 3 顆、各自進到記錄頁', async ({
     signedInPage: page,
     session,
   }) => {
@@ -282,9 +284,6 @@ test.describe('首頁驗收', () => {
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth),
     ).toBeLessThanOrEqual(0);
-    expect(
-      await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
-    ).toBe(true);
 
     for (const [name, path] of actions) {
       await page.goto('/');
