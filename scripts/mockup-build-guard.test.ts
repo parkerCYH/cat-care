@@ -90,7 +90,7 @@ describe("正式 build 與 mockup 的界線", { timeout: 180_000 }, () => {
     });
 
     it("假資料的欄位型別錯了,npm run build 失敗", async () => {
-        edit("mockup/fixtures.ts", (source) => source.replace("weightGrams: 4200", "weightGrams: '4200'"));
+        edit("mockup/fixtures.ts", (source) => source.replace("image: null", "image: 4200"));
 
         const { status, output } = await run("npm run build");
 
@@ -99,7 +99,7 @@ describe("正式 build 與 mockup 的界線", { timeout: 180_000 }, () => {
     });
 
     it.each([
-        ["假資料", "import { cats } from '../mockup/fixtures';\nconsole.log(cats);\n", "mockup/fixtures.ts"],
+        ["假資料", "import { session } from '../mockup/fixtures';\nconsole.log(session);\n", "mockup/fixtures.ts"],
         ["MSW", "import { http } from 'msw';\nconsole.log(http);\n", "node_modules/msw/"],
     ])("正式程式 import %s,build 失敗", async (_name, addition, leaked) => {
         edit("src/main.tsx", (source) => addition + source);

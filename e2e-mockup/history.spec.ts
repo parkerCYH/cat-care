@@ -13,8 +13,11 @@ test('首頁與歷史頁不用後端與登入就打得開', async ({ page }) => 
 
 test('正常情境列出紀錄', async ({ page }) => {
   await page.goto('/history?scenario=normal');
-  await expect(rows(page)).toHaveCount(8);
-  await expect(page.getByText('沒有更早的紀錄')).toBeVisible();
+  await expect(async () => {
+    await rows(page).last().scrollIntoViewIfNeeded();
+    await expect(page.getByText('沒有更早的紀錄')).toBeVisible({ timeout: 1_000 });
+  }).toPass({ timeout: 15_000 });
+  await expect(rows(page)).toHaveCount(11);
 });
 
 for (const [scenario, text] of [
@@ -41,10 +44,10 @@ test('沒有假資料的請求顯示是哪一支', async ({ page }) => {
   await page.goto('/history');
   await expect(page.getByRole('heading', { name: '歷史紀錄' })).toBeVisible();
   const status = await page.evaluate(
-    async () => (await fetch('/api/v1/cat-care/cats/mockup-cat/players')).status,
+    async () => (await fetch('/api/v1/cat-care/cats/demo-cat/players')).status,
   );
   expect(status).toBe(501);
   await expect(page.getByRole('alert')).toContainText(
-    '沒有假資料: GET /api/v1/cat-care/cats/mockup-cat/players',
+    '沒有假資料: GET /api/v1/cat-care/cats/demo-cat/players',
   );
 });

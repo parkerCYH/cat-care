@@ -168,9 +168,12 @@ URL parameters (kept in the tab's sessionStorage, so they survive page changes):
 The APIs with fake data are sign-in state, the cat list and the timeline. Any other request gets
 a 501, the screen shows which one it was at the top, and nothing is forwarded to a real backend.
 
-**Adding fake data for a new page:** write the data in `mockup/fixtures.ts` using the types in
-`src/api/generated/model`, and add a handler to `mockup/handlers.ts` (before the final `/api/*`
-one). If the backend format changes and the client is regenerated, fake data that no longer
+The cats and records are the guest mode demo data (`src/guest/data.ts`), served through the guest
+adapter (`src/guest/adapter.ts`) by `mockup/fixtures.ts`.
+
+**Adding fake data for a new page:** add a handler to `mockup/handlers.ts` (before the final
+`/api/*` one) that returns `readDemo(request.url)`; a new record format is changed in
+`src/guest/` only. If the backend format changes and the client is regenerated, fake data that no longer
 matches makes `npm run build` fail.
 
 **Trying out a screen that is not settled:** the real page keeps only a slot
@@ -192,5 +195,5 @@ server/    Hono app: modules (auth, cat-care, ai) and shared code
 drizzle/   database migrations
 src/       React app: pages, components, routes, generated API client
 e2e/       Playwright tests
-mockup/    fake data and drafts for mockup mode
+mockup/    request handlers and drafts for mockup mode
 ```
