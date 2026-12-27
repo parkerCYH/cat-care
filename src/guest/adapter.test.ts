@@ -1,0 +1,61 @@
+import axios from 'axios';
+import { describe, expect, it, vi } from 'vitest';
+import { createGuestAdapter } from './adapter';
+import { createGuestStore } from './store';
+
+vi.mock('@/i18n/language', () => ({ getMessages: () => ({}) }));
+
+const CAT = '/api/v1/cat-care/cats/demo-cat';
+
+function setup() {
+  const values = new Map<string, string>();
+  const store = createGuestStore(() => ({
+    getItem: (key: string) => values.get(key) ?? null,
+    setItem: (key: string, value: string) => void values.set(key, value),
+    removeItem: (key: string) => void values.delete(key),
+  }));
+  let language: 'zh' | 'en' = 'zh';
+  const client = axios.create({ adapter: createGuestAdapter(store, () => language) });
+  return { client, store, useEnglish: () => (language = 'en') };
+}
+
+describe('guest adapter', () => {
+  it.each([
+    ['bowel-movements', { stoolType: 'normal' }],
+    ['weight-records', { weightGrams: 4000 }],
+    ['vomit-records', { vomitType: 'food' }],
+    ['fluid-injections', { site: 'nape', volumeMl: 80, fluidType: 'lactatedRingers' }],
+    ['bloodwork-records', { glu: 100 }],
+  ])('creates, updates and deletes %s', async (resource, body) => {
+    const { client } = setup();
+    const url = `${CAT}/${resource}`;
+    const before = (await client.get(url)).data.length;
+    const { data: created } = await client.post(url, body);
+    expect((await client.get(url)).data).toHaveLength(before + 1);
+    const { data: updated } = await client.patch(`${url}/${created.id}`, body);
+    expect(updated).toMatchObject(body);
+    await client.delete(`${url}/${created.id}`);
+    expect((await client.get(url)).data).toHaveLength(before);
+  });
+
+  it('keeps both languages when a demo text is saved unchanged', async () => {
+    const { client, useEnglish } = setup();
+    const { data: cat } = await client.get(CAT);
+    await client.patch(CAT, { name: cat.name });
+    useEnglish();
+    expect((await client.get(CAT)).data.name).not.toBe(cat.name);
+  });
+
+  it('pages the timeline by date', async () => {
+    const { client } = setup();
+    const from = new Date(Date.now() - 10 * 86_400_000).toISOString().slice(0, 10);
+    const { data } = await client.get(`${CAT}/timeline`, { params: { from } });
+    expect(data.items.length).toBeGreaterThan(0);
+    expect(data.previousDate < from).toBe(true);
+  });
+
+  it('rejects endpoints it does not serve', async () => {
+    const { client } = setup();
+    await expect(client.post(`${CAT}/players`, {})).rejects.toMatchObject({ response: { status: 501 } });
+  });
+});
