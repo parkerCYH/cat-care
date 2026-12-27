@@ -24,6 +24,7 @@ const zh = {
       measuredAtRequired: "請選擇量測時間",
       weightRequired: "請輸入體重",
       weightPositive: "體重需大於 0",
+      weightDecimals: "體重最多兩位小數",
     },
   },
 };
@@ -54,6 +55,7 @@ const en: typeof zh = {
       measuredAtRequired: "Please choose when it was measured",
       weightRequired: "Please enter the weight",
       weightPositive: "Weight must be greater than 0",
+      weightDecimals: "Weight can have at most two decimal places",
     },
   },
 };

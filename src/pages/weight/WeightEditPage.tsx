@@ -32,7 +32,8 @@ const editSchema = z.object({
   measuredAt: z.string().min(1, 'measuredAtRequired' satisfies WeightError),
   weightKg: z.coerce
     .number()
-    .gt(patchApiV1CatCareCatsCatIdWeightRecordsIdBodyWeightGramsMin / 1000, 'weightPositive' satisfies WeightError),
+    .gt(patchApiV1CatCareCatsCatIdWeightRecordsIdBodyWeightGramsMin / 1000, 'weightPositive' satisfies WeightError)
+    .multipleOf(0.01, 'weightDecimals' satisfies WeightError),
   method: z.enum(['catScale', 'holdAndSubtract', 'other']),
   notes: z.string().optional(),
 });

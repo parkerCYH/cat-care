@@ -21,7 +21,8 @@ import { WEIGHT_METHOD_OPTIONS, WEIGHT_METHOD_STORAGE_KEY } from '@/lib/weightMe
 // generated schema to a different unit.
 const weightFormSchema = z.object({
   measuredAt: z.string().min(1, 'timeRequired' satisfies WeightError),
-  weightKg: z.coerce.number({ invalid_type_error: 'weightRequired' satisfies WeightError }).positive('weightPositive' satisfies WeightError),
+  weightKg: z.coerce.number({ invalid_type_error: 'weightRequired' satisfies WeightError }).positive('weightPositive' satisfies WeightError)
+    .multipleOf(0.01, 'weightDecimals' satisfies WeightError),
   // The <select> can only ever submit a string — '' is the "未指定" option — so this stays
   // untransformed here and gets mapped to the API's optional method field in onSubmit.
   method: z.enum(['catScale', 'holdAndSubtract', 'other', '']).optional(),

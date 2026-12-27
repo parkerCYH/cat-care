@@ -1,6 +1,7 @@
 import { test, expect } from './support/fixtures';
 import { createBloodwork, createCat, createFluid, createVomit, createWeight } from './support/api';
 import { expectEnglish } from './support/chinese';
+import { switchToEnglish } from './support/language';
 
 test.describe('英文畫面:沒登入', () => {
   test.use({ locale: 'en-US' });
@@ -153,9 +154,7 @@ test.describe('瀏覽器是中文、App 選英文', () => {
   test('邀請頁 email 格式錯誤顯示英文訊息', async ({ signedInPage: page, session }) => {
     const cat = await createCat(session, 'Mimi');
     await page.goto('/');
-    await page.getByRole('button', { name: '開啟選單' }).click();
-    await page.getByRole('button', { name: '系統設定' }).click();
-    await page.getByRole('button', { name: 'English' }).click();
+    await switchToEnglish(page);
     await page.goto(`/cats/${cat.id}/invite`);
     await page.getByLabel('Email').fill('not-an-email');
     await page.getByRole('button', { name: 'Send invite' }).click();
@@ -167,9 +166,7 @@ test.describe('瀏覽器是中文、App 選英文', () => {
     const fluid = await createFluid(session, cat.id, { site: 'other', siteOther: 'back', fluidType: 'other', fluidTypeOther: 'saline', volumeMl: 100 });
     const weight = await createWeight(session, cat.id, 4200, 'ok');
     await page.goto('/');
-    await page.getByRole('button', { name: '開啟選單' }).click();
-    await page.getByRole('button', { name: '系統設定' }).click();
-    await page.getByRole('button', { name: 'English' }).click();
+    await switchToEnglish(page);
 
     for (const path of ['/fluid-injection/new', `/fluid-injection/${fluid.id}/edit`]) {
       await page.goto(path);
@@ -182,7 +179,8 @@ test.describe('瀏覽器是中文、App 選英文', () => {
       await page.goto(path);
       await page.locator('input[type="number"]').fill('4.255');
       await page.locator('button[type="submit"]').click();
-      await expect(page).not.toHaveURL(new RegExp(`${path}$`));
+      await expect(page.getByText('Weight can have at most two decimal places')).toBeVisible();
+      await expect(page).toHaveURL(new RegExp(`${path}$`));
     }
   });
 });

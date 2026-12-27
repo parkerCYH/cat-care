@@ -1,12 +1,7 @@
-import type { Page } from '@playwright/test';
 import { test, expect, signInContextWith } from './support/fixtures';
 import { createBowel, createCat, createFluid, createWeight } from './support/api';
 import { visibleChinese } from './support/chinese';
-
-async function openSettings(page: Page, menu: string, settings: string) {
-  await page.getByRole('button', { name: menu }).click();
-  await page.getByRole('button', { name: settings }).click();
-}
+import { openSettings } from './support/language';
 
 test.describe('系統語言是英文', () => {
   test.use({ locale: 'en-US' });
@@ -46,7 +41,7 @@ test('在 App 裡登出再登入,選過的語言還在', async ({ context, signe
   await page.getByRole('button', { name: 'Sign out' }).click();
   await expect(page.getByRole('button', { name: 'Sign in with Google' })).toBeVisible();
 
-  await signInContextWith(context, await createPlayer().then(({ cookie, playerId }) => ({ cookie, playerId })));
+  await signInContextWith(context, await createPlayer());
   await page.goto('/');
   await expect(page.getByRole('button', { name: 'Open menu' })).toBeVisible();
 });
