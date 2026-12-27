@@ -9,7 +9,7 @@
     "test:mockup": "playwright test -c playwright.mockup.config.ts",
     "build": "tsc -b && vite build",
     "lint": "eslint .",
-    "verify": "npm run lint && npm run build && vitest run --config vitest.api.config.ts server/shared/vercel-entry.test.ts server/shared/error-scrub.test.ts server/shared/module-boundary.scan.test.ts server/shared/local-database-guard.test.ts server/shared/test-run-lock.test.ts server/shared/db.test.ts",
+    "verify": "npm run lint && npm run build && vitest run --config vitest.api.config.ts server/shared/vercel-entry.test.ts server/shared/error-scrub.test.ts server/shared/module-boundary.scan.test.ts server/shared/local-database-guard.test.ts server/shared/test-run-lock.test.ts server/shared/db.test.ts src/i18n/messages.test.ts",
     "preview": "vite preview",
     "api:codegen": "orval --config orval.config.ts",
     "test:e2e": "playwright test",
