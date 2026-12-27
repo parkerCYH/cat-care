@@ -1,9 +1,15 @@
 import { useMessages } from '@/i18n/language';
 import { useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { useGetApiV1CatCareCatsCatIdConversationsIdMessages } from '@/api/generated/cat-care/cat-care';
+import { useQueryClient } from '@tanstack/react-query';
+import {
+  getGetApiV1CatCareCatsCatIdConversationsIdMessagesQueryKey,
+  useGetApiV1CatCareCatsCatIdConversationsIdMessages,
+} from '@/api/generated/cat-care/cat-care';
+import { GuestChatQuestions } from '@/components/GuestOnly';
 import { RetryButton } from '@/components/RetryState/RetryButton';
 import { chatStreamErrorText, streamChatMessage, type ChatStreamError } from '@/lib/chatStream';
+import { isGuestMode } from '@/lib/guestMode';
 
 interface DisplayMessage {
   id: string;
@@ -68,6 +74,7 @@ function ChatConversationView({
 }) {
   const m = useMessages();
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const [messages, setMessages] = useState<DisplayMessage[]>(initialMessages);
   const [draft, setDraft] = useState('');
   const [isSending, setIsSending] = useState(false);
@@ -75,9 +82,11 @@ function ChatConversationView({
   const [lastFailedContent, setLastFailedContent] = useState<string | null>(null);
   const scrolledMessagesRef = useRef<DisplayMessage[] | null>(null);
 
+  const shownMessages = isGuestMode ? initialMessages : messages;
+
   function bottomRef(node: HTMLDivElement | null) {
-    if (!node || scrolledMessagesRef.current === messages) return;
-    scrolledMessagesRef.current = messages;
+    if (!node || scrolledMessagesRef.current === shownMessages) return;
+    scrolledMessagesRef.current = shownMessages;
     node.scrollIntoView({ block: 'end' });
   }
 
@@ -123,7 +132,7 @@ function ChatConversationView({
     if (lastFailedContent) void sendContent(lastFailedContent);
   }
 
-  const lastMessageId = messages[messages.length - 1]?.id;
+  const lastMessageId = shownMessages[shownMessages.length - 1]?.id;
 
   return (
     <div className="fixed inset-0 z-40 flex flex-col bg-white">
@@ -141,7 +150,7 @@ function ChatConversationView({
 
       <div className="flex-1 overflow-y-auto px-4 py-6">
         <div className="mx-auto flex max-w-2xl flex-col gap-6">
-          {messages.map((message) =>
+          {shownMessages.map((message) =>
             message.role === 'user' ? (
               <p key={message.id} className="text-base font-bold text-gray-900">
                 {message.content}
@@ -170,23 +179,34 @@ function ChatConversationView({
         )}
       </div>
 
-      <form onSubmit={handleSubmit} className="flex shrink-0 items-center gap-2 border-t border-gray-100 px-4 py-3">
-        <input
-          type="text"
-          value={draft}
-          onChange={(event) => setDraft(event.target.value)}
-          placeholder={m.chat.placeholder}
-          disabled={isSending}
-          className="min-h-[44px] flex-1 rounded-full border border-gray-300 px-4 text-sm disabled:opacity-50"
+      {isGuestMode ? (
+        <GuestChatQuestions
+          conversationId={id}
+          onAsked={() =>
+            queryClient.invalidateQueries({
+              queryKey: getGetApiV1CatCareCatsCatIdConversationsIdMessagesQueryKey(catId, id),
+            })
+          }
         />
-        <button
-          type="submit"
-          disabled={isSending || draft.trim().length === 0}
-          className="min-h-[44px] shrink-0 rounded-full bg-gray-900 px-5 text-sm font-semibold text-white disabled:opacity-50"
-        >
-          {m.chat.send}
-        </button>
-      </form>
+      ) : (
+        <form onSubmit={handleSubmit} className="flex shrink-0 items-center gap-2 border-t border-gray-100 px-4 py-3">
+          <input
+            type="text"
+            value={draft}
+            onChange={(event) => setDraft(event.target.value)}
+            placeholder={m.chat.placeholder}
+            disabled={isSending}
+            className="min-h-[44px] flex-1 rounded-full border border-gray-300 px-4 text-sm disabled:opacity-50"
+          />
+          <button
+            type="submit"
+            disabled={isSending || draft.trim().length === 0}
+            className="min-h-[44px] shrink-0 rounded-full bg-gray-900 px-5 text-sm font-semibold text-white disabled:opacity-50"
+          >
+            {m.chat.send}
+          </button>
+        </form>
+      )}
     </div>
   );
 }

@@ -3,6 +3,8 @@ import type {
   GetApiV1CatCareCats200Item,
   GetApiV1CatCareCatsCatIdBloodworkRecords200Item,
   GetApiV1CatCareCatsCatIdBowelMovements200Item,
+  GetApiV1CatCareCatsCatIdConversations200Item,
+  GetApiV1CatCareCatsCatIdConversationsIdMessages200Item,
   GetApiV1CatCareCatsCatIdFluidInjections200Item,
   GetApiV1CatCareCatsCatIdPlayers200Item,
   GetApiV1CatCareCatsCatIdTimeline200,
@@ -12,10 +14,11 @@ import type {
   PostApiV1CatCareCatsCatIdBloodworkRecordsHealthAdvice200,
 } from '@/api/generated/model';
 import { guestBloodworkText } from '@/i18n/messages/guestBloodwork';
+import { guestChatText } from '@/i18n/messages/guestChat';
 import { guestDemoText } from '@/i18n/messages/guestDemo';
 import { toTaipeiDateParam } from '@/lib/date';
 import { GUEST_USER } from '@/lib/guestMode';
-import { catSchema, recordSchema, type GuestAdvice, type GuestCat, type GuestRecord, type GuestText } from './data';
+import { catSchema, recordSchema, type GuestAdvice, type GuestCat, type GuestConversation, type GuestRecord, type GuestText } from './data';
 import type { createGuestStore } from './store';
 
 type GuestStore = ReturnType<typeof createGuestStore>;
@@ -262,6 +265,33 @@ export function createGuestAdapter(store: GuestStore, getLanguage: () => Languag
     return ok(advices.map(toAdvice));
   };
 
+  const toConversation = ({ id, catId, createdAt }: GuestConversation) =>
+    ({ id, catId, createdAt, createdBy: GUEST_USER.id }) satisfies GetApiV1CatCareCatsCatIdConversations200Item;
+
+  const toMessages = ({ id: conversationId, asked }: GuestConversation) =>
+    asked.flatMap(({ id, questionId, at }) => {
+      const { question, answer } = guestChatText.questions[questionId];
+      const common = { conversationId, createdAt: at };
+      return [
+        { ...common, id: `${id}-user`, role: 'user', content: question[getLanguage()] },
+        { ...common, id: `${id}-assistant`, role: 'assistant', content: answer[getLanguage()] },
+      ] satisfies GetApiV1CatCareCatsCatIdConversationsIdMessages200Item[];
+    });
+
+  const handleConversations = (method: string, catId: string, id: string | undefined, subResource: string | undefined): Reply => {
+    const { conversations, saveConversation } = store.getState();
+    const own = conversations.filter((conversation) => conversation.catId === catId);
+    if (!id && method === 'get') return ok(own.map(toConversation));
+    if (!id && method === 'post') {
+      const conversation = { id: crypto.randomUUID(), catId, createdAt: new Date().toISOString(), asked: [] };
+      saveConversation(conversation);
+      return ok(toConversation(conversation), 201);
+    }
+    if (subResource !== 'messages' || method !== 'get') return fail(501);
+    const conversation = own.find((item) => item.id === id);
+    return conversation ? ok(toMessages(conversation)) : fail(404);
+  };
+
   const handle = (config: InternalAxiosRequestConfig): Reply => {
     const method = (config.method ?? 'get').toLowerCase();
     const match = /^\/api\/v1\/cat-care\/cats(?:\/([^/]+))?(?:\/([^/]+))?(?:\/([^/]+))?(?:\/([^/]+))?$/.exec(config.url ?? '');
@@ -292,6 +322,7 @@ export function createGuestAdapter(store: GuestStore, getLanguage: () => Languag
     if (resource === 'bloodwork-records' && id && subResource === 'health-advice' && method === 'get') {
       return listAdvice(catId, id);
     }
+    if (resource === 'conversations') return handleConversations(method, catId, id, subResource);
     if (subResource) return fail(501);
     if (resource in RECORD_ROUTES) {
       return handleRecords(method, catId, RECORD_ROUTES[resource as keyof typeof RECORD_ROUTES], id, body, params);

@@ -4,6 +4,7 @@ import { getLanguage, subscribeLanguage } from '@/i18n/language';
 import { createGuestAdapter } from './adapter';
 import { useGuestStore } from './store';
 
+export { GuestChatQuestions } from './GuestChatQuestions';
 export { GuestBloodworkPhoto } from './GuestBloodworkPhoto';
 export { GuestHealthAdviceResult } from './GuestHealthAdviceResult';
 export { GuestSampleNotice } from './GuestSampleNotice';

@@ -1,5 +1,4 @@
 import { getMessages } from '@/i18n/language';
-import { isGuestMode } from '@/lib/guestMode';
 import { clearSession } from '@/lib/session';
 
 export type ChatStreamError = 'not_found' | 'ai_unavailable' | 'network';
@@ -10,8 +9,6 @@ export async function streamChatMessage(
   content: string,
   onChunk: (chunkText: string) => void,
 ): Promise<{ ok: true } | { ok: false; error: ChatStreamError }> {
-  if (isGuestMode) return { ok: false, error: 'ai_unavailable' };
-
   let response: Response;
   try {
     response = await fetch(

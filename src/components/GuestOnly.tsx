@@ -4,6 +4,10 @@ const LazyBloodworkPhoto = lazy(async () => ({
   default: (await import('@/guest/guest')).GuestBloodworkPhoto,
 }));
 
+const LazyChatQuestions = lazy(async () => ({
+  default: (await import('@/guest/guest')).GuestChatQuestions,
+}));
+
 const LazySampleNotice = lazy(async () => ({
   default: (await import('@/guest/guest')).GuestSampleNotice,
 }));
@@ -16,6 +20,14 @@ export function GuestHealthAdviceResult(props: ComponentProps<typeof LazyHealthA
   return (
     <Suspense>
       <LazyHealthAdviceResult {...props} />
+    </Suspense>
+  );
+}
+
+export function GuestChatQuestions(props: ComponentProps<typeof LazyChatQuestions>) {
+  return (
+    <Suspense>
+      <LazyChatQuestions {...props} />
     </Suspense>
   );
 }

@@ -7,6 +7,7 @@ import {
   PostApiV1CatCareCatsCatIdVomitRecordsBodyVomitType as VomitType,
   PostApiV1CatCareCatsCatIdWeightRecordsBodyMethod as WeightMethod,
 } from '../api/generated/model';
+import { GUEST_QUESTION_IDS } from '../i18n/messages/guestChat';
 import { guestDemoText } from '../i18n/messages/guestDemo';
 
 export const GUEST_DATA_VERSION = 1;
@@ -70,7 +71,15 @@ export const adviceSchema = z.object({
   createdAt: z.string(),
 });
 
+export const conversationSchema = z.object({
+  id: z.string(),
+  catId: z.string(),
+  createdAt: z.string(),
+  asked: z.array(z.object({ id: z.string(), questionId: z.enum(GUEST_QUESTION_IDS), at: z.string() })),
+});
+
 export const guestDataSchema = z.object({
+  conversations: z.array(conversationSchema).default([]),
   advices: z.array(adviceSchema).default([]),
   cats: z.array(catSchema),
   records: z.array(recordSchema),
@@ -80,6 +89,7 @@ export type GuestText = z.infer<typeof text>;
 export type GuestCat = z.infer<typeof catSchema>;
 export type GuestRecord = z.infer<typeof recordSchema>;
 export type GuestAdvice = z.infer<typeof adviceSchema>;
+export type GuestConversation = z.infer<typeof conversationSchema>;
 export type GuestData = z.infer<typeof guestDataSchema>;
 
 export function createSeedData(now = Date.now()): GuestData {
@@ -111,6 +121,7 @@ export function createSeedData(now = Date.now()): GuestData {
 
   return {
     advices: [],
+    conversations: [],
     cats: [
       {
         id: catId,

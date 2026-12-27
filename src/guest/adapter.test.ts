@@ -126,4 +126,22 @@ describe('guest adapter', () => {
       response: { status: 404 },
     });
   });
+
+  it('keeps a conversation and returns its sample replies in the current language', async () => {
+    const { client, useEnglish, store } = setup();
+    const url = `${CAT}/conversations`;
+    const { data: conversation } = await client.post(url, {});
+    const saved = store.getState().conversations[0];
+    store.getState().saveConversation({
+      ...saved,
+      asked: [{ id: 'q1', questionId: 'water', at: new Date().toISOString() }],
+    });
+    expect((await client.get(url)).data).toMatchObject([{ id: conversation.id }]);
+    const { data: zh } = await client.get(`${url}/${conversation.id}/messages`);
+    useEnglish();
+    const { data: en } = await client.get(`${url}/${conversation.id}/messages`);
+    expect(zh.map((message: { role: string }) => message.role)).toEqual(['user', 'assistant']);
+    expect(en[1].content).not.toEqual(zh[1].content);
+    await expect(client.get(`${url}/missing/messages`)).rejects.toMatchObject({ response: { status: 404 } });
+  });
 });
