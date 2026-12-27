@@ -182,7 +182,7 @@ test.describe('歷史頁的線圖與月曆', () => {
     await page.route(/\/timeline\?.*from=2026-11-01/, (route) => route.fulfill({ status: 500 }));
     await open(page, '/history?view=calendar');
     await button(page, '上個月').click();
-    await expect(page.getByText('載入失敗')).toBeVisible({ timeout: 20_000 });
+    await expect(page.getByText('載入失敗')).toBeVisible();
     await expect(button(page, '點擊重試')).toBeVisible();
   });
 

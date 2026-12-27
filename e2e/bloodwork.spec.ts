@@ -41,7 +41,7 @@ function listBloodworkRecords(session: HousePlayerSession, catId: string) {
 
 async function uploadFakePhoto(page: Page) {
   await startUpload(page);
-  await expect(page).toHaveURL(/\/bloodwork\/[0-9a-f-]{36}$/, { timeout: 30_000 });
+  await expect(page).toHaveURL(/\/bloodwork\/[0-9a-f-]{36}$/);
 }
 
 function setVisibility(page: Page, state: DocumentVisibilityState) {
@@ -189,7 +189,7 @@ test.describe('登入後:血檢', () => {
     await expect(page.getByText(failedMessage)).toHaveCount(0);
 
     await setVisibility(page, 'visible');
-    await expect(page).toHaveURL(/\/bloodwork\/[0-9a-f-]{36}$/, { timeout: 30_000 });
+    await expect(page).toHaveURL(/\/bloodwork\/[0-9a-f-]{36}$/);
   });
 
   test('超過 90 秒回到前景,第一次狀態查詢失敗、重試成功仍開啟草稿', async ({ signedInPage: page, session }) => {
@@ -217,7 +217,7 @@ test.describe('登入後:血檢', () => {
     });
 
     await setVisibility(page, 'visible');
-    await expect(page).toHaveURL(/\/bloodwork\/[0-9a-f-]{36}$/, { timeout: 30_000 });
+    await expect(page).toHaveURL(/\/bloodwork\/[0-9a-f-]{36}$/);
     expect(aborted).toBe(true);
   });
 
@@ -253,12 +253,11 @@ test.describe('登入後:血檢', () => {
     });
 
     await startUpload(page);
-    await expect(page).toHaveURL(/\/bloodwork\/table$/, { timeout: 30_000 });
+    await expect(page).toHaveURL(/\/bloodwork\/table$/);
     expect(deleted).toBe(true);
   });
 
   test('狀態查詢一直沒有回應,90 秒後仍顯示失敗訊息', async ({ signedInPage: page, session }) => {
-    test.setTimeout(60_000);
     const tag = randomUUID().slice(0, 8);
     await createCat(session, `血檢查詢卡住-${tag}`);
 
@@ -269,7 +268,7 @@ test.describe('登入後:血檢', () => {
     await firstPoll;
 
     await page.clock.runFor(120_000);
-    await expect(page.getByText(failedMessage)).toBeVisible({ timeout: 30_000 });
+    await expect(page.getByText(failedMessage)).toBeVisible();
     await expect(page.getByText('AI 辨識中,請稍候…')).toHaveCount(0);
   });
 });

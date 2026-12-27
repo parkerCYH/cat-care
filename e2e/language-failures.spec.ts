@@ -62,7 +62,7 @@ test('照片辨識失敗與驗血確認失敗', async ({ signedInPage: page, ses
     await page.locator('input[type=file]').setInputFiles(fakeImage);
   };
   await upload();
-  await expect(page).toHaveURL(/\/bloodwork\/[0-9a-f-]{36}$/, { timeout: 30_000 });
+  await expect(page).toHaveURL(/\/bloodwork\/[0-9a-f-]{36}$/);
   await fail(page, '**/bloodwork-records/*', 'PATCH');
   await page.getByRole('button', { name: /confirm/i }).click();
   await expectEnglish(page, 'Could not confirm', housePlayer.name);

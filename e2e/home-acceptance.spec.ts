@@ -230,17 +230,22 @@ test.describe('首頁驗收', () => {
   });
 
   test('載入失敗時 6 顆按鈕都能按,看全部歷史也能進', async ({ signedInPage: page, session }) => {
-    test.setTimeout(120_000);
-    await createCat(session, `失敗-${tag()}`);
+    test.setTimeout(90_000);
+    const cat = await createCat(session, `失敗-${tag()}`);
+    await post(session, cat.id, 'bowel-movements', { recordedAt: at(0, '00:00:00'), stoolType: 'soft', isAbnormal: false });
     await page.route(timelinePattern, (route) => route.fulfill({ status: 500, json: {} }));
     for (const [name, path] of actions) {
       await page.goto('/');
-      await expect(page.getByText('載入失敗')).toBeVisible({ timeout: 20_000 });
+      await expect(page.getByText('載入失敗')).toBeVisible();
       await expect(page.getByRole('button', { name: '點擊重試' })).toBeVisible();
       await page.getByRole('link', { name, exact: true }).click();
       await expect(page).toHaveURL(new RegExp(`${path}$`));
     }
     await page.goto('/');
+    await expect(page.getByText('載入失敗')).toBeVisible();
+    await page.unroute(timelinePattern);
+    await page.getByRole('button', { name: '點擊重試' }).click();
+    await expect(rows(page)).toContainText(['偏軟']);
     await page.getByRole('link', { name: '看全部歷史' }).click();
     await expect(page).toHaveURL(/\/history$/);
   });
@@ -251,6 +256,11 @@ test.describe('首頁驗收', () => {
   }) => {
     const cat = await createCat(session, `很長的貓名${'喵'.repeat(20)}${tag()}`);
     const long = '很長的自訂內容'.repeat(6);
+    await page.goto('/');
+    await expect(page.getByRole('link', { name: '嘔吐', exact: true })).toBeVisible();
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth),
+    ).toBeLessThanOrEqual(0);
     await post(session, cat.id, 'vomit-records', { recordedAt: at(0, '00:00:00'), vomitType: 'other', vomitTypeOther: long });
     await post(session, cat.id, 'fluid-injections', { injectedAt: at(1, '12:00:00'), site: 'other', siteOther: long, fluidType: 'normalSaline', volumeMl: 100 });
     await page.goto('/');
@@ -259,7 +269,11 @@ test.describe('首頁驗收', () => {
     for (const [name] of actions) {
       boxes.push((await page.getByRole('link', { name, exact: true }).boundingBox())!);
     }
-    expect(new Set(boxes.map((box) => Math.round(box.y))).size).toBe(2);
+    const tops = boxes.map((box) => Math.round(box.y));
+    expect(new Set(tops).size).toBe(2);
+    expect(new Set(tops.slice(0, 3)).size).toBe(1);
+    expect(new Set(tops.slice(3)).size).toBe(1);
+    expect(tops[3]).toBeGreaterThan(tops[0]);
     expect(new Set(boxes.map((box) => Math.round(box.x))).size).toBe(3);
     for (const box of boxes) {
       expect(box.height).toBeGreaterThanOrEqual(48);
@@ -268,6 +282,15 @@ test.describe('首頁驗收', () => {
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth),
     ).toBeLessThanOrEqual(0);
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
+    ).toBe(true);
+
+    for (const [name, path] of actions) {
+      await page.goto('/');
+      await page.getByRole('link', { name, exact: true }).click();
+      await expect(page).toHaveURL(new RegExp(`${path}$`));
+    }
   });
 
   test('還沒有貓咪時按新增貓咪進到新增頁', async ({ signedInPage: page }) => {

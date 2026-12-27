@@ -176,7 +176,7 @@ test.describe('歷史紀錄驗收', () => {
     });
 
     await page.goto('/history');
-    await expect(page.getByText('載入失敗')).toBeVisible({ timeout: 20_000 });
+    await expect(page.getByText('載入失敗')).toBeVisible();
     await expect(rows(page)).toHaveCount(1);
     failing = false;
     await page.getByRole('button', { name: '重試' }).click();
@@ -286,7 +286,7 @@ test.describe('歷史紀錄驗收', () => {
     }
   });
 
-  test('找不到紀錄的返回連結連到歷史頁,選單只留歷史紀錄', async ({
+  test('找不到紀錄的返回連結連到歷史頁', async ({
     signedInPage: page,
     session,
   }) => {
@@ -301,9 +301,6 @@ test.describe('歷史紀錄驗收', () => {
       await page.getByRole('link', { name }).click();
       await expect(page).toHaveURL(new RegExp(`/history\\?type=${type}$`));
     }
-    await page.getByRole('button', { name: '開啟選單' }).click();
-    await expect(page.getByRole('link', { name: '排便歷史' })).toHaveCount(0);
-    await expect(page.getByRole('link', { name: '體重歷史' })).toHaveCount(0);
   });
 
   test('390px 寬、長文字與 6 個篩選都不橫向捲動', async ({ signedInPage: page, session }) => {

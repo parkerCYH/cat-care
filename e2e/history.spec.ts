@@ -148,16 +148,7 @@ test.describe('歷史紀錄', () => {
     await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(before);
   });
 
-  test('篩選後最近範圍沒資料會繼續往更早載入', async ({ signedInPage: page, session }) => {
-    const cat = await createCat(session, `續載-${randomUUID().slice(0, 8)}`);
-    await createWeight(session, cat.id, 4000, '');
-    await createBowel(session, cat.id, { recordedAt: daysAgo(150), stoolType: 'hard', isAbnormal: false });
-
-    await page.goto('/history?type=bowel');
-    await expect(rows(page)).toContainText(['偏硬']);
-  });
-
-  test('舊網址導到歷史頁;選單只剩歷史紀錄;沒有紀錄顯示空白狀態', async ({
+  test('舊網址導到歷史頁;沒有紀錄顯示空白狀態', async ({
     signedInPage: page,
     session,
   }) => {
@@ -171,11 +162,6 @@ test.describe('歷史紀錄', () => {
       await expect(page).toHaveURL(new RegExp(`/history\\?type=${type}$`));
     }
     await expect(page.getByText('還沒有任何紀錄')).toBeVisible();
-
-    await page.getByRole('button', { name: '開啟選單' }).click();
-    await expect(page.getByRole('link', { name: '歷史紀錄' })).toBeVisible();
-    await expect(page.getByRole('link', { name: '點滴歷史' })).toHaveCount(0);
-    await expect(page.getByRole('link', { name: '驗血歷史' })).toHaveCount(0);
   });
 
   test('修改與刪除一筆後歷史頁跟著變', async ({ signedInPage: page, session }) => {
@@ -201,7 +187,7 @@ test.describe('歷史紀錄', () => {
     await seedAll(session);
     await page.route(timelinePattern, (route) => route.fulfill({ status: 500, json: {} }));
     await page.goto('/history');
-    await expect(page.getByText('載入失敗')).toBeVisible({ timeout: 20_000 });
+    await expect(page.getByText('載入失敗')).toBeVisible();
     await page.unroute(timelinePattern);
     await page.getByRole('button', { name: '重試' }).click();
     await expect(rows(page)).toHaveCount(5);

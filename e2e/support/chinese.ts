@@ -14,6 +14,6 @@ export async function visibleChinese(page: Page, userData: string) {
 }
 
 export async function expectEnglish(page: Page, marker: string, userData = 'Mimi') {
-  await expect(page.getByText(marker).first(), `${page.url()} ${marker}`).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByText(marker).first(), `${page.url()} ${marker}`).toBeVisible();
   expect.soft(await visibleChinese(page, userData), marker).toEqual([]);
 }

@@ -1,7 +1,7 @@
-import { expect, test } from '@playwright/test';
-import { assertLocalApiUrl } from './support/local-api';
+import { describe, expect, test } from 'vitest';
+import { assertLocalApiUrl } from '../e2e/support/local-api.js';
 
-test.describe('只連本機的後端', () => {
+describe('只連本機的後端', () => {
   test('本機網址通過', () => {
     expect(assertLocalApiUrl('http://localhost:3011').hostname).toBe('localhost');
     expect(assertLocalApiUrl('http://127.0.0.1:3011').hostname).toBe('127.0.0.1');

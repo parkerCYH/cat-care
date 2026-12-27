@@ -254,15 +254,4 @@ test.describe('登入後:嘔吐', () => {
     await expect(page.getByText('刪除失敗')).toBeVisible();
     await expect(page).toHaveURL(new RegExp(`/vomit/${record.id}$`));
   });
-
-  test('390px 寬的首頁沒有橫向捲動', async ({ signedInPage: page, session }) => {
-    await createCat(session, `嘔吐首頁-${randomUUID().slice(0, 8)}`);
-    await page.setViewportSize({ width: 390, height: 844 });
-    await page.goto('/');
-    await expect(page.getByRole('link', { name: '嘔吐', exact: true })).toBeVisible();
-    const overflow = await page.evaluate(
-      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-    );
-    expect(overflow).toBeLessThanOrEqual(0);
-  });
 });

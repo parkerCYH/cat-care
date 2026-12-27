@@ -33,12 +33,17 @@ function apiServer(url: URL, appUrl: URL) {
 export default defineConfig({
   testDir: './e2e',
   fullyParallel: true,
+  workers: 4,
+  timeout: 30_000,
+  globalTimeout: 600_000,
+  expect: { timeout: 15_000 },
   forbidOnly: !!process.env.CI,
   outputDir: './test-results',
   reporter: [['list'], ['html', { open: 'never', outputFolder: 'playwright-report' }]],
   use: {
     baseURL: webUrl.origin,
     locale: 'zh-TW',
+    actionTimeout: 15_000,
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
   },

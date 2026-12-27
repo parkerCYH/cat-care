@@ -369,7 +369,7 @@ test.describe('歷史頁看法驗收:觸控裝置', () => {
     await open(page, '/');
     await button(page, '開啟選單').click();
     await expect(page.getByRole('link', { name: '歷史紀錄', exact: true })).toBeVisible();
-    await expect(page.getByRole('link', { name: /排便歷史|體重歷史|圖表|日曆|月曆/ })).toHaveCount(0);
+    await expect(page.getByRole('link', { name: /排便歷史|體重歷史|點滴歷史|驗血歷史|圖表|日曆|月曆/ })).toHaveCount(0);
   });
 });
 

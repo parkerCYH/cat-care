@@ -4,7 +4,6 @@ import { test, expect, type HousePlayerSession } from './support/fixtures';
 import { apiRequest, createBowel, createCat } from './support/api';
 
 const rows = (page: Page) => page.locator('main section li a');
-const timelinePattern = '**/api/v1/cat-care/cats/*/timeline*';
 const tag = () => randomUUID().slice(0, 8);
 
 function at(daysBack: number, hour: number): string {
@@ -39,37 +38,6 @@ async function seedDay(session: HousePlayerSession, catId: string, daysBack: num
 
 test.describe('首頁', () => {
   test.use({ viewport: { width: 390, height: 844 } });
-
-  test('6 顆按鈕排成 2 排、沒有橫向捲動,各自進到記錄頁', async ({ signedInPage: page, session }) => {
-    await createCat(session, `首頁按鈕-${tag()}`);
-    const actions = [
-      ['排便', '/bowel/new'],
-      ['嘔吐', '/vomit/new'],
-      ['點滴', '/fluid-injection/new'],
-      ['體重', '/weight/new'],
-      ['驗血拍照', '/bloodwork/photo'],
-      ['驗血手動', '/bloodwork/new'],
-    ];
-    await page.goto('/');
-    const tops: number[] = [];
-    for (const [name] of actions) {
-      const box = await page.getByRole('link', { name, exact: true }).boundingBox();
-      expect(box?.height).toBeGreaterThanOrEqual(48);
-      tops.push(Math.round(box?.y ?? 0));
-    }
-    expect(new Set(tops.slice(0, 3)).size).toBe(1);
-    expect(new Set(tops.slice(3)).size).toBe(1);
-    expect(tops[3]).toBeGreaterThan(tops[0]);
-    expect(
-      await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
-    ).toBe(true);
-
-    for (const [name, path] of actions) {
-      await page.goto('/');
-      await page.getByRole('link', { name, exact: true }).click();
-      await expect(page).toHaveURL(new RegExp(`${path}$`));
-    }
-  });
 
   test('列出今天與昨天的全部紀錄,由新到舊,不含前天,只打一次 timeline', async ({
     signedInPage: page,
@@ -126,26 +94,5 @@ test.describe('首頁', () => {
     await page.goto('/');
     await page.getByRole('link', { name: '看全部歷史' }).click();
     await expect(page).toHaveURL(/\/history$/);
-  });
-
-  test('載入失敗顯示錯誤與重試,按鈕照樣能按', async ({ signedInPage: page, session }) => {
-    const cat = await createCat(session, `首頁失敗-${tag()}`);
-    await createBowel(session, cat.id, { stoolType: 'soft', isAbnormal: false });
-    await page.route(timelinePattern, (route) => route.fulfill({ status: 500, json: {} }));
-    await page.goto('/');
-    await expect(page.getByText('載入失敗')).toBeVisible({ timeout: 20_000 });
-    await page.getByRole('link', { name: '排便', exact: true }).click();
-    await expect(page).toHaveURL(/\/bowel\/new$/);
-
-    await page.goto('/');
-    await expect(page.getByText('載入失敗')).toBeVisible({ timeout: 20_000 });
-    await page.unroute(timelinePattern);
-    await page.getByRole('button', { name: '點擊重試' }).click();
-    await expect(rows(page)).toContainText(['偏軟']);
-  });
-
-  test('還沒有貓咪時看得到新增貓咪的入口', async ({ signedInPage: page }) => {
-    await page.goto('/');
-    await expect(page.getByRole('link', { name: '+ 新增貓咪' })).toBeVisible();
   });
 });

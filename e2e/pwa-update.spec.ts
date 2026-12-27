@@ -28,7 +28,7 @@ test.describe('PWA 更新提示英文', () => {
         await registration?.update();
       });
 
-      await expect(page.getByRole('button', { name: 'Update now' })).toBeVisible({ timeout: 20_000 });
+      await expect(page.getByRole('button', { name: 'Update now' })).toBeVisible();
       await expect(page.getByRole('button', { name: 'Later' })).toBeVisible();
       await expectEnglish(page, 'A new version is available', housePlayer.name);
     } finally {
@@ -59,7 +59,7 @@ test.describe('PWA 更新提示', () => {
         await registration?.update();
       });
 
-      await expect(page.getByText('有新版本可以更新')).toBeVisible({ timeout: 20_000 });
+      await expect(page.getByText('有新版本可以更新')).toBeVisible();
       await expect(page.getByRole('button', { name: '立即更新' })).toBeVisible();
 
       await page.getByRole('button', { name: '稍後' }).click();
@@ -70,7 +70,7 @@ test.describe('PWA 更新提示', () => {
         const registration = await navigator.serviceWorker.getRegistration();
         await registration?.update();
       });
-      await expect(page.getByText('有新版本可以更新')).toBeVisible({ timeout: 20_000 });
+      await expect(page.getByText('有新版本可以更新')).toBeVisible();
 
       const reloaded = page.waitForEvent('load');
       await page.getByRole('button', { name: '立即更新' }).click();
