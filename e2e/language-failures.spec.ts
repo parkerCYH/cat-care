@@ -38,6 +38,7 @@ test('新增失敗:排便、嘔吐、點滴、驗血', async ({ signedInPage: pa
   await page.goto('/fluid-injection/new');
   await page.locator('form button[type="button"]').first().click();
   await page.locator('input[type="number"]').fill('100');
+  await page.locator('select').selectOption({ index: 1 });
   await submit.click();
   await expectEnglish(page, 'Could not', housePlayer.name);
 
