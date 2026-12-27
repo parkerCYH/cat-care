@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import type { Page, Request } from '@playwright/test';
 import { test, expect, type HousePlayerSession } from './support/fixtures';
 import { apiRequest, createBowel, createCat } from './support/api';
+import { PREVIEW_URL } from './support/local-api';
 
 test.use({ timezoneId: 'Asia/Taipei' });
 
@@ -81,6 +82,10 @@ async function trackTimeline(page: Page) {
 async function open(page: Page, path: string) {
   await page.clock.setFixedTime(NOW);
   await page.goto(path);
+}
+
+async function openBuiltApp(page: Page, path: string) {
+  await open(page, `${PREVIEW_URL}${path}`);
 }
 
 async function tapDay(page: Page, type: string, day: string) {
@@ -293,7 +298,7 @@ test.describe('歷史頁看法驗收:觸控裝置', () => {
     test(`${view} 顯示一段期間只呼叫一次 timeline`, async ({ signedInPage: page, session }) => {
       await seed(session);
       const { calls, report } = await trackTimeline(page);
-      await open(page, `/history?view=${view}`);
+      await openBuiltApp(page, `/history?view=${view}`);
       await expect(records(page)).toHaveCount(5);
       await page.waitForLoadState('networkidle');
       expect(calls, report()).toHaveLength(1);
@@ -372,7 +377,7 @@ test.describe('歷史頁看法驗收:觸控裝置', () => {
     const cat = await seed(session);
     await createBowel(session, cat.id, { recordedAt: at('2025-06-01'), isAbnormal: false });
     const { calls, report } = await trackTimeline(page);
-    await open(page, '/history?view=chart');
+    await openBuiltApp(page, '/history?view=chart');
     await expect(records(page)).toHaveCount(5);
     await button(page, '1 年').click();
     await expect(range(page)).toHaveText('2025-12-22 至 2026-12-21');
