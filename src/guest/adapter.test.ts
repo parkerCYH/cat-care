@@ -64,6 +64,41 @@ describe('guest adapter', () => {
     expect((await client.get(`${CAT}/players`)).data[0].name).toBe('Guest');
   });
 
+  it.each([
+    ['post', 'players'],
+    ['delete', 'players/me'],
+    ['put', 'chip-player'],
+  ])('leaves the stored data unchanged on %s %s', async (method, path) => {
+    const { client, store } = setup();
+    const before = store.getState();
+    await expect(client.request({ method, url: `${CAT}/${path}`, data: {} })).rejects.toMatchObject({
+      response: { status: 501 },
+    });
+    expect(store.getState().cats).toBe(before.cats);
+    expect(store.getState().records).toBe(before.records);
+  });
+
+  it('translates the demo cat and record notes', async () => {
+    const { client, useEnglish } = setup();
+    const read = async () => [
+      (await client.get(CAT)).data.notes,
+      ...(await Promise.all(
+        ['bowel-movements', 'weight-records', 'vomit-records', 'fluid-injections'].map(async (resource) =>
+          (await client.get(`${CAT}/${resource}`)).data
+            .map((record: { notes: string | null }) => record.notes)
+            .find(Boolean),
+        ),
+      )),
+    ];
+    const chinese = await read();
+    useEnglish();
+    const english = await read();
+    for (const [index, note] of chinese.entries()) {
+      expect(note).toMatch(/\p{Script=Han}/u);
+      expect(english[index]).toMatch(/^[^\p{Script=Han}]+$/u);
+    }
+  });
+
   it('pages the timeline by date', async () => {
     const { client } = setup();
     const from = new Date(Date.now() - 10 * 86_400_000).toISOString().slice(0, 10);

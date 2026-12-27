@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { createSeedData } from './data';
 import { createGuestStore, GUEST_STORAGE_KEY } from './store';
 
@@ -36,6 +36,22 @@ describe('guest store', () => {
     store.getState().restoreDemoData();
     expect(store.getState().cats.map((cat) => cat.id)).toEqual(['demo-cat']);
     expect(store.getState().records).toHaveLength(seedIds.length);
+  });
+
+  it('restores the original content after edits and additions', () => {
+    vi.useFakeTimers();
+    const store = createGuestStore(memoryStorage());
+    const original = createSeedData();
+    const [cat] = original.cats;
+    const [record] = original.records;
+    store.getState().saveCat({ ...cat, name: 'renamed' });
+    store.getState().saveCat({ ...cat, id: 'added-cat' });
+    store.getState().saveRecord({ ...record, at: new Date(0).toISOString() });
+    store.getState().saveRecord({ ...record, id: 'added-record' });
+    store.getState().restoreDemoData();
+    expect(store.getState().cats).toEqual(original.cats);
+    expect(store.getState().records).toEqual(original.records);
+    vi.useRealTimers();
   });
 
   it.each([
