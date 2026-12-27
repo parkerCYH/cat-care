@@ -7,10 +7,12 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import {
   getGetApiV1CatCareCatsCatIdBloodworkRecordsQueryKey,
+  useDeleteApiV1CatCareCatsCatIdBloodworkRecordsId,
   useGetApiV1CatCareCatsCatIdBloodworkRecords,
   useGetApiV1CatCareCatsCatIdBloodworkRecordsIdHealthAdvice,
   usePatchApiV1CatCareCatsCatIdBloodworkRecordsId,
 } from '@/api/generated/cat-care/cat-care';
+import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { HealthAdviceCard } from '@/components/HealthAdviceCard';
 import { RetryButton } from '@/components/RetryState/RetryButton';
 import { useCurrentCat } from '@/hooks/useCurrentCat';
@@ -43,6 +45,8 @@ export function BloodworkDetail() {
   const { catId, isLoading: isCatLoading } = useCurrentCat();
   const currentUserId = useCurrentUserId();
   const [mode, setMode] = useState<'readonly' | 'edit'>('readonly');
+
+  const [confirmOpen, setConfirmOpen] = useState(false);
 
   const { data: records, isLoading } = useGetApiV1CatCareCatsCatIdBloodworkRecords(catId ?? '', undefined, {
     query: { enabled: !!catId },
@@ -87,6 +91,19 @@ export function BloodworkDetail() {
           });
         }
         setMode('readonly');
+      },
+    },
+  });
+
+  const deleteMutation = useDeleteApiV1CatCareCatsCatIdBloodworkRecordsId({
+    mutation: {
+      onSuccess: () => {
+        if (catId) {
+          queryClient.invalidateQueries({
+            queryKey: getGetApiV1CatCareCatsCatIdBloodworkRecordsQueryKey(catId),
+          });
+        }
+        navigate('/history?type=bloodwork', { replace: true });
       },
     },
   });
@@ -182,13 +199,35 @@ export function BloodworkDetail() {
         )}
       </form>
 
-      {!isDraft && isOwner && (
-        <Link
-          to={`/bloodwork/${record.id}/edit`}
-          className="flex min-h-[44px] items-center justify-center rounded-full bg-gray-900 px-4 text-sm font-medium text-white"
-        >
-          {m.common.edit}
-        </Link>
+      {isOwner && (
+        <div className="flex flex-col gap-3">
+          <div className="flex gap-3">
+            {!isDraft && (
+              <Link
+                to={`/bloodwork/${record.id}/edit`}
+                className="flex min-h-[44px] flex-1 items-center justify-center rounded-full bg-gray-900 px-4 text-sm font-medium text-white"
+              >
+                {m.common.edit}
+              </Link>
+            )}
+            <button
+              type="button"
+              onClick={() => setConfirmOpen(true)}
+              className="flex min-h-[44px] flex-1 items-center justify-center rounded-full border border-red-300 px-4 text-sm font-medium text-red-600"
+            >
+              {m.common.delete}
+            </button>
+          </div>
+          {deleteMutation.isError && (
+            <div className="flex items-center justify-between">
+              <p className="text-sm font-medium text-red-600">{m.common.deleteFailed}</p>
+              <RetryButton
+                onRetry={() => catId && id && deleteMutation.mutate({ catId, id })}
+                isPending={deleteMutation.isPending}
+              />
+            </div>
+          )}
+        </div>
       )}
 
       <div className="flex flex-col gap-3">
@@ -224,6 +263,19 @@ export function BloodworkDetail() {
           <HealthAdviceCard key={item.id} advice={item.advice} createdAt={item.createdAt} />
         ))}
       </div>
+
+      <ConfirmDialog
+        open={confirmOpen}
+        title={m.blood.deleteTitle}
+        description={m.common.irreversible}
+        confirmLabel={m.common.delete}
+        danger
+        onConfirm={() => {
+          setConfirmOpen(false);
+          if (catId && id) deleteMutation.mutate({ catId, id });
+        }}
+        onCancel={() => setConfirmOpen(false)}
+      />
     </div>
   );
 }
