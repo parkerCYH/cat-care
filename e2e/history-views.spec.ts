@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import type { Page } from '@playwright/test';
 import { test, expect, type HousePlayerSession } from './support/fixtures';
 import { apiRequest, createBowel, createCat } from './support/api';
+import { openBuiltApp } from './support/built-app';
 
 test.use({
   timezoneId: 'Asia/Taipei',
@@ -83,7 +84,8 @@ test.describe('歷史頁的線圖與月曆', () => {
     page.on('requestfinished', (request) => {
       if (request.method() === 'GET' && new URL(request.url()).pathname.endsWith('/timeline')) calls.push(request.url());
     });
-    await open(page, '/history?view=chart');
+    await page.clock.setFixedTime(NOW);
+    await openBuiltApp(page, '/history?view=chart');
     await expect(range(page)).toHaveText('2026-11-22 至 2026-12-21');
     await expect(dot(page, 'bowel', '2026-12-21')).toHaveAttribute('fill', '#b45309');
     await expect(dot(page, 'vomit', '2026-12-10')).toHaveAttribute('fill', '#16a34a');

@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import type { Page } from '@playwright/test';
 import { test, expect, type HousePlayerSession } from './support/fixtures';
 import { apiRequest, createBowel, createCat } from './support/api';
+import { openBuiltApp } from './support/built-app';
 
 const rows = (page: Page) => page.locator('main section li a');
 const tag = () => randomUUID().slice(0, 8);
@@ -54,7 +55,7 @@ test.describe('首頁', () => {
       }
     });
 
-    await page.goto('/');
+    await openBuiltApp(page, '/');
     const day = (volume: number) => [
       /驗血紀錄/,
       /kg/,

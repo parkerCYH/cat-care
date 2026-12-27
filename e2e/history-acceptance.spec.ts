@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import type { Page } from '@playwright/test';
 import { test, expect, type HousePlayerSession } from './support/fixtures';
 import { apiRequest, createBowel, createCat } from './support/api';
+import { openBuiltApp } from './support/built-app';
 
 test.use({ timezoneId: 'Asia/Taipei' });
 
@@ -130,7 +131,7 @@ test.describe('歷史紀錄驗收', () => {
       }
     });
 
-    await page.goto('/history');
+    await openBuiltApp(page, '/history');
     await expect(rows(page)).toHaveCount(4);
     await expect(page.getByText('沒有更早的紀錄')).toBeVisible();
     expect(ranges).toEqual([

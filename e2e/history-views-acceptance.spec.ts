@@ -1,8 +1,8 @@
 import { randomUUID } from 'node:crypto';
-import type { Page, Request } from '@playwright/test';
+import type { Page } from '@playwright/test';
 import { test, expect, type HousePlayerSession } from './support/fixtures';
 import { apiRequest, createBowel, createCat } from './support/api';
-import { PREVIEW_URL } from './support/local-api';
+import { openBuiltApp } from './support/built-app';
 
 test.use({ timezoneId: 'Asia/Taipei' });
 
@@ -50,42 +50,18 @@ async function seed(session: HousePlayerSession) {
   return cat;
 }
 
-async function trackTimeline(page: Page) {
+function trackTimeline(page: Page) {
   const calls: string[] = [];
-  const log: string[] = [];
-  const startedAt = Date.now();
-  let loads = 0;
-  const note = (line: string) => log.push(`${Date.now() - startedAt}ms ${line}`);
-  const noteApi = (request: Request, event: string) => {
-    const { pathname, search } = new URL(request.url());
-    if (pathname.startsWith('/api/')) note(`${event} ${request.method()} ${pathname}${search}`);
-  };
-  page.on('request', (request) => noteApi(request, '送出'));
-  page.on('response', (response) => noteApi(response.request(), `回應 ${response.status()}`));
-  page.on('requestfailed', (request) => noteApi(request, `失敗 ${request.failure()?.errorText}`));
   page.on('requestfinished', (request) => {
-    noteApi(request, '完成');
     const url = new URL(request.url());
     if (request.method() === 'GET' && url.pathname.endsWith('/timeline')) calls.push(url.search);
   });
-  page.on('domcontentloaded', () => note(`頁面載入第 ${++loads} 次`));
-  page.on('console', (message) => note(`console.${message.type()} ${message.text()}`));
-  page.on('pageerror', (error) => note(`pageerror ${error.message}`));
-  await page.addInitScript(() => {
-    for (const type of ['online', 'offline']) {
-      window.addEventListener(type, () => console.info(`window ${type}`));
-    }
-  });
-  return { calls, report: () => `頁面載入 ${loads} 次\n${log.join('\n')}` };
+  return calls;
 }
 
 async function open(page: Page, path: string) {
   await page.clock.setFixedTime(NOW);
   await page.goto(path);
-}
-
-async function openBuiltApp(page: Page, path: string) {
-  await open(page, `${PREVIEW_URL}${path}`);
 }
 
 async function tapDay(page: Page, type: string, day: string) {
@@ -297,16 +273,17 @@ test.describe('歷史頁看法驗收:觸控裝置', () => {
   for (const view of ['chart', 'calendar']) {
     test(`${view} 顯示一段期間只呼叫一次 timeline`, async ({ signedInPage: page, session }) => {
       await seed(session);
-      const { calls, report } = await trackTimeline(page);
+      const calls = trackTimeline(page);
+      await page.clock.setFixedTime(NOW);
       await openBuiltApp(page, `/history?view=${view}`);
       await expect(records(page)).toHaveCount(5);
       await page.waitForLoadState('networkidle');
-      expect(calls, report()).toHaveLength(1);
+      expect(calls).toHaveLength(1);
       if (view === 'calendar') {
         await button(page, '上個月').click();
         await expect(calendarDay(page, '2026-11-15').locator('[data-type]')).toHaveCount(1);
         await page.waitForLoadState('networkidle');
-        expect(calls, report()).toHaveLength(2);
+        expect(calls).toHaveLength(2);
       }
     });
   }
@@ -376,17 +353,18 @@ test.describe('歷史頁看法驗收:觸控裝置', () => {
   }) => {
     const cat = await seed(session);
     await createBowel(session, cat.id, { recordedAt: at('2025-06-01'), isAbnormal: false });
-    const { calls, report } = await trackTimeline(page);
+    const calls = trackTimeline(page);
+    await page.clock.setFixedTime(NOW);
     await openBuiltApp(page, '/history?view=chart');
     await expect(records(page)).toHaveCount(5);
     await button(page, '1 年').click();
     await expect(range(page)).toHaveText('2025-12-22 至 2026-12-21');
     await page.waitForLoadState('networkidle');
-    expect(calls, report()).toHaveLength(1);
+    expect(calls).toHaveLength(1);
     await drag(page, 0.2, 0.9);
     await expect(dot(page, 'bowel', '2025-06-01')).toHaveCount(1);
     await page.waitForLoadState('networkidle');
-    expect(calls, report()).toHaveLength(2);
+    expect(calls).toHaveLength(2);
     expect(new URL(page.url()).searchParams.get('span')).toBe('365');
   });
 

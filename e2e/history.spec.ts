@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import type { Page } from '@playwright/test';
 import { test, expect, type HousePlayerSession } from './support/fixtures';
 import { apiRequest, createBowel, createCat, createWeight } from './support/api';
+import { openBuiltApp } from './support/built-app';
 
 const rows = (page: Page) => page.locator('main section li a');
 const timelinePattern = '**/api/v1/cat-care/cats/*/timeline*';
@@ -48,7 +49,7 @@ test.describe('歷史紀錄', () => {
       }
     });
 
-    await page.goto('/history');
+    await openBuiltApp(page, '/history');
     await expect(rows(page)).toHaveText([
       /4\.37kg · /,
       /水便/,
