@@ -47,7 +47,7 @@ const en: typeof zh = {
     },
     methodLong: {
       catScale: "Cat scale",
-      holdAndSubtract: "Weighed while holding, minus my own weight",
+      holdAndSubtract: "Held, minus my own weight",
       other: "Other",
     },
     errors: {

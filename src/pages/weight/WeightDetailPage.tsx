@@ -9,7 +9,8 @@ import {
 import { useMessages } from '@/i18n/language';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { RetryButton } from '@/components/RetryState/RetryButton';
-import { formatDateTime, formatKg, methodLabel } from './weightShared';
+import { formatDateTime } from '@/lib/date';
+import { formatKg, methodLabel } from './weightShared';
 import { useCurrentCat } from '@/hooks/useCurrentCat';
 import { useCurrentUserId } from '@/lib/currentUser';
 

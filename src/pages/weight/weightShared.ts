@@ -21,18 +21,6 @@ export function methodLabel(method: GetApiV1CatCareCatsCatIdWeightRecords200Item
   return method ? weight.methodLong[method] : common.notProvided;
 }
 
-export function formatDateTime(iso: string): string {
-  const date = new Date(iso);
-  return date.toLocaleString(getMessages().common.locale, {
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-    hour: '2-digit',
-    minute: '2-digit',
-    hour12: false,
-  });
-}
-
 /** For <input type="datetime-local">: ISO string -> "YYYY-MM-DDTHH:mm" in local time. */
 export function toDatetimeLocalValue(iso: string): string {
   const date = new Date(iso);

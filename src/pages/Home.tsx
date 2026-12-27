@@ -60,7 +60,7 @@ function HomeContent({ catId }: { catId: string }) {
           <Link
             key={action.to}
             to={action.to}
-            className="flex min-h-14 items-center justify-center gap-1 whitespace-nowrap rounded-xl border border-gray-900 text-sm font-semibold text-gray-900"
+            className="flex min-h-14 items-center justify-center gap-1 rounded-xl border border-gray-900 px-2 text-center text-sm font-semibold text-gray-900"
           >
             <span aria-hidden="true">{action.icon}</span>
             {action.key === 'photo' || action.key === 'manual' ? m.home[action.key] : m.timeline[action.key]}
