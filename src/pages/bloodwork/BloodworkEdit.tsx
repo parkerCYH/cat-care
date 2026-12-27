@@ -15,11 +15,14 @@ import { useMessages } from '@/i18n/language';
 import { BIOCHEM_FIELDS, BLOODWORK_FIELDS, CBC_FIELDS } from '@/lib/bloodwork';
 import { useCurrentUserId } from '@/lib/currentUser';
 import { fromDateTimeLocalValue, toDateTimeLocalValue } from '@/lib/date';
-import { confirmFormSchema, FieldGroup, type ConfirmFormValues } from '@/pages/bloodwork/BloodworkDetail';
+import { FieldGroup } from '@/pages/bloodwork/BloodworkFieldGroup';
+import { bloodworkValuesSchema, type BloodworkValues } from '@/pages/bloodwork/bloodworkForm';
 
-const editFormSchema = confirmFormSchema.extend({
+const editFormSchema = bloodworkValuesSchema.extend({
   recordedAt: z.string().min(1, 'timeRequired'),
 });
+
+type EditFormValues = z.infer<typeof editFormSchema>;
 
 export function BloodworkEdit() {
   const m = useMessages();
@@ -40,7 +43,7 @@ export function BloodworkEdit() {
     register,
     handleSubmit,
     formState: { errors },
-  } = useForm<ConfirmFormValues>({
+  } = useForm<EditFormValues>({
     resolver: zodResolver(editFormSchema),
     values: record
       ? {
@@ -49,7 +52,7 @@ export function BloodworkEdit() {
               field.key,
               (record as unknown as Record<string, number | null | undefined>)[field.key],
             ]),
-          ) as ConfirmFormValues),
+          ) as BloodworkValues),
           recordedAt: toDateTimeLocalValue(record.recordedAt),
         }
       : undefined,
@@ -88,13 +91,13 @@ export function BloodworkEdit() {
   }
 
   const onSubmit = handleSubmit((values) => {
-    if (!catId || !id || !values.recordedAt) return;
+    if (!catId || !id) return;
     patchMutation.mutate({
       catId,
       id,
       data: {
         ...Object.fromEntries(
-          BLOODWORK_FIELDS.map((field) => [field.key, values[field.key as keyof ConfirmFormValues] ?? null]),
+          BLOODWORK_FIELDS.map((field) => [field.key, values[field.key] ?? null]),
         ),
         recordedAt: fromDateTimeLocalValue(values.recordedAt),
       },
