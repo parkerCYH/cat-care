@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { createSeedData } from './data';
+import { SAMPLE_BLOODWORK_VALUES, SAMPLE_RECORD_ID_PREFIX } from './sampleBloodwork';
 import { createGuestStore, GUEST_STORAGE_KEY } from './store';
 
 function memoryStorage(initial?: string) {
@@ -27,6 +28,22 @@ describe('guest store', () => {
     createGuestStore(storage).getState().removeRecord('demo-bowel-1');
     const ids = createGuestStore(storage).getState().records.map((record) => record.id);
     expect(ids).toEqual(seedIds.filter((id) => id !== 'demo-bowel-1'));
+  });
+
+  it('keeps an unconfirmed sample draft after reload', () => {
+    const storage = memoryStorage();
+    const draft = {
+      id: `${SAMPLE_RECORD_ID_PREFIX}draft`,
+      catId: 'demo-cat',
+      at: new Date(0).toISOString(),
+      type: 'bloodwork' as const,
+      status: 'draft' as const,
+      values: SAMPLE_BLOODWORK_VALUES,
+    };
+    createGuestStore(storage).getState().saveRecord(draft);
+    const { records } = createGuestStore(storage).getState();
+    expect(records.map((record) => record.id)).toEqual([...seedIds, draft.id]);
+    expect(records.at(-1)).toEqual(draft);
   });
 
   it('restores a deleted demo cat and its records', () => {
