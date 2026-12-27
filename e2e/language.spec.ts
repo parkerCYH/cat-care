@@ -1,6 +1,5 @@
 import { test, expect, signInContextWith } from './support/fixtures';
-import { createBowel, createCat, createFluid, createWeight } from './support/api';
-import { visibleChinese } from './support/chinese';
+import { createCat } from './support/api';
 import { openSettings } from './support/language';
 
 test.describe('系統語言是英文', () => {
@@ -51,59 +50,6 @@ test.describe('系統語言是中文', () => {
     await page.goto('/');
     await expect(page.getByRole('button', { name: '開啟選單' })).toBeVisible();
     await expect(page.locator('html')).toHaveAttribute('lang', 'zh-Hant');
-  });
-});
-
-test.describe('英文畫面', () => {
-  test.use({ locale: 'en-US' });
-
-  test('每個頁面除了使用者資料看不到中文', async ({ signedInPage: page, session, housePlayer }) => {
-    const cat = await createCat(session, 'Mimi');
-    const weight = await createWeight(session, cat.id, 4200, 'ok');
-    const fluid = await createFluid(session, cat.id, {
-      site: 'other',
-      siteOther: 'neck',
-      fluidType: 'other',
-      fluidTypeOther: 'saline',
-      volumeMl: 100,
-    });
-    const bowel = await createBowel(session, cat.id, { isAbnormal: true });
-    const pages = [
-      ['/', 'See all history'],
-      ['/history', 'List'],
-      ['/history?view=chart', 'Chart'],
-      ['/history?view=calendar', 'Sun'],
-      ['/history?type=bloodwork', 'List'],
-      ['/bowel/new', 'Log a bowel movement'],
-      [`/bowel/${bowel.id}`, 'Abnormal record'],
-      [`/bowel/${bowel.id}/edit`, 'Edit bowel record'],
-      ['/vomit/new', 'Log vomiting'],
-      ['/weight/new', 'Log weight'],
-      [`/weight/${weight.id}`, 'Measured at'],
-      [`/weight/${weight.id}/edit`, 'Weight (kg)'],
-      ['/fluid-injection/new', 'Log fluids'],
-      [`/fluid-injection/${fluid.id}`, 'Volume'],
-      [`/fluid-injection/${fluid.id}/edit`, 'Edit fluid record'],
-      ['/bloodwork/new', 'Enter bloodwork manually'],
-      ['/bloodwork/photo', 'Scan a bloodwork report'],
-      ['/bloodwork/table', 'No bloodwork records yet'],
-      ['/chat', 'No conversations with AI yet'],
-      ['/cats', 'Manage cats'],
-      ['/cats/new', 'Add cat'],
-      [`/cats/${cat.id}`, 'Co-caregivers'],
-      [`/cats/${cat.id}/edit`, 'Edit cat'],
-      [`/cats/${cat.id}/invite`, 'Invite a co-caregiver'],
-      [`/cats/${cat.id}/transfer-chip`, 'Transfer microchip registration'],
-      ['/nowhere', 'Page not found'],
-    ];
-
-    for (const [path, marker] of pages) {
-      await page.goto(path);
-      await page.waitForLoadState('networkidle');
-      await expect(page.locator('body')).not.toContainText('Loading');
-      await expect.soft(page.getByText(marker).first(), path).toBeVisible();
-      expect.soft(await visibleChinese(page, housePlayer.name), path).toEqual([]);
-    }
   });
 });
 

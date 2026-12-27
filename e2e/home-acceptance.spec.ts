@@ -42,6 +42,16 @@ function created(page: Page, path: string) {
   );
 }
 
+function failTimeline(page: Page) {
+  return page.route(timelinePattern, (route) => route.fulfill({ status: 500, json: {} }));
+}
+
+async function openFailedHome(page: Page) {
+  await page.goto('/');
+  await expect(page.getByText('載入失敗')).toBeVisible();
+  await expect(page.getByRole('button', { name: '點擊重試' })).toBeVisible();
+}
+
 test.describe('首頁驗收', () => {
   test('5 種紀錄的列各自進到該筆詳情頁,列的內容跟歷史頁一樣', async ({
     signedInPage: page,
@@ -229,24 +239,24 @@ test.describe('首頁驗收', () => {
     expect(callsAfterSave).toBe(1);
   });
 
-  test('載入失敗時 6 顆按鈕都能按,看全部歷史也能進', async ({ signedInPage: page, session }) => {
-    test.setTimeout(90_000);
-    const cat = await createCat(session, `失敗-${tag()}`);
-    await post(session, cat.id, 'bowel-movements', { recordedAt: at(0, '00:00:00'), stoolType: 'soft', isAbnormal: false });
-    await page.route(timelinePattern, (route) => route.fulfill({ status: 500, json: {} }));
-    for (const [name, path] of actions) {
-      await page.goto('/');
-      await expect(page.getByText('載入失敗')).toBeVisible();
-      await expect(page.getByRole('button', { name: '點擊重試' })).toBeVisible();
+  for (const [name, path] of actions) {
+    test(`載入失敗時「${name}」按鈕能按`, async ({ signedInPage: page, session }) => {
+      await createCat(session, `失敗-${tag()}`);
+      await failTimeline(page);
+      await openFailedHome(page);
       await page.getByRole('link', { name, exact: true }).click();
       await expect(page).toHaveURL(new RegExp(`${path}$`));
-    }
-    await page.goto('/');
-    await expect(page.getByText('載入失敗')).toBeVisible();
+    });
+  }
+
+  test('載入失敗時看全部歷史能進,重試後列出紀錄', async ({ signedInPage: page, session }) => {
+    const cat = await createCat(session, `失敗-${tag()}`);
+    await post(session, cat.id, 'bowel-movements', { recordedAt: at(0, '00:00:00'), stoolType: 'soft', isAbnormal: false });
+    await failTimeline(page);
+    await openFailedHome(page);
     await page.getByRole('link', { name: '看全部歷史' }).click();
     await expect(page).toHaveURL(/\/history$/);
-    await page.goto('/');
-    await expect(page.getByText('載入失敗')).toBeVisible();
+    await openFailedHome(page);
     await page.unroute(timelinePattern);
     await page.getByRole('button', { name: '點擊重試' }).click();
     await expect(rows(page)).toContainText(['偏軟']);

@@ -1,7 +1,7 @@
 import type { Page } from '@playwright/test';
 import { expect } from './fixtures';
 
-export async function visibleChinese(page: Page, userData: string) {
+async function visibleChinese(page: Page, userData: string) {
   const text = await page.evaluate(() =>
     [
       document.body.innerText,

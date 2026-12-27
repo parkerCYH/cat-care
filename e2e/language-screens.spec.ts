@@ -132,12 +132,14 @@ test.describe('英文畫面:錯誤狀態與對話框', () => {
 
     await page.route('**/auth/sign-out', (route) => route.fulfill({ status: 500, json: {} }));
     await page.goto('/');
-    const alert = page.waitForEvent('dialog');
+    const alertMessage = page.waitForEvent('dialog').then(async (alert) => {
+      const message = alert.message();
+      await alert.dismiss();
+      return message;
+    });
     await page.getByRole('button', { name: 'Open menu' }).click();
     await page.getByRole('button', { name: 'Sign out' }).click();
-    const dialog = await alert;
-    expect(dialog.message()).toBe('Sign-out failed. Please try again.');
-    await dialog.dismiss();
+    expect(await alertMessage).toBe('Sign-out failed. Please try again.');
   });
 });
 

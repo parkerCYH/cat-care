@@ -184,12 +184,14 @@ test.describe('完整登入', () => {
     await expect(page).toHaveURL(`${WEB_URL}/weight/new`);
     await page.route('**/api/v1/cat-care/auth/sign-out', (route) => route.fulfill({ status: 500 }));
 
-    const dialog = page.waitForEvent('dialog');
+    const alertMessage = page.waitForEvent('dialog').then(async (alert) => {
+      const message = alert.message();
+      await alert.accept();
+      return message;
+    });
     await page.getByRole('button', { name: '開啟選單' }).click();
     await page.getByRole('button', { name: '登出' }).click();
-    const alert = await dialog;
-    expect(alert.message()).toBe('登出失敗,請再試一次');
-    await alert.accept();
+    expect(await alertMessage).toBe('登出失敗,請再試一次');
 
     await expect(page).toHaveURL(`${WEB_URL}/weight/new`);
     await expect(page.getByRole('heading', { name: '記一筆體重' })).toBeVisible();
