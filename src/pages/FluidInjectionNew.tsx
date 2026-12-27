@@ -97,7 +97,7 @@ export function FluidInjectionNew() {
 
       <div className="mb-5 rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-800">{m.fluid.chipHint}</div>
 
-      <form onSubmit={onSubmit} className="flex flex-col gap-6">
+      <form onSubmit={onSubmit} noValidate className="flex flex-col gap-6">
         <label className="flex flex-col gap-1.5">
           <span className="text-sm font-medium text-gray-700">{m.common.time}</span>
           <input

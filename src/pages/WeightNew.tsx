@@ -98,7 +98,7 @@ export function WeightNew() {
     <div className="px-4 py-6">
       <h1 className="mb-5 text-lg font-semibold text-gray-900">{weight.newTitle}</h1>
 
-      <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-6">
+      <form onSubmit={handleSubmit(onSubmit)} noValidate className="flex flex-col gap-6">
         <label className="flex flex-col gap-1.5">
           <span className="text-sm font-medium text-gray-700">{common.time}</span>
           <input

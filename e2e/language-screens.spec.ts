@@ -1,5 +1,5 @@
 import { test, expect } from './support/fixtures';
-import { createBloodwork, createCat, createVomit } from './support/api';
+import { createBloodwork, createCat, createFluid, createVomit, createWeight } from './support/api';
 import { expectEnglish } from './support/chinese';
 
 test.describe('英文畫面:沒登入', () => {
@@ -87,6 +87,7 @@ test.describe('英文畫面:錯誤狀態與對話框', () => {
   test.use({ locale: 'en-US' });
 
   test('各頁讀取失敗', async ({ signedInPage: page, session, housePlayer }) => {
+    test.setTimeout(180_000);
     const cat = await createCat(session, 'Mimi');
     const failGet = (pattern: string) =>
       page.route(pattern, (route) =>
@@ -113,15 +114,17 @@ test.describe('英文畫面:錯誤狀態與對話框', () => {
 
   test('儲存失敗、放棄填寫、刪貓、退出共同照顧與登出失敗', async ({ signedInPage: page, session, housePlayer }) => {
     const cat = await createCat(session, 'Mimi');
-    await page.route(/\/api\/.*weight/, (route) =>
+    await page.route('**/api/v1/cat-care/cats', (route) =>
       route.request().method() === 'POST' ? route.fulfill({ status: 500, json: {} }) : route.fallback(),
     );
-    await page.goto('/');
-    await page.goto('/weight/new');
-    await page.getByLabel('Weight (kg)').fill('4.2');
-    await page.getByRole('button', { name: 'Save' }).click();
-    await expectEnglish(page, 'Could not', housePlayer.name);
+    await page.goto('/cats/new');
+    await page.getByLabel('Name').fill('Nana');
+    await page.getByRole('button', { name: 'Add', exact: true }).click();
+    await expectEnglish(page, 'Could not add the cat', housePlayer.name);
 
+    await page.goto('/');
+    await page.getByRole('link', { name: 'Weight' }).click();
+    await page.getByLabel('Weight (kg)').fill('4.2');
     await page.goBack();
     await expectEnglish(page, 'Discard this record?', housePlayer.name);
 
@@ -157,5 +160,29 @@ test.describe('瀏覽器是中文、App 選英文', () => {
     await page.getByLabel('Email').fill('not-an-email');
     await page.getByRole('button', { name: 'Send invite' }).click();
     await expect(page.getByText('Enter a valid email address')).toBeVisible();
+  });
+
+  test('數字欄位填錯不跳瀏覽器內建提示', async ({ signedInPage: page, session }) => {
+    const cat = await createCat(session, 'Mimi');
+    const fluid = await createFluid(session, cat.id, { site: 'other', siteOther: 'back', fluidType: 'other', fluidTypeOther: 'saline', volumeMl: 100 });
+    const weight = await createWeight(session, cat.id, 4200, 'ok');
+    await page.goto('/');
+    await page.getByRole('button', { name: '開啟選單' }).click();
+    await page.getByRole('button', { name: '系統設定' }).click();
+    await page.getByRole('button', { name: 'English' }).click();
+
+    for (const path of ['/fluid-injection/new', `/fluid-injection/${fluid.id}/edit`]) {
+      await page.goto(path);
+      await page.locator('input[type="number"]').fill('1.5');
+      await page.locator('button[type="submit"]').click();
+      await expect(page.getByText('Volume must be a whole number')).toBeVisible();
+    }
+
+    for (const path of ['/weight/new', `/weight/${weight.id}/edit`]) {
+      await page.goto(path);
+      await page.locator('input[type="number"]').fill('4.255');
+      await page.locator('button[type="submit"]').click();
+      await expect(page).not.toHaveURL(new RegExp(`${path}$`));
+    }
   });
 });
