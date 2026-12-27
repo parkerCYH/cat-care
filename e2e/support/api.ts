@@ -74,3 +74,17 @@ export function createBowel(
     ...fields,
   });
 }
+
+export function createVomit(session: HousePlayerSession, catId: string) {
+  return apiRequest<{ id: string }>(session, 'POST', `/cats/${catId}/vomit-records`, {
+    recordedAt: new Date().toISOString(),
+    vomitType: 'hairball',
+  });
+}
+
+export function createBloodwork(session: HousePlayerSession, catId: string) {
+  return apiRequest<{ id: string }>(session, 'POST', `/cats/${catId}/bloodwork-records`, {
+    recordedAt: new Date().toISOString(),
+    glu: 105,
+  });
+}

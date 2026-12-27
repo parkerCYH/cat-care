@@ -55,7 +55,7 @@ export function InvitePlayer() {
     <div className="px-4 py-6">
       <h1 className="mb-4 text-lg font-semibold text-gray-900">{m.cats.inviteTitle}</h1>
 
-      <form onSubmit={onSubmit} className="flex flex-col gap-4">
+      <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
         <div>
           <label htmlFor="email" className="mb-1 block text-sm font-medium text-gray-700">
             Email

@@ -1,6 +1,7 @@
 import type { Page } from '@playwright/test';
 import { test, expect, signInContextWith } from './support/fixtures';
 import { createBowel, createCat, createFluid, createWeight } from './support/api';
+import { visibleChinese } from './support/chinese';
 
 async function openSettings(page: Page, menu: string, settings: string) {
   await page.getByRole('button', { name: menu }).click();
@@ -35,6 +36,21 @@ test.describe('系統語言是英文', () => {
   });
 });
 
+test('在 App 裡登出再登入,選過的語言還在', async ({ context, signedInPage: page, createPlayer }) => {
+  await page.goto('/');
+  await openSettings(page, '開啟選單', '系統設定');
+  await page.getByRole('button', { name: 'English' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Close' }).click();
+
+  await page.getByRole('button', { name: 'Open menu' }).click();
+  await page.getByRole('button', { name: 'Sign out' }).click();
+  await expect(page.getByRole('button', { name: 'Sign in with Google' })).toBeVisible();
+
+  await signInContextWith(context, await createPlayer().then(({ cookie, playerId }) => ({ cookie, playerId })));
+  await page.goto('/');
+  await expect(page.getByRole('button', { name: 'Open menu' })).toBeVisible();
+});
+
 test.describe('系統語言是中文', () => {
   test('第一次打開顯示繁體中文', async ({ signedInPage: page }) => {
     await page.goto('/');
@@ -42,18 +58,6 @@ test.describe('系統語言是中文', () => {
     await expect(page.locator('html')).toHaveAttribute('lang', 'zh-Hant');
   });
 });
-
-async function visibleChinese(page: Page, userData: string) {
-  const text = await page.evaluate(() =>
-    [
-      document.body.innerText,
-      ...Array.from(document.querySelectorAll('[aria-label], [placeholder]')).map(
-        (node) => `${node.getAttribute('aria-label') ?? ''} ${node.getAttribute('placeholder') ?? ''}`,
-      ),
-    ].join('\n'),
-  );
-  return text.replaceAll(userData, '').match(/[\u4e00-\u9fff]+/g) ?? [];
-}
 
 test.describe('英文畫面', () => {
   test.use({ locale: 'en-US' });
@@ -69,39 +73,40 @@ test.describe('英文畫面', () => {
       volumeMl: 100,
     });
     const bowel = await createBowel(session, cat.id, { isAbnormal: true });
-    const paths = [
-      '/',
-      '/history',
-      '/history?view=chart',
-      '/history?view=calendar',
-      '/history?type=bloodwork',
-      '/bowel/new',
-      `/bowel/${bowel.id}`,
-      `/bowel/${bowel.id}/edit`,
-      '/vomit/new',
-      '/weight/new',
-      `/weight/${weight.id}`,
-      `/weight/${weight.id}/edit`,
-      '/fluid-injection/new',
-      `/fluid-injection/${fluid.id}`,
-      `/fluid-injection/${fluid.id}/edit`,
-      '/bloodwork/new',
-      '/bloodwork/photo',
-      '/bloodwork/table',
-      '/chat',
-      '/cats',
-      '/cats/new',
-      `/cats/${cat.id}`,
-      `/cats/${cat.id}/edit`,
-      `/cats/${cat.id}/invite`,
-      `/cats/${cat.id}/transfer-chip`,
-      '/nowhere',
+    const pages = [
+      ['/', 'See all history'],
+      ['/history', 'List'],
+      ['/history?view=chart', 'Chart'],
+      ['/history?view=calendar', 'Sun'],
+      ['/history?type=bloodwork', 'List'],
+      ['/bowel/new', 'Log a bowel movement'],
+      [`/bowel/${bowel.id}`, 'Abnormal record'],
+      [`/bowel/${bowel.id}/edit`, 'Edit bowel record'],
+      ['/vomit/new', 'Log vomiting'],
+      ['/weight/new', 'Log weight'],
+      [`/weight/${weight.id}`, 'Measured at'],
+      [`/weight/${weight.id}/edit`, 'Weight (kg)'],
+      ['/fluid-injection/new', 'Log fluids'],
+      [`/fluid-injection/${fluid.id}`, 'Volume'],
+      [`/fluid-injection/${fluid.id}/edit`, 'Edit fluid record'],
+      ['/bloodwork/new', 'Enter bloodwork manually'],
+      ['/bloodwork/photo', 'Scan a bloodwork report'],
+      ['/bloodwork/table', 'No bloodwork records yet'],
+      ['/chat', 'No conversations with AI yet'],
+      ['/cats', 'Manage cats'],
+      ['/cats/new', 'Add cat'],
+      [`/cats/${cat.id}`, 'Co-caregivers'],
+      [`/cats/${cat.id}/edit`, 'Edit cat'],
+      [`/cats/${cat.id}/invite`, 'Invite a co-caregiver'],
+      [`/cats/${cat.id}/transfer-chip`, 'Transfer microchip registration'],
+      ['/nowhere', 'Page not found'],
     ];
 
-    for (const path of paths) {
+    for (const [path, marker] of pages) {
       await page.goto(path);
       await page.waitForLoadState('networkidle');
       await expect(page.locator('body')).not.toContainText('Loading');
+      await expect.soft(page.getByText(marker).first(), path).toBeVisible();
       expect.soft(await visibleChinese(page, housePlayer.name), path).toEqual([]);
     }
   });
