@@ -2,6 +2,7 @@ import { test, expect } from './support/fixtures';
 import { createBloodwork, createCat, createFluid, createVomit, createWeight } from './support/api';
 import { expectEnglish } from './support/chinese';
 import { switchToEnglish } from './support/language';
+import { fail } from './support/fail';
 
 test.describe('英文畫面:沒登入', () => {
   test.use({ locale: 'en-US' });
@@ -31,9 +32,7 @@ test.describe('英文畫面:紀錄與聊天', () => {
     await page.goto(`/vomit/${vomit.id}`);
     await expectEnglish(page, 'Hairball', housePlayer.name);
 
-    await page.route('**/vomit-records/*', (route) =>
-      route.request().method() === 'DELETE' ? route.fulfill({ status: 500, json: {} }) : route.fallback(),
-    );
+    await fail(page, '**/vomit-records/*', 'DELETE');
     await page.getByRole('button', { name: 'Delete' }).click();
     await expectEnglish(page, 'Delete this vomiting record?', housePlayer.name);
     await page.getByRole('dialog').getByRole('button', { name: 'Delete' }).click();
@@ -72,9 +71,7 @@ test.describe('英文畫面:紀錄與聊天', () => {
     await expectEnglish(page, 'Chat with AI', housePlayer.name);
     const conversationUrl = page.url();
 
-    await page.route('**/conversations/*/messages', (route) =>
-      route.request().method() === 'POST' ? route.fulfill({ status: 502, json: {} }) : route.fallback(),
-    );
+    await fail(page, '**/conversations/*/messages', 'POST', 502);
     await page.getByPlaceholder('Type a message…').fill('again');
     await page.getByRole('button', { name: 'Send' }).click();
     await expectEnglish(page, 'AI is unavailable right now', housePlayer.name);
@@ -90,12 +87,8 @@ test.describe('英文畫面:錯誤狀態與對話框', () => {
   test('各頁讀取失敗', async ({ signedInPage: page, session, housePlayer }) => {
     test.setTimeout(180_000);
     const cat = await createCat(session, 'Mimi');
-    const failGet = (pattern: string) =>
-      page.route(pattern, (route) =>
-        route.request().method() === 'GET' ? route.fulfill({ status: 500, json: {} }) : route.fallback(),
-      );
 
-    await failGet('**/api/v1/cat-care/cats/*/**');
+    await fail(page, '**/api/v1/cat-care/cats/*/**', 'GET');
     for (const [path, marker] of [
       ['/', 'Could not load'],
       ['/history', 'Could not load'],
@@ -108,16 +101,14 @@ test.describe('英文畫面:錯誤狀態與對話框', () => {
       await expectEnglish(page, marker, housePlayer.name);
     }
 
-    await failGet('**/api/v1/cat-care/cats');
+    await fail(page, '**/api/v1/cat-care/cats', 'GET');
     await page.goto('/cats');
     await expectEnglish(page, 'Could not load your cats', housePlayer.name);
   });
 
   test('儲存失敗、放棄填寫、刪貓、退出共同照顧與登出失敗', async ({ signedInPage: page, session, housePlayer }) => {
     const cat = await createCat(session, 'Mimi');
-    await page.route('**/api/v1/cat-care/cats', (route) =>
-      route.request().method() === 'POST' ? route.fulfill({ status: 500, json: {} }) : route.fallback(),
-    );
+    await fail(page, '**/api/v1/cat-care/cats', 'POST');
     await page.goto('/cats/new');
     await page.getByLabel('Name').fill('Nana');
     await page.getByRole('button', { name: 'Add', exact: true }).click();

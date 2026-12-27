@@ -1,6 +1,7 @@
 import { test, expect } from './support/fixtures';
 import { createBowel, createCat, createFluid, createVomit, createWeight } from './support/api';
 import { expectEnglish } from './support/chinese';
+import { fail } from './support/fail';
 
 const missing = '00000000-0000-0000-0000-000000000000';
 const catApi = '**/api/v1/cat-care/cats/**';
@@ -48,9 +49,7 @@ for (const [kind, record] of Object.entries(records)) {
   test(`刪除確認、刪除失敗、儲存失敗:${kind}`, async ({ signedInPage: page, session, housePlayer }) => {
     const cat = await createCat(session, 'Mimi');
     const { id } = await record.create(session, cat.id);
-    await page.route(catApi, (route) =>
-      ['DELETE', 'PATCH'].includes(route.request().method()) ? route.fulfill({ status: 500, json: {} }) : route.fallback(),
-    );
+    await fail(page, catApi, ['DELETE', 'PATCH']);
 
     await page.goto(`/${kind}/${id}`);
     await page.getByRole('button', { name: 'Delete' }).click();
@@ -67,9 +66,7 @@ for (const [kind, record] of Object.entries(records)) {
 
 test('儲存失敗:貓咪編輯', async ({ signedInPage: page, session, housePlayer }) => {
   const cat = await createCat(session, 'Mimi');
-  await page.route(catApi, (route) =>
-    route.request().method() === 'PATCH' ? route.fulfill({ status: 500, json: {} }) : route.fallback(),
-  );
+  await fail(page, catApi, 'PATCH');
   await page.goto(`/cats/${cat.id}/edit`);
   await page.locator('button[type="submit"]').click();
   await expectEnglish(page, 'Could not save', housePlayer.name);
@@ -78,9 +75,7 @@ test('儲存失敗:貓咪編輯', async ({ signedInPage: page, session, housePla
 test('讀取失敗:排便詳情與編輯、單一貓', async ({ signedInPage: page, session, housePlayer }) => {
   const cat = await createCat(session, 'Mimi');
   const { id } = await records.bowel.create(session, cat.id);
-  await page.route(catApi, (route) =>
-    route.request().method() === 'GET' ? route.fulfill({ status: 500, json: {} }) : route.fallback(),
-  );
+  await fail(page, catApi, 'GET');
   for (const [path, marker] of [
     [`/bowel/${id}`, 'Could not load'],
     [`/bowel/${id}/edit`, 'Could not load'],

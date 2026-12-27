@@ -1,7 +1,7 @@
-import type { Page } from '@playwright/test';
 import { test, expect } from './support/fixtures';
 import { createBloodwork, createCat } from './support/api';
 import { expectEnglish } from './support/chinese';
+import { fail } from './support/fail';
 
 const fakeImage = {
   name: 'report.png',
@@ -11,12 +11,6 @@ const fakeImage = {
     'base64',
   ),
 };
-
-function fail(page: Page, pattern: string, method: string, status = 500) {
-  return page.route(pattern, (route) =>
-    route.request().method() === method ? route.fulfill({ status, json: {} }) : route.fallback(),
-  );
-}
 
 test.use({ locale: 'en-US' });
 
