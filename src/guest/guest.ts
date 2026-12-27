@@ -5,6 +5,7 @@ import { createGuestAdapter } from './adapter';
 import { useGuestStore } from './store';
 
 export { GuestBloodworkPhoto } from './GuestBloodworkPhoto';
+export { GuestHealthAdviceResult } from './GuestHealthAdviceResult';
 export { GuestSampleNotice } from './GuestSampleNotice';
 
 export function startGuestMode() {

@@ -223,6 +223,8 @@ export function BloodworkDetail() {
 
         {adviceHistory?.length === 0 && <p className="text-sm text-gray-400">{m.blood.noAdvice}</p>}
 
+        {isGuestMode && !!adviceHistory?.length && <GuestSampleNotice />}
+
         {adviceHistory?.map((item) => (
           <HealthAdviceCard key={item.id} advice={item.advice} createdAt={item.createdAt} />
         ))}

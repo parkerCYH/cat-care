@@ -1,10 +1,12 @@
 import { useMessages } from '@/i18n/language';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { usePostApiV1CatCareCatsCatIdBloodworkRecordsHealthAdvice } from '@/api/generated/cat-care/cat-care';
+import { GuestHealthAdviceResult } from '@/components/GuestOnly';
 import { HealthAdviceCard } from '@/components/HealthAdviceCard';
 import { RetryButton } from '@/components/RetryState/RetryButton';
 import { useCurrentCat } from '@/hooks/useCurrentCat';
 import { useMountEffect } from '@/hooks/useMountEffect';
+import { isGuestMode } from '@/lib/guestMode';
 
 interface HealthAdviceNavigationState {
   bloodworkRecordIds?: string[];
@@ -87,7 +89,11 @@ function HealthAdviceRunner({ catId, bloodworkRecordIds }: { catId: string; bloo
           {m.blood.close}
         </button>
       </div>
-      <HealthAdviceCard advice={mutation.data.advice} createdAt={mutation.data.createdAt} />
+      {isGuestMode ? (
+        <GuestHealthAdviceResult createdAt={mutation.data.createdAt} />
+      ) : (
+        <HealthAdviceCard advice={mutation.data.advice} createdAt={mutation.data.createdAt} />
+      )}
     </div>
   );
 }

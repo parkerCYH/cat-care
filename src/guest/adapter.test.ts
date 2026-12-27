@@ -111,4 +111,19 @@ describe('guest adapter', () => {
     const { client } = setup();
     await expect(client.post(`${CAT}/players`, {})).rejects.toMatchObject({ response: { status: 501 } });
   });
+
+  it('saves sample health advice and lists it per bloodwork record in the current language', async () => {
+    const { client, useEnglish } = setup();
+    const url = `${CAT}/bloodwork-records`;
+    const { data: record } = await client.post(url, { glu: 100 });
+    expect((await client.get(`${url}/${record.id}/health-advice`)).data).toEqual([]);
+    const { data: created } = await client.post(`${url}/health-advice`, { bloodworkRecordIds: [record.id] });
+    useEnglish();
+    const { data: history } = await client.get(`${url}/${record.id}/health-advice`);
+    expect(history).toMatchObject([{ id: created.id, bloodworkRecordIds: [record.id] }]);
+    expect(history[0].advice).not.toEqual(created.advice);
+    await expect(client.post(`${url}/health-advice`, { bloodworkRecordIds: ['missing'] })).rejects.toMatchObject({
+      response: { status: 404 },
+    });
+  });
 });

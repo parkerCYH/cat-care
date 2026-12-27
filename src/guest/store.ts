@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import { createJSONStorage, persist, type StateStorage } from 'zustand/middleware';
-import { createSeedData, GUEST_DATA_VERSION, guestDataSchema, type GuestCat, type GuestData, type GuestRecord } from './data';
+import { createSeedData, GUEST_DATA_VERSION, guestDataSchema, type GuestAdvice, type GuestCat, type GuestData, type GuestRecord } from './data';
 
 export const GUEST_STORAGE_KEY = 'cat-care-guest';
 
@@ -9,6 +9,7 @@ interface GuestState extends GuestData {
   removeCat: (catId: string) => void;
   saveRecord: (record: GuestRecord) => void;
   removeRecord: (recordId: string) => void;
+  saveAdvice: (advice: GuestAdvice) => void;
   restoreDemoData: () => void;
 }
 
@@ -28,10 +29,12 @@ export function createGuestStore(storage: () => StateStorage) {
           set((state) => ({
             cats: state.cats.filter((cat) => cat.id !== catId),
             records: state.records.filter((record) => record.catId !== catId),
+            advices: state.advices.filter((advice) => advice.catId !== catId),
           })),
         saveRecord: (record) => set((state) => ({ records: upsert(state.records, record) })),
         removeRecord: (recordId) =>
           set((state) => ({ records: state.records.filter((record) => record.id !== recordId) })),
+        saveAdvice: (advice) => set((state) => ({ advices: [advice, ...state.advices] })),
         restoreDemoData: () => set(createSeedData()),
       }),
       {

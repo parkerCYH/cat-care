@@ -9,11 +9,13 @@ import type {
   GetApiV1CatCareCatsCatIdTimeline200ItemsItem,
   GetApiV1CatCareCatsCatIdVomitRecords200Item,
   GetApiV1CatCareCatsCatIdWeightRecords200Item,
+  PostApiV1CatCareCatsCatIdBloodworkRecordsHealthAdvice200,
 } from '@/api/generated/model';
+import { guestBloodworkText } from '@/i18n/messages/guestBloodwork';
 import { guestDemoText } from '@/i18n/messages/guestDemo';
 import { toTaipeiDateParam } from '@/lib/date';
 import { GUEST_USER } from '@/lib/guestMode';
-import { catSchema, recordSchema, type GuestCat, type GuestRecord, type GuestText } from './data';
+import { catSchema, recordSchema, type GuestAdvice, type GuestCat, type GuestRecord, type GuestText } from './data';
 import type { createGuestStore } from './store';
 
 type GuestStore = ReturnType<typeof createGuestStore>;
@@ -233,11 +235,38 @@ export function createGuestAdapter(store: GuestStore, getLanguage: () => Languag
     return fail(501);
   };
 
+  const toAdvice = ({ id, bloodworkRecordIds, createdAt }: GuestAdvice) =>
+    ({
+      id,
+      bloodworkRecordIds,
+      createdAt,
+      requestedBy: GUEST_USER.id,
+      advice: guestBloodworkText.advice[getLanguage()],
+    }) satisfies PostApiV1CatCareCatsCatIdBloodworkRecordsHealthAdvice200;
+
+  const isBloodworkOf = (catId: string, recordId: string) =>
+    recordsOf(catId).some((record) => record.type === 'bloodwork' && record.id === recordId);
+
+  const createAdvice = (catId: string, body: Body): Reply => {
+    const ids = (body.bloodworkRecordIds ?? []) as string[];
+    if (ids.length === 0) return fail(400);
+    if (!ids.every((recordId) => isBloodworkOf(catId, recordId))) return fail(404);
+    const advice = { id: crypto.randomUUID(), catId, bloodworkRecordIds: ids, createdAt: new Date().toISOString() };
+    store.getState().saveAdvice(advice);
+    return ok(toAdvice(advice));
+  };
+
+  const listAdvice = (catId: string, recordId: string): Reply => {
+    if (!isBloodworkOf(catId, recordId)) return fail(404);
+    const advices = store.getState().advices.filter((advice) => advice.bloodworkRecordIds.includes(recordId));
+    return ok(advices.map(toAdvice));
+  };
+
   const handle = (config: InternalAxiosRequestConfig): Reply => {
     const method = (config.method ?? 'get').toLowerCase();
-    const match = /^\/api\/v1\/cat-care\/cats(?:\/([^/]+))?(?:\/([^/]+))?(?:\/([^/]+))?$/.exec(config.url ?? '');
+    const match = /^\/api\/v1\/cat-care\/cats(?:\/([^/]+))?(?:\/([^/]+))?(?:\/([^/]+))?(?:\/([^/]+))?$/.exec(config.url ?? '');
     if (!match) return fail(501);
-    const [, catId, resource, id] = match;
+    const [, catId, resource, id, subResource] = match;
     const body = (typeof config.data === 'string' ? JSON.parse(config.data) : (config.data ?? {})) as Body;
     const params = (config.params ?? {}) as Body;
 
@@ -257,6 +286,13 @@ export function createGuestAdapter(store: GuestStore, getLanguage: () => Languag
       };
       return ok(timeline);
     }
+    if (resource === 'bloodwork-records' && id === 'health-advice' && !subResource && method === 'post') {
+      return createAdvice(catId, body);
+    }
+    if (resource === 'bloodwork-records' && id && subResource === 'health-advice' && method === 'get') {
+      return listAdvice(catId, id);
+    }
+    if (subResource) return fail(501);
     if (resource in RECORD_ROUTES) {
       return handleRecords(method, catId, RECORD_ROUTES[resource as keyof typeof RECORD_ROUTES], id, body, params);
     }

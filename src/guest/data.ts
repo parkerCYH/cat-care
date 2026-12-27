@@ -63,7 +63,15 @@ export const catSchema = z.object({
   createdAt: z.string(),
 });
 
+export const adviceSchema = z.object({
+  id: z.string(),
+  catId: z.string(),
+  bloodworkRecordIds: z.array(z.string()),
+  createdAt: z.string(),
+});
+
 export const guestDataSchema = z.object({
+  advices: z.array(adviceSchema).default([]),
   cats: z.array(catSchema),
   records: z.array(recordSchema),
 });
@@ -71,6 +79,7 @@ export const guestDataSchema = z.object({
 export type GuestText = z.infer<typeof text>;
 export type GuestCat = z.infer<typeof catSchema>;
 export type GuestRecord = z.infer<typeof recordSchema>;
+export type GuestAdvice = z.infer<typeof adviceSchema>;
 export type GuestData = z.infer<typeof guestDataSchema>;
 
 export function createSeedData(now = Date.now()): GuestData {
@@ -101,6 +110,7 @@ export function createSeedData(now = Date.now()): GuestData {
   });
 
   return {
+    advices: [],
     cats: [
       {
         id: catId,

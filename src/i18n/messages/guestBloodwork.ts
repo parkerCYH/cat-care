@@ -7,5 +7,17 @@ export const guestBloodworkText = {
   reportTitle: { zh: '範例化驗單', en: 'Sample blood test report' },
   clinic: { zh: '示範動物醫院（虛構）', en: 'Example Animal Clinic (fictional)' },
   patient: { zh: '貓咪：示範貓（虛構）', en: 'Patient: Sample Cat (fictional)' },
+  advice: {
+    zh: {
+      abnormalFindings: ['腎臟指數（BUN、CREA）接近參考範圍上緣'],
+      possibleCauses: ['水分攝取偏少', '隨年齡增長的腎功能變化'],
+      recommendedActions: ['增加濕食與飲水點', '三個月後回診追蹤腎臟指數'],
+    },
+    en: {
+      abnormalFindings: ['Kidney values (BUN, CREA) are near the top of the reference range'],
+      possibleCauses: ['Low water intake', 'Age-related changes in kidney function'],
+      recommendedActions: ['Offer more wet food and water stations', 'Recheck kidney values in three months'],
+    },
+  },
   submit: { zh: '選這張範例化驗單並送出', en: 'Submit this sample report' },
 };
