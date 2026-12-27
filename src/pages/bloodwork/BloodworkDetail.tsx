@@ -33,14 +33,14 @@ const optionalNumberInput = z.preprocess(
 // 物件裡保留至少一個明確的 key(而非整個引數都是 Object.fromEntries 的展開)——單純展開會讓
 // TS 把整個 extend 引數推成索引簽名型別,連帶讓 z.infer 之後的 keyof 被拓寬成 `string | number`,
 // 導致 register()/reset() 的呼叫端型別檢查失敗。
-const confirmFormSchema = patchApiV1CatCareCatsCatIdBloodworkRecordsIdBody.extend({
+export const confirmFormSchema = patchApiV1CatCareCatsCatIdBloodworkRecordsIdBody.extend({
   status: z.literal('confirmed').optional(),
   ...Object.fromEntries(
     [...BIOCHEM_FIELDS, ...CBC_FIELDS].map((field) => [field.key, optionalNumberInput]),
   ),
 });
 
-type ConfirmFormValues = z.infer<typeof confirmFormSchema>;
+export type ConfirmFormValues = z.infer<typeof confirmFormSchema>;
 
 /**
  * `/bloodwork/:id` — 唯讀顯示 `confirmed` 紀錄(票 19),`draft` 紀錄則走票 09 定案的
@@ -196,6 +196,15 @@ export function BloodworkDetail() {
         )}
       </form>
 
+      {!isDraft && isOwner && (
+        <Link
+          to={`/bloodwork/${record.id}/edit`}
+          className="flex min-h-[44px] items-center justify-center rounded-full bg-gray-900 px-4 text-sm font-medium text-white"
+        >
+          {m.common.edit}
+        </Link>
+      )}
+
       <div className="flex flex-col gap-3">
         <div className="flex items-center justify-between">
           <h2 className="text-sm font-medium text-gray-700">{m.blood.advice}</h2>
@@ -233,7 +242,7 @@ export function BloodworkDetail() {
   );
 }
 
-function FieldGroup({
+export function FieldGroup({
   title,
   fields,
   record,

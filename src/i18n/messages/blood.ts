@@ -1,6 +1,9 @@
 const zh = {
   blood: {
     manualTitle: "手動填寫驗血報告",
+    editTitle: "編輯驗血紀錄",
+    saveFailed: "儲存失敗",
+    cancel: "取消",
     testDate: "檢驗日期",
     biochem: "生化",
     cbc: "CBC 血球",
@@ -88,6 +91,9 @@ const zh = {
 const en: typeof zh = {
   blood: {
     manualTitle: "Enter bloodwork manually",
+    editTitle: "Edit blood test record",
+    saveFailed: "Could not save",
+    cancel: "Cancel",
     testDate: "Test date",
     biochem: "Biochemistry",
     cbc: "Complete blood count (CBC)",

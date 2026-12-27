@@ -22,6 +22,7 @@ import { VomitNew } from '@/pages/VomitNew';
 import { VomitDetail } from '@/pages/vomit/VomitDetail';
 import { VomitEdit } from '@/pages/vomit/VomitEdit';
 import { BloodworkDetail } from '@/pages/bloodwork/BloodworkDetail';
+import { BloodworkEdit } from '@/pages/bloodwork/BloodworkEdit';
 import { BloodworkPhoto } from '@/pages/bloodwork/BloodworkPhoto';
 import { BloodworkTable } from '@/pages/bloodwork/BloodworkTable';
 import { BloodworkHealthAdvice } from '@/pages/bloodwork/BloodworkHealthAdvice';
@@ -149,6 +150,10 @@ const routes: RouteObject[] = [
       {
         path: '/bloodwork/:id',
         element: <BloodworkDetail />,
+      },
+      {
+        path: '/bloodwork/:id/edit',
+        element: <BloodworkEdit />,
       },
       // 票 23 — 驗血歷史列表(多選)與取得健康建議的觸發＋結果頁
       {
