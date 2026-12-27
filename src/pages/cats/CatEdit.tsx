@@ -13,6 +13,8 @@ import {
 import { RetryButton } from '@/components/RetryState/RetryButton';
 import { toDateParam } from '@/lib/date';
 import type { CatFormError } from '@/i18n/messages/cats';
+import { LoginRequiredDialog } from '@/components/LoginRequiredDialog';
+import { useLoginRequired } from '@/lib/useLoginRequired';
 
 const formSchema = z.object({
   name: z.string().min(1, 'nameRequired' satisfies CatFormError),
@@ -35,6 +37,7 @@ export function CatEdit() {
   const catId = id ?? '';
   const navigate = useNavigate();
   const queryClient = useQueryClient();
+  const { isLoginRequiredOpen, closeLoginRequired, requireLogin } = useLoginRequired();
 
   const catQuery = useGetApiV1CatCareCatsCatId(catId);
   const playersQuery = useGetApiV1CatCareCatsCatIdPlayers(catId);
@@ -147,7 +150,11 @@ export function CatEdit() {
             <p className="text-sm text-gray-900">
               {playersQuery.isLoading ? m.cats.loading : (chipPlayer?.name ?? m.cats.notAssigned)}
             </p>
-            <Link to={`/cats/${catId}/transfer-chip`} className="text-sm font-medium text-gray-600 underline">
+            <Link
+              to={`/cats/${catId}/transfer-chip`}
+              onClick={requireLogin()}
+              className="text-sm font-medium text-gray-600 underline"
+            >
               {m.cats.transfer}
             </Link>
           </div>
@@ -167,6 +174,7 @@ export function CatEdit() {
           {m.cats.backToCat}
         </Link>
       </form>
+      {isLoginRequiredOpen && <LoginRequiredDialog onClose={closeLoginRequired} />}
     </div>
   );
 }

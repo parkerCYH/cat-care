@@ -25,5 +25,45 @@ test('登入頁不載入訪客版的檔', async ({ page }) => {
 
   await page.goto('/login');
   await expect(page.getByRole('button', { name: /Google/ })).toBeVisible();
-  expect(scripts.filter((path) => path.includes('/guest/'))).toEqual([]);
+  expect(scripts.filter((path) => /\/guest[-./]/.test(path))).toEqual([]);
+});
+
+test('訪客按邀請、轉移、退出都顯示登入後才能用', async ({ page }) => {
+  await page.goto('/demo/cats');
+  await page.locator('a[href^="/demo/cats/"]:not([href$="/new"])').first().click();
+  const dialog = page.getByRole('dialog', { name: '登入後才能用' });
+
+  for (const trigger of [
+    page.getByRole('link', { name: '+ 邀請' }),
+    page.getByRole('button', { name: '退出', exact: true }),
+  ]) {
+    await trigger.click();
+    await expect(dialog).toBeVisible();
+    await dialog.getByRole('button', { name: '知道了' }).click();
+    await expect(dialog).toHaveCount(0);
+  }
+
+  await page.getByRole('link', { name: '編輯基本資料' }).click();
+  await page.getByRole('link', { name: '轉移' }).click();
+  await expect(dialog).toBeVisible();
+  await expect(page).toHaveURL(/\/edit$/);
+});
+
+test('訪客刪掉示範貓後能從系統設定恢復', async ({ page }) => {
+  await page.goto('/demo/cats');
+  const cats = page.locator('a[href^="/demo/cats/"]:not([href$="/new"])');
+  await expect(cats.first()).toBeVisible();
+  const originalCount = await cats.count();
+
+  await cats.first().click();
+  await page.getByRole('button', { name: '刪除這隻貓咪' }).click();
+  await page.getByRole('button', { name: '確定刪除' }).click();
+  await expect(cats).toHaveCount(originalCount - 1);
+
+  await page.getByRole('button', { name: '開啟選單' }).click();
+  await page.getByRole('button', { name: '系統設定' }).click();
+  await page.getByRole('button', { name: '恢復成原本的示範資料' }).click();
+  await page.getByRole('button', { name: '確定' }).click();
+  await page.getByRole('button', { name: '關閉', exact: true }).click();
+  await expect(cats).toHaveCount(originalCount);
 });

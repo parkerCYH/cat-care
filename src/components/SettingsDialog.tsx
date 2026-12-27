@@ -1,6 +1,9 @@
-import { useCallback } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
+import { useCallback, useState } from 'react';
+import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { useChooseLanguage, useLanguage, useMessages } from '@/i18n/language';
 import type { Language } from '@/i18n/messages';
+import { isGuestMode } from '@/lib/guestMode';
 
 const languageOptions: { value: Language; label: string }[] = [
   { value: 'zh', label: '中文' },
@@ -11,6 +14,14 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
   const messages = useMessages();
   const language = useLanguage();
   const chooseLanguage = useChooseLanguage();
+  const queryClient = useQueryClient();
+  const [restoreOpen, setRestoreOpen] = useState(false);
+  const restoreDemo = async () => {
+    const { restoreGuestData } = await import('@/guest/guest');
+    restoreGuestData();
+    await queryClient.invalidateQueries();
+    setRestoreOpen(false);
+  };
   const dialogRef = useCallback((dialog: HTMLDialogElement | null) => {
     if (dialog && !dialog.open) dialog.showModal();
   }, []);
@@ -42,6 +53,24 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
           </button>
         ))}
       </div>
+      {isGuestMode && (
+        <button
+          type="button"
+          onClick={() => setRestoreOpen(true)}
+          className="mt-4 block min-h-[48px] w-full rounded-lg border border-gray-200 text-sm font-medium text-gray-700"
+        >
+          {messages.settings.restoreDemo}
+        </button>
+      )}
+      {restoreOpen && (
+        <ConfirmDialog
+          open
+          title={messages.settings.restoreDemo}
+          description={messages.settings.restoreDemoDescription}
+          onConfirm={restoreDemo}
+          onCancel={() => setRestoreOpen(false)}
+        />
+      )}
       <button
         type="button"
         onClick={onClose}

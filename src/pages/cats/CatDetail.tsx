@@ -14,6 +14,8 @@ import { LeaveConfirmDialog } from './LeaveConfirmDialog';
 import { RetryButton } from '@/components/RetryState/RetryButton';
 import { useCurrentUserId } from '@/lib/currentUser';
 import type { AxiosError } from 'axios';
+import { LoginRequiredDialog } from '@/components/LoginRequiredDialog';
+import { useLoginRequired } from '@/lib/useLoginRequired';
 
 /**
  * `/cats/:id` — cat detail (issue #9 resolution): read-only basic info + "編輯基本資料"
@@ -34,6 +36,7 @@ export function CatDetail() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const currentPlayerId = useCurrentUserId();
+  const { isLoginRequiredOpen, closeLoginRequired, requireLogin } = useLoginRequired();
 
   const catQuery = useGetApiV1CatCareCatsCatId(catId);
   const playersQuery = useGetApiV1CatCareCatsCatIdPlayers(catId);
@@ -122,6 +125,7 @@ export function CatDetail() {
           <h2 className="text-sm font-semibold text-gray-900">{m.cats.caregivers}</h2>
           <Link
             to={`/cats/${catId}/invite`}
+            onClick={requireLogin()}
             className="rounded-full bg-gray-900 px-3 py-1.5 text-sm font-medium text-white"
           >
             {m.cats.invite}
@@ -162,7 +166,7 @@ export function CatDetail() {
                   {isMe && (
                     <button
                       type="button"
-                      onClick={openLeaveDialog}
+                      onClick={requireLogin(openLeaveDialog)}
                       className="shrink-0 rounded-full border border-gray-300 px-3 py-1.5 text-sm font-medium text-gray-700"
                     >
                       {m.cats.leave}
@@ -184,6 +188,8 @@ export function CatDetail() {
           {m.cats.deleteThisCat}
         </button>
       </div>
+
+      {isLoginRequiredOpen && <LoginRequiredDialog onClose={closeLoginRequired} />}
 
       <ConfirmDialog
         open={archiveOpen}

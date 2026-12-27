@@ -18,6 +18,12 @@ const zh = {
     title: "系統設定",
     language: "語言",
     close: "關閉",
+    restoreDemo: "恢復成原本的示範資料",
+    restoreDemoDescription: "目前的示範紀錄與貓咪會全部換回原本的內容。",
+  },
+  loginRequired: {
+    title: "登入後才能用",
+    close: "知道了",
   },
   confirmDialog: {
     confirm: "確定",
@@ -60,6 +66,12 @@ const en: typeof zh = {
     title: "Settings",
     language: "Language",
     close: "Close",
+    restoreDemo: "Restore original demo data",
+    restoreDemoDescription: "All demo records and cats will go back to the original content.",
+  },
+  loginRequired: {
+    title: "Sign in to use this",
+    close: "Got it",
   },
   confirmDialog: {
     confirm: "OK",
