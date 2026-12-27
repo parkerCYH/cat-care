@@ -1,21 +1,31 @@
 import { AxiosError, type AxiosAdapter, type AxiosResponse, type InternalAxiosRequestConfig } from 'axios';
+import type {
+  GetApiV1CatCareCats200Item,
+  GetApiV1CatCareCatsCatIdBloodworkRecords200Item,
+  GetApiV1CatCareCatsCatIdBowelMovements200Item,
+  GetApiV1CatCareCatsCatIdFluidInjections200Item,
+  GetApiV1CatCareCatsCatIdPlayers200Item,
+  GetApiV1CatCareCatsCatIdTimeline200,
+  GetApiV1CatCareCatsCatIdTimeline200ItemsItem,
+  GetApiV1CatCareCatsCatIdVomitRecords200Item,
+  GetApiV1CatCareCatsCatIdWeightRecords200Item,
+} from '@/api/generated/model';
+import { guestDemoText } from '@/i18n/messages/guestDemo';
 import { toTaipeiDateParam } from '@/lib/date';
 import { GUEST_USER } from '@/lib/guestMode';
-import type { GuestCat, GuestRecord, GuestText } from './data';
+import { catSchema, recordSchema, type GuestCat, type GuestRecord, type GuestText } from './data';
 import type { createGuestStore } from './store';
-
-export { GUEST_USER };
 
 type GuestStore = ReturnType<typeof createGuestStore>;
 type Language = 'zh' | 'en';
 type Body = Record<string, unknown>;
 
 const RECORD_ROUTES = {
-  'bowel-movements': { type: 'bowel', at: 'recordedAt', by: 'recordedBy' },
-  'weight-records': { type: 'weight', at: 'measuredAt', by: 'measuredBy' },
-  'vomit-records': { type: 'vomit', at: 'recordedAt', by: 'recordedBy' },
-  'fluid-injections': { type: 'fluid', at: 'injectedAt', by: 'injectedBy' },
-  'bloodwork-records': { type: 'bloodwork', at: 'recordedAt', by: 'recordedBy' },
+  'bowel-movements': { type: 'bowel', at: 'recordedAt' },
+  'weight-records': { type: 'weight', at: 'measuredAt' },
+  'vomit-records': { type: 'vomit', at: 'recordedAt' },
+  'fluid-injections': { type: 'fluid', at: 'injectedAt' },
+  'bloodwork-records': { type: 'bloodwork', at: 'recordedAt' },
 } as const;
 
 type RecordRoute = (typeof RECORD_ROUTES)[keyof typeof RECORD_ROUTES];
@@ -39,8 +49,8 @@ const ok = (data: unknown, status = 200): Reply => ({ status, data });
 const fail = (status: number): Reply => ({ status, data: { message: 'guest' } });
 
 export function createGuestAdapter(store: GuestStore, getLanguage: () => Language): AxiosAdapter {
-  const localize = (value: GuestText | null) =>
-    value === null || typeof value === 'string' ? value : value[getLanguage()];
+  const localizeText = (value: GuestText) => (typeof value === 'string' ? value : value[getLanguage()]);
+  const localize = (value: GuestText | null) => (value === null ? null : localizeText(value));
 
   const keepTranslations = (body: Body, existing: object | undefined): Body => {
     const previous = (existing ?? {}) as Record<string, GuestText | null>;
@@ -53,33 +63,63 @@ export function createGuestAdapter(store: GuestStore, getLanguage: () => Languag
     );
   };
 
-  const toCat = (cat: GuestCat) => ({
+  const toCat = (cat: GuestCat): GetApiV1CatCareCats200Item => ({
     ...cat,
-    name: localize(cat.name),
+    name: localizeText(cat.name),
     notes: localize(cat.notes),
     archivedAt: null,
     chipPlayerId: GUEST_USER.id,
   });
 
-  const toRecord = (record: GuestRecord, route: RecordRoute) => {
-    const { at, ...rest } = record;
-    const fields: Record<string, unknown> =
-      record.type === 'bloodwork' ? { ...record.values, status: record.status } : { ...rest };
-    delete fields.type;
-    for (const key of TEXT_FIELDS) {
-      if (key in fields) fields[key] = localize(fields[key] as GuestText | null);
+  const toRecord = (record: GuestRecord) => {
+    const common = { id: record.id, catId: record.catId, createdAt: record.at };
+    const recorded = { ...common, recordedAt: record.at, recordedBy: GUEST_USER.id };
+    switch (record.type) {
+      case 'bowel':
+        return {
+          ...recorded,
+          stoolType: record.stoolType,
+          isAbnormal: record.isAbnormal,
+          notes: localize(record.notes),
+        } satisfies GetApiV1CatCareCatsCatIdBowelMovements200Item;
+      case 'weight':
+        return {
+          ...common,
+          measuredAt: record.at,
+          measuredBy: GUEST_USER.id,
+          weightGrams: record.weightGrams,
+          method: record.method,
+          notes: localize(record.notes),
+        } satisfies GetApiV1CatCareCatsCatIdWeightRecords200Item;
+      case 'vomit':
+        return {
+          ...recorded,
+          vomitType: record.vomitType,
+          vomitTypeOther: localize(record.vomitTypeOther),
+          notes: localize(record.notes),
+        } satisfies GetApiV1CatCareCatsCatIdVomitRecords200Item;
+      case 'fluid':
+        return {
+          ...common,
+          injectedAt: record.at,
+          injectedBy: GUEST_USER.id,
+          site: record.site,
+          siteOther: localize(record.siteOther),
+          volumeMl: record.volumeMl,
+          fluidType: record.fluidType,
+          fluidTypeOther: localize(record.fluidTypeOther),
+          notes: localize(record.notes),
+        } satisfies GetApiV1CatCareCatsCatIdFluidInjections200Item;
+      case 'bloodwork':
+        return {
+          ...record.values,
+          ...recorded,
+          status: record.status,
+        } satisfies GetApiV1CatCareCatsCatIdBloodworkRecords200Item;
     }
-    return {
-      ...fields,
-      id: record.id,
-      catId: record.catId,
-      [route.at]: at,
-      [route.by]: GUEST_USER.id,
-      createdAt: at,
-    };
   };
 
-  const toTimelineItem = (record: GuestRecord) => {
+  const toTimelineItem = (record: GuestRecord): GetApiV1CatCareCatsCatIdTimeline200ItemsItem => {
     const base = { id: record.id, occurredAt: record.at };
     switch (record.type) {
       case 'bowel':
@@ -112,28 +152,26 @@ export function createGuestAdapter(store: GuestStore, getLanguage: () => Languag
       .records.filter((record) => record.catId === catId)
       .sort((a, b) => b.at.localeCompare(a.at));
 
+  const writeCat = (candidate: object, status = 200): Reply => {
+    const parsed = catSchema.safeParse(candidate);
+    if (!parsed.success) return fail(400);
+    store.getState().saveCat(parsed.data);
+    return ok(toCat(parsed.data), status);
+  };
+
   const handleCats = (method: string, catId: string | undefined, body: Body): Reply => {
-    const { cats, saveCat, removeCat } = store.getState();
+    const { cats, removeCat } = store.getState();
     const existing = cats.find((cat) => cat.id === catId);
     if (!catId && method === 'get') return ok(cats.map(toCat));
     if (!catId && method === 'post') {
-      const cat = {
-        birthdate: null,
-        notes: null,
-        ...body,
-        id: crypto.randomUUID(),
-        createdAt: new Date().toISOString(),
-      } as GuestCat;
-      saveCat(cat);
-      return ok(toCat(cat), 201);
+      return writeCat(
+        { birthdate: null, notes: null, ...body, id: crypto.randomUUID(), createdAt: new Date().toISOString() },
+        201,
+      );
     }
     if (!existing) return fail(404);
     if (method === 'get') return ok(toCat(existing));
-    if (method === 'patch') {
-      const cat = { ...existing, ...keepTranslations(body, existing) } as GuestCat;
-      saveCat(cat);
-      return ok(toCat(cat));
-    }
+    if (method === 'patch') return writeCat({ ...existing, ...keepTranslations(body, existing) });
     if (method === 'delete') {
       removeCat(existing.id);
       return ok({});
@@ -152,7 +190,7 @@ export function createGuestAdapter(store: GuestStore, getLanguage: () => Languag
     const { saveRecord, removeRecord } = store.getState();
     const records = recordsOf(catId).filter((record) => record.type === route.type);
     const existing = records.find((record) => record.id === id);
-    const write = (current: GuestRecord | undefined) => {
+    const write = (current: GuestRecord | undefined, status = 200): Reply => {
       const { [route.at]: at, ...input } = body;
       const common = {
         id: current?.id ?? crypto.randomUUID(),
@@ -160,32 +198,34 @@ export function createGuestAdapter(store: GuestStore, getLanguage: () => Languag
         type: route.type,
         at: (at as string | undefined) ?? current?.at ?? new Date().toISOString(),
       };
-      let record: GuestRecord;
+      let candidate: object;
       if (route.type === 'bloodwork') {
-        const { status, ...values } = input;
+        const { status: nextStatus, ...values } = input;
         const previous = current?.type === 'bloodwork' ? current : undefined;
-        record = {
+        candidate = {
           ...common,
-          status: status ?? previous?.status ?? RECORD_DEFAULTS.bloodwork.status,
+          status: nextStatus ?? previous?.status ?? RECORD_DEFAULTS.bloodwork.status,
           values: { ...previous?.values, ...values },
-        } as GuestRecord;
+        };
       } else {
-        record = {
+        candidate = {
           ...(current ?? RECORD_DEFAULTS[route.type]),
           ...keepTranslations(input, current),
           ...common,
-        } as GuestRecord;
+        };
       }
-      saveRecord(record);
-      return toRecord(record, route);
+      const parsed = recordSchema.safeParse(candidate);
+      if (!parsed.success) return fail(400);
+      saveRecord(parsed.data);
+      return ok(toRecord(parsed.data), status);
     };
 
     if (!id && method === 'get') {
-      return ok(records.filter((record) => inRange(record.at, params)).map((record) => toRecord(record, route)));
+      return ok(records.filter((record) => inRange(record.at, params)).map(toRecord));
     }
-    if (!id && method === 'post') return ok(write(undefined), 201);
+    if (!id && method === 'post') return write(undefined, 201);
     if (!existing) return fail(404);
-    if (method === 'patch') return ok(write(existing));
+    if (method === 'patch') return write(existing);
     if (method === 'delete') {
       removeRecord(existing.id);
       return ok({});
@@ -203,14 +243,19 @@ export function createGuestAdapter(store: GuestStore, getLanguage: () => Languag
 
     if (!resource) return handleCats(method, catId, body);
     if (!store.getState().cats.some((cat) => cat.id === catId)) return fail(404);
-    if (resource === 'players' && method === 'get' && !id) return ok([GUEST_USER]);
+    if (resource === 'players' && method === 'get' && !id) {
+      const { id: userId, email } = GUEST_USER;
+      const player: GetApiV1CatCareCatsCatIdPlayers200Item = { id: userId, email, name: localizeText(guestDemoText.userName) };
+      return ok([player]);
+    }
     if (resource === 'timeline' && method === 'get') {
       const records = recordsOf(catId);
       const older = records.find((record) => params.from && toTaipeiDateParam(record.at) < String(params.from));
-      return ok({
+      const timeline: GetApiV1CatCareCatsCatIdTimeline200 = {
         items: records.filter((record) => inRange(record.at, params)).map(toTimelineItem),
         previousDate: older ? toTaipeiDateParam(older.at) : null,
-      });
+      };
+      return ok(timeline);
     }
     if (resource in RECORD_ROUTES) {
       return handleRecords(method, catId, RECORD_ROUTES[resource as keyof typeof RECORD_ROUTES], id, body, params);

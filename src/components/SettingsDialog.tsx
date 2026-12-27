@@ -42,10 +42,7 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
             type="button"
             lang={option.value === 'zh' ? 'zh-Hant' : 'en'}
             aria-pressed={language === option.value}
-            onClick={() => {
-                chooseLanguage(option.value);
-                if (isGuestMode) void queryClient.invalidateQueries();
-              }}
+            onClick={() => chooseLanguage(option.value)}
             className={`min-h-[48px] flex-1 rounded-lg border px-3 text-sm font-medium ${
               language === option.value
                 ? 'border-gray-900 bg-gray-900 text-white'

@@ -46,6 +46,24 @@ describe('guest adapter', () => {
     expect((await client.get(CAT)).data.name).not.toBe(cat.name);
   });
 
+  it('rejects an invalid write and keeps the stored data', async () => {
+    const { client, store } = setup();
+    const before = store.getState();
+    await expect(client.post(`${CAT}/bowel-movements`, { stoolType: 'unknown' })).rejects.toMatchObject({
+      response: { status: 400 },
+    });
+    await expect(client.patch(CAT, { name: 1 })).rejects.toMatchObject({ response: { status: 400 } });
+    expect(store.getState().records).toBe(before.records);
+    expect(store.getState().cats).toBe(before.cats);
+  });
+
+  it('names the guest caretaker in the current language', async () => {
+    const { client, useEnglish } = setup();
+    expect((await client.get(`${CAT}/players`)).data[0].name).toBe('訪客');
+    useEnglish();
+    expect((await client.get(`${CAT}/players`)).data[0].name).toBe('Guest');
+  });
+
   it('pages the timeline by date', async () => {
     const { client } = setup();
     const from = new Date(Date.now() - 10 * 86_400_000).toISOString().slice(0, 10);

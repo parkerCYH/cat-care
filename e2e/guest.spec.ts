@@ -67,3 +67,15 @@ test('訪客刪掉示範貓後能從系統設定恢復', async ({ page }) => {
   await page.getByRole('button', { name: '關閉', exact: true }).click();
   await expect(cats).toHaveCount(originalCount);
 });
+
+test('訪客版的程式載入失敗時顯示錯誤畫面,不打任何 API', async ({ page }) => {
+  const apiRequests: string[] = [];
+  page.on('request', (request) => {
+    if (new URL(request.url()).pathname.startsWith('/api/')) apiRequests.push(request.url());
+  });
+  await page.route('**/src/guest/guest.ts*', (route) => route.abort());
+  await page.goto('/demo');
+  await expect(page.getByRole('alert')).toBeVisible();
+  await expect(page.getByRole('button', { name: /重新整理|Reload/ })).toBeVisible();
+  expect(apiRequests).toEqual([]);
+});

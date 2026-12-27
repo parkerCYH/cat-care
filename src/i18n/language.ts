@@ -48,6 +48,10 @@ export function useMessages() {
   return messages[useLanguage()];
 }
 
+export function subscribeLanguage(listener: () => void) {
+  return useLanguageStore.subscribe(listener);
+}
+
 export function getLanguage() {
   return resolveLanguage(useLanguageStore.getState());
 }

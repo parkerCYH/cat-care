@@ -1,4 +1,12 @@
 import { z } from 'zod';
+import {
+  PatchApiV1CatCareCatsCatIdBloodworkRecordsIdBodyStatus as BloodworkStatus,
+  PostApiV1CatCareCatsCatIdBowelMovementsBodyStoolType as StoolType,
+  PostApiV1CatCareCatsCatIdFluidInjectionsBodyFluidType as FluidType,
+  PostApiV1CatCareCatsCatIdFluidInjectionsBodySite as FluidSite,
+  PostApiV1CatCareCatsCatIdVomitRecordsBodyVomitType as VomitType,
+  PostApiV1CatCareCatsCatIdWeightRecordsBodyMethod as WeightMethod,
+} from '../api/generated/model';
 import { guestDemoText } from '../i18n/messages/guestDemo';
 
 export const GUEST_DATA_VERSION = 1;
@@ -7,11 +15,11 @@ const text = z.union([z.string(), z.object({ zh: z.string(), en: z.string() })])
 const notes = text.nullable();
 const base = { id: z.string(), catId: z.string(), at: z.string() };
 
-const recordSchema = z.discriminatedUnion('type', [
+export const recordSchema = z.discriminatedUnion('type', [
   z.object({
     ...base,
     type: z.literal('bowel'),
-    stoolType: z.enum(['normal', 'hard', 'soft', 'watery', 'bloody', 'mucous']).nullable(),
+    stoolType: z.nativeEnum(StoolType).nullable(),
     isAbnormal: z.boolean(),
     notes,
   }),
@@ -19,35 +27,35 @@ const recordSchema = z.discriminatedUnion('type', [
     ...base,
     type: z.literal('weight'),
     weightGrams: z.number(),
-    method: z.enum(['catScale', 'holdAndSubtract', 'other']).nullable(),
+    method: z.nativeEnum(WeightMethod).nullable(),
     notes,
   }),
   z.object({
     ...base,
     type: z.literal('vomit'),
-    vomitType: z.enum(['hairball', 'food', 'liquid', 'bile', 'bloody', 'other']),
+    vomitType: z.nativeEnum(VomitType),
     vomitTypeOther: text.nullable(),
     notes,
   }),
   z.object({
     ...base,
     type: z.literal('fluid'),
-    site: z.enum(['left', 'right', 'nape', 'other']),
+    site: z.nativeEnum(FluidSite),
     siteOther: text.nullable(),
     volumeMl: z.number(),
-    fluidType: z.string(),
+    fluidType: z.nativeEnum(FluidType),
     fluidTypeOther: text.nullable(),
     notes,
   }),
   z.object({
     ...base,
     type: z.literal('bloodwork'),
-    status: z.enum(['draft', 'confirmed']),
+    status: z.nativeEnum(BloodworkStatus),
     values: z.record(z.number().nullable()),
   }),
 ]);
 
-const catSchema = z.object({
+export const catSchema = z.object({
   id: z.string(),
   name: text,
   birthdate: z.string().nullable(),

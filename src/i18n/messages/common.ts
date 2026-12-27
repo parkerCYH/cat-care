@@ -19,6 +19,7 @@ const zh = {
     today: "今天",
     yesterday: "昨天",
   },
+  guestLoad: { failed: "示範版載入失敗，請重新整理。", reload: "重新整理" },
 };
 
 const en: typeof zh = {
@@ -42,6 +43,7 @@ const en: typeof zh = {
     today: "Today",
     yesterday: "Yesterday",
   },
+  guestLoad: { failed: "The demo failed to load. Please reload.", reload: "Reload" },
 };
 
 export const common = { zh, en };

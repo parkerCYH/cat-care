@@ -1,6 +1,6 @@
 export const GUEST_BASE_PATH = '/demo';
 
-export const GUEST_USER = { id: 'guest-user', name: 'Guest', email: 'guest@example.com', image: null };
+export const GUEST_USER = { id: 'guest-user', name: '', email: 'guest@example.com', image: null };
 
 export const isGuestMode =
   typeof window !== 'undefined' &&
