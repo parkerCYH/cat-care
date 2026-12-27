@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import type { Page } from '@playwright/test';
+import { collectApiRequests } from './support/api-requests';
 import { test, expect } from './support/fixtures';
 
 async function newestRecordId(page: Page, type: string): Promise<string> {
@@ -66,10 +67,7 @@ const cases = [
 
 for (const item of cases) {
   test(`訪客能新增、修改、刪除${item.title}紀錄,重新整理後還在`, async ({ page }) => {
-    const apiRequests: string[] = [];
-    page.on('request', (request) => {
-      if (new URL(request.url()).pathname.startsWith('/api/')) apiRequests.push(request.url());
-    });
+    const apiRequests = collectApiRequests(page);
     await page.goto(`/demo/${item.path}/new`);
     await item.add(page);
     await page.getByRole('button', { name: '儲存' }).click();
@@ -100,6 +98,7 @@ for (const item of cases) {
 }
 
 test('訪客手動新增驗血紀錄,重新整理後還在', async ({ page }) => {
+  const apiRequests = collectApiRequests(page);
   await page.goto('/demo/bloodwork/new');
   await page.getByText('血糖 (GLU)', { exact: true }).locator('xpath=../..').locator('input').fill('133');
   await page.getByRole('button', { name: '儲存' }).click();
@@ -109,9 +108,17 @@ test('訪客手動新增驗血紀錄,重新整理後還在', async ({ page }) =>
   await expect(page.getByText('133 mg/dL')).toBeVisible();
   await page.reload();
   await expect(page.getByText('133 mg/dL')).toBeVisible();
+
+  const row = page.locator(`main a[href="/demo/bloodwork/${id}"]`);
+  await page.goto('/demo/history?type=bloodwork');
+  await expect(row).toBeVisible();
+  await page.reload();
+  await expect(row).toBeVisible();
+  expect(apiRequests).toEqual([]);
 });
 
 test('訪客能新增、修改、刪除貓咪,重新整理後還在', async ({ page }) => {
+  const apiRequests = collectApiRequests(page);
   const name = `訪客貓-${randomUUID().slice(0, 8)}`;
   await page.goto('/demo/cats/new');
   await page.getByLabel('名字').fill(name);
@@ -134,6 +141,7 @@ test('訪客能新增、修改、刪除貓咪,重新整理後還在', async ({ p
   await page.reload();
   await expect(page.getByRole('link', { name: '麻糬' })).toBeVisible();
   await expect(page.getByText(`${name}改`)).toHaveCount(0);
+  expect(apiRequests).toEqual([]);
 });
 
 for (const [label, stored] of [
@@ -142,16 +150,19 @@ for (const [label, stored] of [
   ['形狀不對', JSON.stringify({ state: { cats: 'x', records: null }, version: 1 })],
 ]) {
   test(`localStorage 放${label}的資料,畫面照常打得開`, async ({ page }) => {
+    const apiRequests = collectApiRequests(page);
     await page.addInitScript((value) => localStorage.setItem('cat-care-guest', value), stored);
     await page.goto('/demo/cats');
     await expect(page.getByRole('link', { name: '麻糬' })).toBeVisible();
     await page.goto('/demo/history');
     await expect(page.getByText('示範模式,紀錄只存在這個瀏覽器')).toBeVisible();
     await expect(page.locator('main a[href^="/demo/"]').first()).toBeVisible();
+    expect(apiRequests).toEqual([]);
   });
 }
 
 test('切換中英文後,訪客版畫面與示範資料都換語言', async ({ page }) => {
+  const apiRequests = collectApiRequests(page);
   await page.goto('/demo/cats');
   await expect(page.getByRole('link', { name: '麻糬' })).toBeVisible();
   await page.getByRole('button', { name: '開啟選單' }).click();
@@ -161,6 +172,14 @@ test('切換中英文後,訪客版畫面與示範資料都換語言', async ({ p
   await expect(page.getByRole('link', { name: 'Mochi' })).toBeVisible();
   await expect(page.getByRole('link', { name: '麻糬' })).toHaveCount(0);
   await expect(page.getByRole('link', { name: '回到登入' })).toHaveCount(0);
+
+  await page.goto('/demo/bowel/demo-bowel-2');
+  await expect(page.getByText('Looser than usual, keep watching')).toBeVisible();
+  await expect(page.getByText('比平常稀，再觀察')).toHaveCount(0);
+  await page.goto('/demo/cats/demo-cat');
+  await expect(page.getByText('Demo data: likes drinking from the tap')).toBeVisible();
+  await expect(page.getByText('示範資料:愛喝水龍頭的水')).toHaveCount(0);
+  expect(apiRequests).toEqual([]);
 });
 
 test('訪客新增的紀錄登入後看不到,已登入的人沒有恢復按鈕,首頁不載入訪客版的檔', async ({
