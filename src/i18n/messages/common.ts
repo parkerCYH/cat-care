@@ -1,6 +1,5 @@
 const zh = {
   common: {
-    locale: "zh-TW",
     loading: "載入中…",
     time: "時間",
     notes: "備註",
@@ -24,7 +23,6 @@ const zh = {
 
 const en: typeof zh = {
   common: {
-    locale: "en-US",
     loading: "Loading…",
     time: "Time",
     notes: "Notes",
