@@ -1,36 +1,20 @@
-import { createElement, lazy, Suspense, type ComponentProps, type FunctionComponent, type ReactNode } from 'react';
+import { lazy, Suspense, type ComponentType } from 'react';
 
 type GuestModule = typeof import('@/guest/guest');
 
-type GuestComponentName = {
-  [Name in keyof GuestModule]: GuestModule[Name] extends (props: never) => ReactNode ? Name : never;
-}[keyof GuestModule];
-
-type GuestProps<Name extends GuestComponentName> = ComponentProps<GuestModule[Name]> & object;
-
-type GuestComponents = {
-  [Name in GuestComponentName]: FunctionComponent<GuestProps<Name>>;
-};
-
-function guestOnly<Name extends GuestComponentName>(name: Name) {
-  type Props = GuestProps<Name>;
-
-  const LazyComponent = lazy(async () => {
-    const components: GuestComponents = await import('@/guest/guest');
-    const Component = components[name];
-    return { default: ({ forwarded }: { forwarded: Props }) => createElement(Component, forwarded) };
-  });
+function guestOnly<Props extends object>(pick: (guest: GuestModule) => ComponentType<Props>) {
+  const LazyComponent = lazy<ComponentType<Props>>(async () => ({ default: pick(await import('@/guest/guest')) }));
 
   return function GuestOnly(props: Props) {
     return (
       <Suspense>
-        <LazyComponent forwarded={props} />
+        <LazyComponent {...props} />
       </Suspense>
     );
   };
 }
 
-export const GuestBloodworkPhoto = guestOnly('GuestBloodworkPhoto');
-export const GuestChatQuestions = guestOnly('GuestChatQuestions');
-export const GuestSampleNotice = guestOnly('GuestSampleNotice');
-export const GuestHealthAdviceResult = guestOnly('GuestHealthAdviceResult');
+export const GuestBloodworkPhoto = guestOnly((guest) => guest.GuestBloodworkPhoto);
+export const GuestChatQuestions = guestOnly((guest) => guest.GuestChatQuestions);
+export const GuestSampleNotice = guestOnly((guest) => guest.GuestSampleNotice);
+export const GuestHealthAdviceResult = guestOnly((guest) => guest.GuestHealthAdviceResult);
