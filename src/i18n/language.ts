@@ -48,6 +48,10 @@ export function useMessages() {
   return messages[useLanguage()];
 }
 
+export function getLanguage() {
+  return resolveLanguage(useLanguageStore.getState());
+}
+
 export function getMessages() {
   return messages[resolveLanguage(useLanguageStore.getState())];
 }

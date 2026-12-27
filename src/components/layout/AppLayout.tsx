@@ -5,6 +5,7 @@ import { CatSwitcher } from './CatSwitcher';
 import { SettingsDialog } from '@/components/SettingsDialog';
 import { navItems } from '@/routes/navConfig';
 import { signOut } from '@/lib/session';
+import { isGuestMode } from '@/lib/guestMode';
 
 /**
  * Hamburger-menu shell (issue #4 resolution): sticky top bar (48–56px) with the cat
@@ -30,6 +31,15 @@ export function AppLayout() {
           ☰
         </button>
       </header>
+
+      {isGuestMode && (
+        <div className="flex items-center justify-between gap-3 bg-amber-50 px-4 py-2 text-xs text-amber-900">
+          <p>{messages.layout.guestNotice}</p>
+          <a href="/login" className="shrink-0 py-2 font-medium underline">
+            {messages.layout.guestBackToLogin}
+          </a>
+        </div>
+      )}
 
       {menuOpen && (
         <div className="fixed inset-0 z-30">
@@ -67,16 +77,18 @@ export function AppLayout() {
             >
               {messages.settings.title}
             </button>
-            <button
-              type="button"
-              onClick={() => {
-                setMenuOpen(false);
-                signOut().catch(() => window.alert(messages.layout.signOutFailed));
-              }}
-              className="mt-4 block min-h-[48px] w-full rounded-lg px-3 py-3 text-left text-sm font-medium text-red-600"
-            >
-              {messages.layout.signOut}
-            </button>
+            {!isGuestMode && (
+              <button
+                type="button"
+                onClick={() => {
+                  setMenuOpen(false);
+                  signOut().catch(() => window.alert(messages.layout.signOutFailed));
+                }}
+                className="mt-4 block min-h-[48px] w-full rounded-lg px-3 py-3 text-left text-sm font-medium text-red-600"
+              >
+                {messages.layout.signOut}
+              </button>
+            )}
           </nav>
         </div>
       )}

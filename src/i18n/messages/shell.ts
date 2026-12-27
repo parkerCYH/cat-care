@@ -11,6 +11,8 @@ const zh = {
     closeMenu: "關閉選單",
     signOut: "登出",
     signOutFailed: "登出失敗,請再試一次",
+    guestNotice: "示範模式,紀錄只存在這個瀏覽器",
+    guestBackToLogin: "回到登入",
   },
   settings: {
     title: "系統設定",
@@ -51,6 +53,8 @@ const en: typeof zh = {
     closeMenu: "Close menu",
     signOut: "Sign out",
     signOutFailed: "Sign-out failed. Please try again.",
+    guestNotice: "Demo mode. Records stay in this browser only.",
+    guestBackToLogin: "Back to sign in",
   },
   settings: {
     title: "Settings",

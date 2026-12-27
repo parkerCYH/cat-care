@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { queryClient } from '@/api/queryClient';
 import { CATS_CACHE_NAME } from '@/lib/catsCacheName';
+import { GUEST_USER, isGuestMode } from '@/lib/guestMode';
 
 const AUTH_BASE_PATH = '/api/v1/cat-care/auth';
 
@@ -31,6 +32,7 @@ async function authRequest<T>(path: string, body?: unknown): Promise<T> {
 }
 
 async function fetchSessionUser(): Promise<SessionUser | null> {
+  if (isGuestMode) return GUEST_USER;
   const session = await authRequest<{ user: SessionUser } | null>('/get-session');
   return session?.user ?? null;
 }

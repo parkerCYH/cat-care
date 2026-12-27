@@ -29,6 +29,7 @@ export default defineConfig(({ mode }) => ({
       // manually by the user re-triggering the TanStack Query mutation.
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,ico,woff2}'],
+        globIgnores: ['**/assets/guest-*.js'],
         navigateFallbackDenylist: [/^\/api\//],
         runtimeCaching: [
           {

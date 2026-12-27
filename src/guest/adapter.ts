@@ -1,9 +1,10 @@
 import { AxiosError, type AxiosAdapter, type AxiosResponse, type InternalAxiosRequestConfig } from 'axios';
 import { toTaipeiDateParam } from '@/lib/date';
+import { GUEST_USER } from '@/lib/guestMode';
 import type { GuestCat, GuestRecord, GuestText } from './data';
 import type { createGuestStore } from './store';
 
-export const GUEST_USER = { id: 'guest-user', name: 'Guest', email: 'guest@example.com', image: null };
+export { GUEST_USER };
 
 type GuestStore = ReturnType<typeof createGuestStore>;
 type Language = 'zh' | 'en';

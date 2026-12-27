@@ -1,4 +1,5 @@
-import { createBrowserRouter, Navigate } from 'react-router-dom';
+import { createBrowserRouter, Navigate, type RouteObject } from 'react-router-dom';
+import { GUEST_BASE_PATH, isGuestMode } from '@/lib/guestMode';
 import { AppLayout } from '@/components/layout/AppLayout';
 import { ProtectedRoute } from './ProtectedRoute';
 import { Home } from '@/pages/Home';
@@ -39,7 +40,7 @@ import { TransferChipPlayer } from '@/pages/cats/TransferChipPlayer';
  * yes/no confirmation is a <ConfirmDialog> (src/components/ConfirmDialog.tsx), never a
  * route. Final route table lands in issue #10 during the phase-2 integration pass.
  */
-export const router = createBrowserRouter([
+const routes: RouteObject[] = [
   {
     path: '/login',
     element: <Login />,
@@ -200,4 +201,8 @@ export const router = createBrowserRouter([
     path: '*',
     element: <NotFound />,
   },
-]);
+];
+
+export const router = createBrowserRouter(routes, {
+  basename: isGuestMode ? GUEST_BASE_PATH : '/',
+});
