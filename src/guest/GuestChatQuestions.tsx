@@ -1,10 +1,13 @@
+import { useQueryClient } from '@tanstack/react-query';
+import { getGetApiV1CatCareCatsCatIdConversationsIdMessagesQueryKey } from '@/api/generated/cat-care/cat-care';
 import { useLanguage } from '@/i18n/language';
 import { GUEST_QUESTION_IDS, guestChatText, type GuestQuestionId } from '@/i18n/messages/guestChat';
 import { GuestSampleNotice } from './GuestSampleNotice';
 import { useGuestStore } from './store';
 
-export function GuestChatQuestions({ conversationId, onAsked }: { conversationId: string; onAsked: () => void }) {
+export function GuestChatQuestions({ catId, conversationId }: { catId: string; conversationId: string }) {
   const language = useLanguage();
+  const queryClient = useQueryClient();
 
   function ask(questionId: GuestQuestionId) {
     const { conversations, saveConversation } = useGuestStore.getState();
@@ -12,7 +15,9 @@ export function GuestChatQuestions({ conversationId, onAsked }: { conversationId
     if (!conversation) return;
     const asked = { id: crypto.randomUUID(), questionId, at: new Date().toISOString() };
     saveConversation({ ...conversation, asked: [...conversation.asked, asked] });
-    onAsked();
+    void queryClient.invalidateQueries({
+      queryKey: getGetApiV1CatCareCatsCatIdConversationsIdMessagesQueryKey(catId, conversationId),
+    });
   }
 
   return (

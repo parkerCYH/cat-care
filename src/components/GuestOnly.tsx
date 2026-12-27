@@ -1,49 +1,36 @@
-import { lazy, Suspense, type ComponentProps } from 'react';
+import { createElement, lazy, Suspense, type ComponentProps, type FunctionComponent, type ReactNode } from 'react';
 
-const LazyBloodworkPhoto = lazy(async () => ({
-  default: (await import('@/guest/guest')).GuestBloodworkPhoto,
-}));
+type GuestModule = typeof import('@/guest/guest');
 
-const LazyChatQuestions = lazy(async () => ({
-  default: (await import('@/guest/guest')).GuestChatQuestions,
-}));
+type GuestComponentName = {
+  [Name in keyof GuestModule]: GuestModule[Name] extends (props: never) => ReactNode ? Name : never;
+}[keyof GuestModule];
 
-const LazySampleNotice = lazy(async () => ({
-  default: (await import('@/guest/guest')).GuestSampleNotice,
-}));
+type GuestProps<Name extends GuestComponentName> = ComponentProps<GuestModule[Name]> & object;
 
-const LazyHealthAdviceResult = lazy(async () => ({
-  default: (await import('@/guest/guest')).GuestHealthAdviceResult,
-}));
+type GuestComponents = {
+  [Name in GuestComponentName]: FunctionComponent<GuestProps<Name>>;
+};
 
-export function GuestHealthAdviceResult(props: ComponentProps<typeof LazyHealthAdviceResult>) {
-  return (
-    <Suspense>
-      <LazyHealthAdviceResult {...props} />
-    </Suspense>
-  );
+function guestOnly<Name extends GuestComponentName>(name: Name) {
+  type Props = GuestProps<Name>;
+
+  const LazyComponent = lazy(async () => {
+    const components: GuestComponents = await import('@/guest/guest');
+    const Component = components[name];
+    return { default: ({ forwarded }: { forwarded: Props }) => createElement(Component, forwarded) };
+  });
+
+  return function GuestOnly(props: Props) {
+    return (
+      <Suspense>
+        <LazyComponent forwarded={props} />
+      </Suspense>
+    );
+  };
 }
 
-export function GuestChatQuestions(props: ComponentProps<typeof LazyChatQuestions>) {
-  return (
-    <Suspense>
-      <LazyChatQuestions {...props} />
-    </Suspense>
-  );
-}
-
-export function GuestBloodworkPhoto() {
-  return (
-    <Suspense>
-      <LazyBloodworkPhoto />
-    </Suspense>
-  );
-}
-
-export function GuestSampleNotice(props: ComponentProps<typeof LazySampleNotice>) {
-  return (
-    <Suspense>
-      <LazySampleNotice {...props} />
-    </Suspense>
-  );
-}
+export const GuestBloodworkPhoto = guestOnly('GuestBloodworkPhoto');
+export const GuestChatQuestions = guestOnly('GuestChatQuestions');
+export const GuestSampleNotice = guestOnly('GuestSampleNotice');
+export const GuestHealthAdviceResult = guestOnly('GuestHealthAdviceResult');
