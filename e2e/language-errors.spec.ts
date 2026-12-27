@@ -11,7 +11,7 @@ const records = {
     deleteTitle: 'Delete this bowel record?',
     showsDeleteError: false,
   },
-  vomit: { create: createVomit, deleteTitle: 'Delete this vomiting record?' },
+  vomit: { create: createVomit, deleteTitle: 'Delete this vomiting record?', showsDeleteError: true },
   weight: {
     create: (session: Parameters<typeof createCat>[0], catId: string) => createWeight(session, catId, 4200, 'ok'),
     deleteTitle: 'Delete this weight record?',
