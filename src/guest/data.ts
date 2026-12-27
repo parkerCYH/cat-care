@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import {
-  PatchApiV1CatCareCatsCatIdBloodworkRecordsIdBodyStatus as BloodworkStatus,
+  GetApiV1CatCareCatsCatIdBloodworkRecords200ItemStatus as BloodworkStatus,
   PostApiV1CatCareCatsCatIdBowelMovementsBodyStoolType as StoolType,
   PostApiV1CatCareCatsCatIdFluidInjectionsBodyFluidType as FluidType,
   PostApiV1CatCareCatsCatIdFluidInjectionsBodySite as FluidSite,

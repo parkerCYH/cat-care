@@ -1,6 +1,7 @@
 import { createBrowserRouter, Navigate, type RouteObject } from 'react-router-dom';
 import { GUEST_BASE_PATH, isGuestMode } from '@/lib/guestMode';
 import { AppLayout } from '@/components/layout/AppLayout';
+import { GuestBloodworkPhoto } from '@/components/GuestOnly';
 import { ProtectedRoute } from './ProtectedRoute';
 import { Home } from '@/pages/Home';
 import { BowelNew } from '@/pages/BowelNew';
@@ -96,7 +97,7 @@ const routes: RouteObject[] = [
       // 票 21 — 拍照辨識驗血紀錄(比照原型 VariantA 的拍照辨識分支)
       {
         path: '/bloodwork/photo',
-        element: <BloodworkPhoto />,
+        element: isGuestMode ? <GuestBloodworkPhoto /> : <BloodworkPhoto />,
       },
       // Issue #7 (排便歷史規格): calendar is the default view, table is the filterable
       // list view; both are top-level siblings, detail/edit are reached from within.

@@ -16,6 +16,8 @@ import { HealthAdviceCard } from '@/components/HealthAdviceCard';
 import { RetryButton } from '@/components/RetryState/RetryButton';
 import { useCurrentCat } from '@/hooks/useCurrentCat';
 import { useCurrentUserId } from '@/lib/currentUser';
+import { GuestSampleNotice } from '@/components/GuestOnly';
+import { isGuestMode } from '@/lib/guestMode';
 import { BIOCHEM_FIELDS, BLOODWORK_FIELDS, CBC_FIELDS, formatBloodworkValue, type BloodworkField } from '@/lib/bloodwork';
 import { formatDateTime } from '@/lib/date';
 
@@ -134,6 +136,8 @@ export function BloodworkDetail() {
 
   return (
     <div className="flex flex-col gap-6 px-4 py-6">
+      {isGuestMode && <GuestSampleNotice recordId={record.id} />}
+
       <div className="flex items-center justify-between">
         <div>
           <p className="text-xs text-gray-500">{m.blood.testDate}</p>

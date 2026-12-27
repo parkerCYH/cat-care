@@ -4,6 +4,9 @@ import { getLanguage, subscribeLanguage } from '@/i18n/language';
 import { createGuestAdapter } from './adapter';
 import { useGuestStore } from './store';
 
+export { GuestBloodworkPhoto } from './GuestBloodworkPhoto';
+export { GuestSampleNotice } from './GuestSampleNotice';
+
 export function startGuestMode() {
   AXIOS_INSTANCE.defaults.adapter = createGuestAdapter(useGuestStore, getLanguage);
   subscribeLanguage(() => void queryClient.invalidateQueries());
