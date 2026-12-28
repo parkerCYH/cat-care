@@ -22,6 +22,10 @@ describe('中英文字典 (#279)', () => {
     expect(english.map(([path]) => path).sort()).toEqual(chinese.map(([path]) => path).sort());
   });
 
+  it('英文版驗血編輯頁標題用 bloodwork (#331)', () => {
+    expect(messages.en.blood.editTitle).toBe('Edit bloodwork record');
+  });
+
   it('每一筆都有文字', () => {
     expect([...chinese, ...english].filter(([, text]) => text.trim() === '')).toEqual([]);
   });

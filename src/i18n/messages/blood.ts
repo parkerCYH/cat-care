@@ -92,7 +92,7 @@ const zh = {
 const en: typeof zh = {
   blood: {
     manualTitle: "Enter bloodwork manually",
-    editTitle: "Edit blood test record",
+    editTitle: "Edit bloodwork record",
     saveFailed: "Could not save",
     deleteTitle: "Delete this bloodwork record?",
     cancel: "Cancel",
