@@ -6,6 +6,21 @@ const signInButton = (page: Page) => page.getByRole('button', { name: '使用 Go
 const demoLink = (page: Page) => page.getByRole('link', { name: '先試用看看' });
 const tagline = (page: Page) => page.getByRole('heading', { name: '幾個人一起照顧貓，紀錄放在同一個地方' });
 
+function shortestToLongestLineRatio(page: Page) {
+  return page.getByRole('heading', { level: 1 }).evaluate((heading) => {
+    const text = heading.firstChild!;
+    const lines = new Map<number, number>();
+    for (let index = 0; index < text.textContent!.length; index += 1) {
+      const range = document.createRange();
+      range.setStart(text, index);
+      range.setEnd(text, index + 1);
+      const { top, width } = range.getBoundingClientRect();
+      lines.set(Math.round(top), (lines.get(Math.round(top)) ?? 0) + width);
+    }
+    return Math.min(...lines.values()) / Math.max(...lines.values());
+  });
+}
+
 async function signInAsAccountA(page: Page) {
   await signInButton(page).click();
   await page.getByRole('link', { name: '帳號 A' }).click();
@@ -136,6 +151,20 @@ test.describe('產品介紹首頁 (#280)', () => {
           [document.documentElement, document.querySelector('main')!].every((el) => el.scrollWidth <= el.clientWidth),
         ),
       ).toBe(true);
+    });
+  }
+
+  for (const width of [390, 1280]) {
+    test(`${width}px 的中英文標題換行後各行長度差不多`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 800 });
+      await page.goto('/');
+
+      await expect(tagline(page)).toBeVisible();
+      expect(await shortestToLongestLineRatio(page)).toBeGreaterThan(0.6);
+
+      await page.getByRole('button', { name: 'English' }).click();
+      await expect(page.getByRole('heading', { name: 'Care for your cat together' })).toBeVisible();
+      expect(await shortestToLongestLineRatio(page)).toBeGreaterThan(0.6);
     });
   }
 

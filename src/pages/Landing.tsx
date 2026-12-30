@@ -92,7 +92,7 @@ export function Landing() {
       <main className="min-h-0 flex-1 overflow-y-auto px-5 py-4">
         <div className="mx-auto flex max-w-sm flex-col gap-4 text-center">
           <LanguageToggle />
-          <h1 className="text-xl font-bold text-gray-900">{messages.landing.tagline}</h1>
+          <h1 className="text-balance text-xl font-bold text-gray-900">{messages.landing.tagline}</h1>
           <p className="text-sm text-gray-600">{messages.landing.problem}</p>
           <div className="flex justify-center gap-2">
             {SHOT_KEYS.map((key) => (
