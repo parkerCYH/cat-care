@@ -48,7 +48,8 @@ test("刪除體重失敗:顯示訊息、留在原頁", async () => {
 });
 
 test.each(["/weight/missing", "/weight/missing/edit"])("找不到體重紀錄:%s", async (path) => {
-    await openPage(path);
+    const { pathname } = await openPage(path);
 
     expect(await screen.findByText(weight.notFound)).toBeTruthy();
+    expect(pathname()).toBe(path);
 });

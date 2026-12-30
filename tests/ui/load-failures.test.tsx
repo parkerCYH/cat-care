@@ -16,9 +16,10 @@ test.each([
     ["聊天清單", "/chat", history.loadFailed],
 ])("讀取失敗:%s", async (_name, path, message) => {
     server.use(failing("get", "*/api/v1/cat-care/cats"));
-    await openPage(path);
+    const { pathname } = await openPage(path);
 
     expect(await screen.findByText(message)).toBeTruthy();
+    expect(pathname()).toBe(path);
 });
 
 test.each([
@@ -39,9 +40,10 @@ test.each([
             : failing("get", `${catPath}/*`),
         failing("get", catPath),
     );
-    await openPage(path);
+    const { pathname } = await openPage(path);
 
     expect((await screen.findAllByText(message)).length).toBeGreaterThan(0);
+    expect(pathname()).toBe(path.split("?")[0]);
 });
 
 test("讀取失敗:成員清單", async () => {
@@ -49,15 +51,33 @@ test("讀取失敗:成員清單", async () => {
         http.get(catPath, () => HttpResponse.json(cat)),
         failing("get", `${catPath}/players`),
     );
-    await openPage("/cats/cat-1");
+    const { pathname } = await openPage("/cats/cat-1");
 
     expect(await screen.findByText(cats.membersFailed)).toBeTruthy();
+    expect(pathname()).toBe("/cats/cat-1");
+});
+
+test("讀取失敗:轉移頁的成員清單", async () => {
+    server.use(failing("get", `${catPath}/players`));
+    const { pathname } = await openPage("/cats/cat-1/transfer-chip");
+
+    expect(await screen.findByText(cats.membersFailed)).toBeTruthy();
+    expect(pathname()).toBe("/cats/cat-1/transfer-chip");
+});
+
+test("讀取失敗:單一貓的對話清單", async () => {
+    server.use(failing("get", `${catPath}/conversations`));
+    const { pathname } = await openPage("/chat");
+
+    expect(await screen.findByText(history.loadFailed)).toBeTruthy();
+    expect(pathname()).toBe("/chat");
 });
 
 test("沒選紀錄就進健康建議頁", async () => {
-    await openPage("/bloodwork/health-advice");
+    const { pathname } = await openPage("/bloodwork/health-advice");
 
     expect(await screen.findByText(blood.noneSelected)).toBeTruthy();
+    expect(pathname()).toBe("/bloodwork/health-advice");
 });
 
 test("連不上登入服務", async () => {
@@ -73,9 +93,10 @@ test.each([
     ["取消登入", "access_denied", login.accessDenied],
     ["登入失敗", "server_error", login.unknownError],
 ])("%s", async (_name, code, message) => {
-    await openPage(`/login/callback?error=${code}`);
+    const { pathname } = await openPage(`/login/callback?error=${code}`);
 
     expect(await screen.findByText(message)).toBeTruthy();
+    expect(pathname()).toBe("/login/callback");
 });
 
 test.each([

@@ -27,7 +27,8 @@ test.each([
     ["/fluid-injection/missing", fluid.notFound],
     ["/fluid-injection/missing/edit", fluid.notFound],
 ])("找不到紀錄:%s", async (path, message) => {
-    await openPage(path);
+    const { pathname } = await openPage(path);
 
     expect(await screen.findByText(message)).toBeTruthy();
+    expect(pathname()).toBe(path);
 });
