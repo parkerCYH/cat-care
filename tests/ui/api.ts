@@ -1,0 +1,14 @@
+import { http, HttpResponse } from "msw";
+
+export const user = { id: "user-1", name: "Parker", email: "parker@example.com", image: null };
+export const cat = { id: "cat-1", name: "Mimi", archivedAt: null };
+export const catPath = `*/api/v1/cat-care/cats/${cat.id}`;
+
+export const defaultHandlers = [
+    http.get("*/api/v1/cat-care/auth/get-session", () => HttpResponse.json({ user })),
+    http.get("*/api/v1/cat-care/cats", () => HttpResponse.json([cat])),
+];
+
+export function failing(method: "get" | "post" | "patch" | "delete", path: string) {
+    return http[method](path, () => HttpResponse.json({}, { status: 500 }));
+}

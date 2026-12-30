@@ -23,6 +23,6 @@
       "@/*": ["src/*"]
     }
   },
-  "include": ["src", "mockup"],
+  "include": ["src", "mockup", "tests/ui"],
   "exclude": ["mockup/vite.ts"]
 }
