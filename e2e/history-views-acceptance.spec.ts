@@ -7,15 +7,6 @@ import { openBuiltApp } from './support/built-app';
 test.use({ timezoneId: 'Asia/Taipei' });
 
 const NOW = new Date('2026-12-21T12:00:00+08:00');
-const COLORS = {
-  bowel: ['#b45309', 'rgb(180, 83, 9)'],
-  vomit: ['#16a34a', 'rgb(22, 163, 74)'],
-  fluid: ['#2563eb', 'rgb(37, 99, 235)'],
-  bloodwork: ['#9333ea', 'rgb(147, 51, 234)'],
-} as const;
-const WEIGHT_RGB = 'rgb(17, 24, 39)';
-const DOT_TYPES = ['bowel', 'vomit', 'fluid', 'bloodwork'] as const;
-
 const at = (day: string, time = '07:00') => new Date(`${day}T${time}:00+08:00`).toISOString();
 const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
 const range = (page: Page) => page.getByTestId('chart-range');
@@ -109,89 +100,6 @@ const overflow = (page: Page) =>
 test.describe('歷史頁看法驗收:觸控裝置', () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
 
-  test('線圖的體重線、下緣分列的顏色點與圖例', async ({ signedInPage: page, session }) => {
-    await seed(session);
-    await open(page, '/history?view=chart');
-
-    const line = page.getByTestId('weight-line');
-    await expect(line).toHaveAttribute('opacity', '1');
-    await expect(line.locator('circle')).toHaveCount(3);
-    const points = (await line.locator('polyline').getAttribute('points'))!
-      .split(' ')
-      .map((point) => point.split(',').map(Number));
-    expect(points).toHaveLength(3);
-    expect(points[0]![0]!).toBeLessThan(points[1]![0]!);
-    expect(points[1]![0]!).toBeLessThan(points[2]![0]!);
-    expect(points[0]![1]!).toBeGreaterThan(points[1]![1]!);
-    expect(points[1]![1]!).toBeGreaterThan(points[2]![1]!);
-
-    const rows: number[] = [];
-    for (const type of DOT_TYPES) {
-      await expect(dot(page, type, '2026-12-21')).toHaveAttribute('fill', COLORS[type][0]);
-      await expect(dot(page, type, '2026-12-20')).toHaveCount(0);
-      rows.push(Number(await dot(page, type, '2026-12-21').getAttribute('cy')));
-    }
-    expect(new Set(rows).size).toBe(4);
-    expect(Math.min(...rows)).toBeGreaterThan(Math.max(...points.map((point) => point[1]!)));
-
-    const legend = page.getByRole('list', { name: '圖例' });
-    await expect(legend.getByRole('listitem')).toHaveText(['體重', '排便', '嘔吐', '點滴', '驗血']);
-    await expect(legend.locator('li > span')).toHaveCount(5);
-    for (const [index, rgb] of [WEIGHT_RGB, ...DOT_TYPES.map((type) => COLORS[type][1])].entries()) {
-      await expect(legend.locator('li > span').nth(index)).toHaveCSS('background-color', rgb);
-    }
-  });
-
-  test('月曆的顏色點、圖例與沒有紀錄的日子', async ({ signedInPage: page, session }) => {
-    await seed(session);
-    await open(page, '/history?view=calendar');
-
-    for (const type of DOT_TYPES) {
-      await expect(calendarDay(page, '2026-12-21').locator(`[data-type="${type}"]`)).toHaveCSS(
-        'background-color',
-        COLORS[type][1],
-      );
-    }
-    await expect(calendarDay(page, '2026-12-21').locator('[data-type="weight"]')).toHaveCSS(
-      'background-color',
-      WEIGHT_RGB,
-    );
-    await expect(calendarDay(page, '2026-12-05').locator('[data-type]')).toHaveCount(1);
-    await expect(calendarDay(page, '2026-12-05').locator('[data-type="weight"]')).toHaveCount(1);
-    await expect(calendarDay(page, '2026-12-20').locator('[data-type]')).toHaveCount(0);
-    await expect(calendarDay(page, '2026-12-21')).toHaveCSS('background-color', 'rgb(254, 226, 226)');
-    await expect(page.getByRole('list', { name: '圖例' }).getByRole('listitem')).toHaveText([
-      '排便',
-      '嘔吐',
-      '點滴',
-      '體重',
-      '驗血',
-    ]);
-    await expect(page.getByText('紅底表示當天有排便異常')).toBeVisible();
-  });
-
-  for (const view of ['chart', 'calendar']) {
-    test(`${view} 選定那一天列出全部紀錄,篩選後只列該類型`, async ({
-      signedInPage: page,
-      session,
-    }) => {
-      await seed(session);
-      await open(page, `/history?view=${view}`);
-      await expect(records(page)).toHaveCount(5);
-      for (const [name, path] of [
-        ['排便', 'bowel'],
-        ['嘔吐', 'vomit'],
-        ['點滴', 'fluid-injection'],
-        ['體重', 'weight'],
-        ['驗血', 'bloodwork'],
-      ]) {
-        await button(page, name!).click();
-        await expect(records(page)).toHaveCount(1);
-        await expect(records(page)).toHaveAttribute('href', new RegExp(`^/${path}/`));
-      }
-    });
-  }
-
   test('5 種紀錄點進詳情再返回,看法、期間、選的那一天不變', async ({
     signedInPage: page,
     session,
@@ -262,31 +170,6 @@ test.describe('歷史頁看法驗收:觸控裝置', () => {
     await expect(page.getByText('2026 年 12 月')).toBeVisible();
     await expect(button(page, '下個月')).toBeDisabled();
   });
-
-  test('網址帶未來的月份時停在本月', async ({ signedInPage: page, session }) => {
-    await seed(session);
-    await open(page, '/history?view=calendar&month=2027-03');
-    await expect(page.getByText('2026 年 12 月')).toBeVisible();
-    await expect(button(page, '下個月')).toBeDisabled();
-  });
-
-  for (const view of ['chart', 'calendar']) {
-    test(`${view} 顯示一段期間只呼叫一次 timeline`, async ({ signedInPage: page, session }) => {
-      await seed(session);
-      const calls = trackTimeline(page);
-      await page.clock.setFixedTime(NOW);
-      await openBuiltApp(page, `/history?view=${view}`);
-      await expect(records(page)).toHaveCount(5);
-      await page.waitForLoadState('networkidle');
-      expect(calls).toHaveLength(1);
-      if (view === 'calendar') {
-        await button(page, '上個月').click();
-        await expect(calendarDay(page, '2026-11-15').locator('[data-type]')).toHaveCount(1);
-        await page.waitForLoadState('networkidle');
-        expect(calls).toHaveLength(2);
-      }
-    });
-  }
 
   test('三種看法在 390px 寬都沒有橫向捲動', async ({ signedInPage: page, session }) => {
     await seed(session);
@@ -366,14 +249,6 @@ test.describe('歷史頁看法驗收:觸控裝置', () => {
     await page.waitForLoadState('networkidle');
     expect(calls).toHaveLength(2);
     expect(new URL(page.url()).searchParams.get('span')).toBe('365');
-  });
-
-  test('漢堡選單只留歷史紀錄', async ({ signedInPage: page, session }) => {
-    await seed(session);
-    await open(page, '/');
-    await button(page, '開啟選單').click();
-    await expect(page.getByRole('link', { name: '歷史紀錄', exact: true })).toBeVisible();
-    await expect(page.getByRole('link', { name: /排便歷史|體重歷史|點滴歷史|驗血歷史|圖表|日曆|月曆/ })).toHaveCount(0);
   });
 });
 

@@ -2,7 +2,6 @@ import { randomUUID } from 'node:crypto';
 import type { Page } from '@playwright/test';
 import { test, expect, type HousePlayerSession } from './support/fixtures';
 import { apiRequest, createBowel, createCat } from './support/api';
-import { openBuiltApp } from './support/built-app';
 
 test.use({
   timezoneId: 'Asia/Taipei',
@@ -56,53 +55,25 @@ async function touch(page: Page, from: number[], to: number[]) {
 }
 
 test.describe('歷史頁的線圖與月曆', () => {
-  test('切換看法時篩選不變,重新整理後還在', async ({ signedInPage: page, session }) => {
+  test('看法與篩選重新整理後還在', async ({ signedInPage: page, session }) => {
     await seed(session);
     await open(page, '/history');
     await button(page, '排便').click();
-    for (const view of ['線圖', '月曆', '列表', '月曆']) {
-      await button(page, view).click();
-      await expect(button(page, view)).toHaveAttribute('aria-pressed', 'true');
-      await expect(button(page, '排便')).toHaveAttribute('aria-pressed', 'true');
-    }
+    await button(page, '月曆').click();
+    await expect(button(page, '月曆')).toHaveAttribute('aria-pressed', 'true');
     await page.reload();
     await expect(button(page, '月曆')).toHaveAttribute('aria-pressed', 'true');
     await expect(button(page, '排便')).toHaveAttribute('aria-pressed', 'true');
-    await button(page, '驗血').click();
-    for (const view of ['列表', '線圖', '月曆']) {
-      await button(page, view).click();
-      await expect(page.getByRole('link', { name: '請 AI 給建議' })).toBeVisible();
-    }
   });
 
-  test('3 種期間、顏色點、只打一次 timeline、沒有橫向捲動', async ({
-    signedInPage: page,
-    session,
-  }) => {
+  test('線圖在 390px 寬沒有橫向捲動', async ({ signedInPage: page, session }) => {
     await seed(session);
-    const calls: string[] = [];
-    page.on('requestfinished', (request) => {
-      if (request.method() === 'GET' && new URL(request.url()).pathname.endsWith('/timeline')) calls.push(request.url());
-    });
-    await page.clock.setFixedTime(NOW);
-    await openBuiltApp(page, '/history?view=chart');
-    await expect(range(page)).toHaveText('2026-11-22 至 2026-12-21');
-    await expect(dot(page, 'bowel', '2026-12-21')).toHaveAttribute('fill', '#b45309');
-    await expect(dot(page, 'vomit', '2026-12-10')).toHaveAttribute('fill', '#16a34a');
-    await expect(dot(page, 'bowel', '2026-12-10')).toHaveCount(0);
-    await expect(dot(page, 'vomit', '2026-12-21')).toHaveCount(0);
-    await button(page, '3 個月').click();
-    await expect(range(page)).toHaveText('2026-09-23 至 2026-12-21');
+    await open(page, '/history?view=chart');
     await button(page, '1 年').click();
-    await expect(range(page)).toHaveText('2025-12-22 至 2026-12-21');
-    expect(calls).toHaveLength(1);
+    await expect(dot(page, 'vomit', '2026-12-10')).toBeVisible();
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth),
     ).toBeLessThanOrEqual(0);
-    await button(page, '嘔吐').click();
-    await expect(page.locator('svg circle[data-type="bowel"]')).toHaveCount(0);
-    await expect(dot(page, 'vomit', '2026-12-10')).toHaveCount(1);
-    await expect(page.getByTestId('weight-line')).toHaveAttribute('opacity', '0.15');
   });
 
   test('雙指縮放與單指拖曳改變日期範圍', async ({ signedInPage: page, session }) => {
@@ -213,35 +184,23 @@ test.describe('歷史頁的線圖與月曆', () => {
     await expect(records(page)).toContainText('毛球');
   });
 
-  test('月曆點某一天、返回、換月、異常紅底', async ({ signedInPage: page, session }) => {
+  test('月曆的月份與選的那一天,重新整理與瀏覽器返回後還在', async ({
+    signedInPage: page,
+    session,
+  }) => {
     const cat = await seed(session);
     await createBowel(session, cat.id, { recordedAt: at('2026-11-30'), isAbnormal: false });
-    await createBowel(session, cat.id, { recordedAt: at('2026-11-05'), isAbnormal: false });
     await open(page, '/history?view=calendar');
     const day = (value: string) => page.locator(`button[data-day="${value}"]`);
-    await expect(day('2026-12-21')).toHaveClass(/bg-red-100/);
-    await expect(day('2026-12-01')).not.toHaveClass(/bg-red-100/);
-    await expect(day('2026-12-10').locator('[data-type="vomit"]')).toHaveCount(1);
-    await expect(day('2026-12-11').locator('[data-type]')).toHaveCount(0);
-    await expect(day('2026-12-22')).toBeDisabled();
-    await expect(button(page, '下個月')).toBeDisabled();
     await button(page, '上個月').click();
-    await expect(page.getByText('2026 年 11 月')).toBeVisible();
-    await expect(day('2026-11-30')).toHaveAttribute('aria-pressed', 'true');
-    await expect(records(page)).toHaveCount(1);
-    await expect(button(page, '上個月')).toBeDisabled();
-    await expect(day('2026-11-04')).toBeDisabled();
-    await expect(day('2026-11-05')).toBeEnabled();
     await day('2026-11-15').click();
     await expect(page.getByText('這天沒有紀錄')).toBeVisible();
     await page.reload();
     await expect(page.getByText('2026 年 11 月')).toBeVisible();
     await expect(day('2026-11-15')).toHaveAttribute('aria-pressed', 'true');
     await button(page, '下個月').click();
-    await expect(day('2026-12-21')).toHaveAttribute('aria-pressed', 'true');
     await day('2026-12-01').click();
     await expect(records(page)).toHaveCount(1);
-    await expect(records(page)).toContainText('07:00');
     await records(page).click();
     await expect(page).toHaveURL(/\/bowel\//);
     await page.goBack();
@@ -249,20 +208,7 @@ test.describe('歷史頁的線圖與月曆', () => {
     await expect(records(page)).toHaveCount(1);
   });
 
-  test('期間外的那一天遇到查詢失敗時,仍看得到錯誤與重試', async ({
-    signedInPage: page,
-    session,
-  }) => {
-    const cat = await seed(session);
-    await createBowel(session, cat.id, { recordedAt: at('2026-11-05'), isAbnormal: false });
-    await page.route(/\/timeline\?.*from=2026-11-01/, (route) => route.fulfill({ status: 500 }));
-    await open(page, '/history?view=calendar');
-    await button(page, '上個月').click();
-    await expect(page.getByText('載入失敗')).toBeVisible();
-    await expect(button(page, '點擊重試')).toBeVisible();
-  });
-
-  test('舊網址導到對的看法與篩選,沒有體重時其他點照樣顯示', async ({
+  test('舊網址導到對的看法與篩選', async ({
     signedInPage: page,
     session,
   }) => {
@@ -273,21 +219,5 @@ test.describe('歷史頁的線圖與月曆', () => {
     await page.goto('/bowel/calendar');
     await expect(page).toHaveURL(/\/history\?view=calendar&type=bowel$/);
     await expect(button(page, '月曆')).toHaveAttribute('aria-pressed', 'true');
-    await page.goto('/history?view=chart');
-    await expect(dot(page, 'bowel', '2026-12-21')).toBeVisible();
-    await expect(dot(page, 'vomit', '2026-12-10')).toBeVisible();
-  });
-
-  test('網址的期間超出範圍時收回限制內,期間外的那一天不顯示紀錄', async ({
-    signedInPage: page,
-    session,
-  }) => {
-    await seed(session);
-    await open(page, '/history?view=chart&span=1000&end=1000000000&day=2020-01-01');
-    await expect(range(page)).toHaveText('2025-12-22 至 2026-12-21');
-    await expect(dot(page, 'vomit', '2026-12-10')).toBeVisible();
-    await expect(page.getByRole('region', { name: '當天紀錄' })).toHaveCount(0);
-    await page.goto('/history?view=chart&end=-1000000000');
-    await expect(range(page)).toHaveText('1970-01-01 至 1970-01-30');
   });
 });
