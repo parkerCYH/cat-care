@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { test, expect } from './support/fixtures';
 import { createCat, createWeight } from './support/api';
+import { openBuiltApp } from './support/built-app';
 
 test.describe('登入後:切換貓咪與體重', () => {
   test('切換貓咪後,體重紀錄頁換成那隻貓的紀錄', async ({ signedInPage: page, session }) => {
@@ -54,6 +55,19 @@ test.describe('登入後:切換貓咪與體重', () => {
     await expect(page).toHaveURL(/\/weight\/new/);
     await expect(page.getByLabel('體重 (kg)')).toHaveValue('4.37');
     await expect(page.getByLabel('備註')).toHaveValue('half done');
+  });
+
+  test('新增體重頁填到一半按瀏覽器返回,確認離開後回到上一頁', async ({ signedInPage: page, session }) => {
+    await createCat(session, `返回離開-${randomUUID().slice(0, 8)}`);
+
+    await openBuiltApp(page, '/history?type=weight');
+    await openBuiltApp(page, '/weight/new');
+    await expect(page.getByLabel('體重 (kg)')).toBeFocused();
+    await page.getByLabel('體重 (kg)').fill('4.37');
+
+    await page.goBack();
+    await page.locator('dialog[open]').getByRole('button', { name: '離開'  }).click();
+    await expect(page).toHaveURL(/\/history\?type=weight/);
   });
 
   test('體重編輯帶入原值並可存檔', async ({ signedInPage: page, session }) => {
