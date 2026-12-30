@@ -189,7 +189,7 @@ test.describe('歷史頁的線圖與月曆', () => {
     session,
   }) => {
     const cat = await seed(session);
-    await createBowel(session, cat.id, { recordedAt: at('2026-11-30'), isAbnormal: false });
+    await createBowel(session, cat.id, { recordedAt: at('2026-11-05'), isAbnormal: false });
     await open(page, '/history?view=calendar');
     const day = (value: string) => page.locator(`button[data-day="${value}"]`);
     await button(page, '上個月').click();
