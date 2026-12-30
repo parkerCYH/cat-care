@@ -15,7 +15,7 @@ function taipeiDate(daysAgo: number): string {
 }
 
 function at(daysAgo: number, time: string): string {
-  return new Date(`${taipeiDate(daysAgo)}T${time}:00+08:00`).toISOString();
+  return new Date(`${taipeiDate(daysAgo)}T${time}+08:00`).toISOString();
 }
 
 const tag = () => randomUUID().slice(0, 8);
@@ -25,23 +25,23 @@ async function seedEach(session: HousePlayerSession, daysAgo: number) {
   const post = (path: string, body: unknown) =>
     apiRequest<{ id: string }>(session, 'POST', `/cats/${cat.id}/${path}`, body);
   const bowel = await post('bowel-movements', {
-    recordedAt: at(daysAgo, '00:05'),
+    recordedAt: at(daysAgo, '00:00:00.005'),
     stoolType: 'hard',
     isAbnormal: false,
   });
-  const vomit = await post('vomit-records', { recordedAt: at(daysAgo, '00:04'), vomitType: 'bile' });
+  const vomit = await post('vomit-records', { recordedAt: at(daysAgo, '00:00:00.004'), vomitType: 'bile' });
   const fluid = await post('fluid-injections', {
-    injectedAt: at(daysAgo, '00:03'),
+    injectedAt: at(daysAgo, '00:00:00.003'),
     site: 'right',
     fluidType: 'normalSaline',
     volumeMl: 90,
   });
   const weight = await post('weight-records', {
-    measuredAt: at(daysAgo, '00:02'),
+    measuredAt: at(daysAgo, '00:00:00.002'),
     weightGrams: 5120,
     method: 'catScale',
   });
-  const bloodwork = await post('bloodwork-records', { recordedAt: at(daysAgo, '00:01'), crea: 1.5 });
+  const bloodwork = await post('bloodwork-records', { recordedAt: at(daysAgo, '00:00:00.001'), crea: 1.5 });
   return { cat, bowel, vomit, fluid, weight, bloodwork };
 }
 
@@ -71,14 +71,14 @@ async function confirmDelete(page: Page) {
 test.describe('歷史紀錄驗收', () => {
   test('依日期分組由新到舊,每列有圖示與時間', async ({ signedInPage: page, session }) => {
     const cat = await createCat(session, `分組-${tag()}`);
-    await createBowel(session, cat.id, { recordedAt: at(3, '07:08'), isAbnormal: false });
-    await createBowel(session, cat.id, { recordedAt: at(0, '00:01'), isAbnormal: false });
-    await createBowel(session, cat.id, { recordedAt: at(1, '09:10'), isAbnormal: false });
-    await createBowel(session, cat.id, { recordedAt: at(1, '23:59'), isAbnormal: false });
+    await createBowel(session, cat.id, { recordedAt: at(3, '07:08:00'), isAbnormal: false });
+    await createBowel(session, cat.id, { recordedAt: at(0, '00:00:00.001'), isAbnormal: false });
+    await createBowel(session, cat.id, { recordedAt: at(1, '09:10:00'), isAbnormal: false });
+    await createBowel(session, cat.id, { recordedAt: at(1, '23:59:00'), isAbnormal: false });
 
     await page.goto('/history');
     await expect(headings(page)).toHaveText(['今天', '昨天', taipeiDate(3).replaceAll('-', '/')]);
-    await expect(rows(page)).toHaveText([/00:01/, /23:59/, /09:10/, /07:08/]);
+    await expect(rows(page)).toHaveText([/00:00/, /23:59/, /09:10/, /07:08/]);
     await expect(rows(page).first().getByRole('img', { name: '排便' })).toHaveText('💩');
   });
 
@@ -115,10 +115,10 @@ test.describe('歷史紀錄驗收', () => {
     session,
   }) => {
     const cat = await createCat(session, `區間-${tag()}`);
-    await createBowel(session, cat.id, { recordedAt: at(0, '00:01'), isAbnormal: false });
-    await createBowel(session, cat.id, { recordedAt: at(29, '00:00'), isAbnormal: false });
-    await createBowel(session, cat.id, { recordedAt: at(30, '23:59'), isAbnormal: false });
-    await createBowel(session, cat.id, { recordedAt: at(400, '12:00'), isAbnormal: false });
+    await createBowel(session, cat.id, { recordedAt: at(0, '00:00:00.001'), isAbnormal: false });
+    await createBowel(session, cat.id, { recordedAt: at(29, '00:00:00'), isAbnormal: false });
+    await createBowel(session, cat.id, { recordedAt: at(30, '23:59:00'), isAbnormal: false });
+    await createBowel(session, cat.id, { recordedAt: at(400, '12:00:00'), isAbnormal: false });
     const ranges: string[] = [];
     const others: string[] = [];
     page.on('requestfinished', (request) => {
@@ -146,12 +146,12 @@ test.describe('歷史紀錄驗收', () => {
     const cat = await createCat(session, `多段-${tag()}`);
     for (const days of [0, 60, 120, 180]) {
       await apiRequest(session, 'POST', `/cats/${cat.id}/vomit-records`, {
-        recordedAt: at(days, '00:01'),
+        recordedAt: at(days, '00:00:00.001'),
         vomitType: 'food',
       });
     }
     await createBowel(session, cat.id, {
-      recordedAt: at(300, '12:00'),
+      recordedAt: at(300, '12:00:00'),
       stoolType: 'hard',
       isAbnormal: false,
     });
@@ -164,8 +164,8 @@ test.describe('歷史紀錄驗收', () => {
 
   test('載入更早的那段失敗看得到錯誤,按重試後恢復', async ({ signedInPage: page, session }) => {
     const cat = await createCat(session, `續載失敗-${tag()}`);
-    await createBowel(session, cat.id, { recordedAt: at(0, '00:01'), isAbnormal: false });
-    await createBowel(session, cat.id, { recordedAt: at(100, '12:00'), isAbnormal: false });
+    await createBowel(session, cat.id, { recordedAt: at(0, '00:00:00.001'), isAbnormal: false });
+    await createBowel(session, cat.id, { recordedAt: at(100, '12:00:00'), isAbnormal: false });
     let failing = true;
     await page.route(timelinePattern, async (route) => {
       const to = new URL(route.request().url()).searchParams.get('to');
@@ -308,7 +308,7 @@ test.describe('歷史紀錄驗收', () => {
     await page.setViewportSize({ width: 390, height: 700 });
     const { cat } = await seedEach(session, 0);
     await apiRequest(session, 'POST', `/cats/${cat.id}/vomit-records`, {
-      recordedAt: at(0, '00:06'),
+      recordedAt: at(0, '00:00:00.006'),
       vomitType: 'other',
       vomitTypeOther: 'x'.repeat(100),
     });

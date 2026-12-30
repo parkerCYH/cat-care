@@ -10,7 +10,7 @@ const tag = () => randomUUID().slice(0, 8);
 function at(daysBack: number, hour: number): string {
   const taipeiOffsetMs = 8 * 60 * 60 * 1000;
   const date = new Date(Date.now() + taipeiOffsetMs - daysBack * 86_400_000).toISOString().slice(0, 10);
-  return new Date(`${date}T0${hour}:00:00+08:00`).toISOString();
+  return new Date(`${date}T00:00:00.00${hour}+08:00`).toISOString();
 }
 
 async function seedDay(session: HousePlayerSession, catId: string, daysBack: number, volume: number) {

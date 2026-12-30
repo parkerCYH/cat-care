@@ -36,6 +36,13 @@ const nonFutureDateSchema = z.string().date().refine(
   { message: "birthdate must not be in the future" },
 );
 
+const CLOCK_SKEW_TOLERANCE_MS = 5 * 60 * 1000;
+
+const recordTimeSchema = z.string().datetime().refine(
+  (value) => Date.parse(value) <= Date.now() + CLOCK_SKEW_TOLERANCE_MS,
+  { message: "record time must not be later than now" },
+);
+
 const updateCatBodySchema = z.object({
   name: z.string().min(1).optional(),
   birthdate: nonFutureDateSchema.optional(),
@@ -86,7 +93,7 @@ const fluidInjectionSchema = z.object({
 
 const createFluidInjectionBodySchema = z
   .object({
-    injectedAt: z.string().datetime().optional(),
+    injectedAt: recordTimeSchema.optional(),
     site: fluidSiteSchema,
     siteOther: z.string().min(1).optional(),
     volumeMl: z.number().int().positive(),
@@ -112,7 +119,7 @@ const createFluidInjectionBodySchema = z
   });
 
 const updateFluidInjectionBodySchema = z.object({
-  injectedAt: z.string().datetime().optional(),
+  injectedAt: recordTimeSchema.optional(),
   site: fluidSiteSchema.optional(),
   siteOther: z.string().min(1).optional(),
   volumeMl: z.number().int().positive().optional(),
@@ -136,7 +143,7 @@ const vomitRecordSchema = z.object({
 
 const createVomitRecordBodySchema = z
   .object({
-    recordedAt: z.string().datetime().optional(),
+    recordedAt: recordTimeSchema.optional(),
     vomitType: vomitTypeSchema,
     vomitTypeOther: z.string().min(1).optional(),
     notes: z.string().optional(),
@@ -151,7 +158,7 @@ const createVomitRecordBodySchema = z
   });
 
 const updateVomitRecordBodySchema = z.object({
-  recordedAt: z.string().datetime().optional(),
+  recordedAt: recordTimeSchema.optional(),
   vomitType: vomitTypeSchema.optional(),
   vomitTypeOther: z.string().min(1).optional(),
   notes: z.string().optional(),
@@ -210,7 +217,7 @@ const bloodworkRecordSchema = z
 
 const bloodworkBodySchema = z
   .object({
-    recordedAt: z.string().datetime().optional(),
+    recordedAt: recordTimeSchema.optional(),
   })
   .merge(bloodworkValuesSchema);
 
@@ -556,7 +563,7 @@ const createBowelMovementRoute = createRoute({
       content: {
         "application/json": {
           schema: z.object({
-            recordedAt: z.string().datetime().optional(),
+            recordedAt: recordTimeSchema.optional(),
             stoolType: stoolTypeSchema.optional(),
             isAbnormal: z.boolean().optional(),
             notes: z.string().optional(),
@@ -639,7 +646,7 @@ const updateBowelMovementRoute = createRoute({
       content: {
         "application/json": {
           schema: z.object({
-            recordedAt: z.string().datetime().optional(),
+            recordedAt: recordTimeSchema.optional(),
             stoolType: stoolTypeSchema.optional(),
             isAbnormal: z.boolean().optional(),
             notes: z.string().optional(),
@@ -722,7 +729,7 @@ const createWeightRecordRoute = createRoute({
       content: {
         "application/json": {
           schema: z.object({
-            measuredAt: z.string().datetime().optional(),
+            measuredAt: recordTimeSchema.optional(),
             weightGrams: z.number().int().positive(),
             method: methodSchema.optional(),
             notes: z.string().optional(),
@@ -805,7 +812,7 @@ const updateWeightRecordRoute = createRoute({
       content: {
         "application/json": {
           schema: z.object({
-            measuredAt: z.string().datetime().optional(),
+            measuredAt: recordTimeSchema.optional(),
             weightGrams: z.number().int().positive().optional(),
             method: methodSchema.optional(),
             notes: z.string().optional(),
