@@ -121,20 +121,28 @@ export function BowelDetail() {
       </dl>
 
       {isOwner && (
-        <div className="flex gap-3">
-          <Link
-            to={`/bowel/${record.id}/edit`}
-            className="flex-1 rounded-full bg-gray-900 px-4 py-3 text-center text-sm font-medium text-white"
-          >
-            {common.edit}
-          </Link>
-          <button
-            type="button"
-            onClick={() => setConfirmOpen(true)}
-            className="flex-1 rounded-full border border-red-200 px-4 py-3 text-sm font-medium text-red-600"
-          >
-            {common.delete}
-          </button>
+        <div className="flex flex-col gap-3">
+          <div className="flex gap-3">
+            <Link
+              to={`/bowel/${record.id}/edit`}
+              className="flex-1 rounded-full bg-gray-900 px-4 py-3 text-center text-sm font-medium text-white"
+            >
+              {common.edit}
+            </Link>
+            <button
+              type="button"
+              onClick={() => setConfirmOpen(true)}
+              className="flex-1 rounded-full border border-red-200 px-4 py-3 text-sm font-medium text-red-600"
+            >
+              {common.delete}
+            </button>
+          </div>
+          {deleteMutation.isError && (
+            <div className="flex items-center justify-between">
+              <p className="text-sm font-medium text-red-600">{common.deleteFailed}</p>
+              <RetryButton onRetry={handleDelete} isPending={deleteMutation.isPending} />
+            </div>
+          )}
         </div>
       )}
 

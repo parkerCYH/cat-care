@@ -1,4 +1,4 @@
-import { screen, within } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
 import { expect, test } from "vitest";
 import { messages } from "@/i18n/messages";
@@ -6,7 +6,7 @@ import { catPath, failing, user as player } from "./api";
 import { openPage } from "./render";
 import { server } from "./setup";
 
-const { common, bowel, vomit, fluid, blood, cats } = messages.zh;
+const { common, bowel, vomit, fluid, blood, cats, retry } = messages.zh;
 const at = "2026-01-02T03:04:00.000Z";
 const owner = { recordedBy: player.id, measuredBy: player.id, createdBy: player.id };
 
@@ -143,4 +143,32 @@ test.each([
     await actor.click(within(screen.getByRole("dialog")).getByRole("button", { name: common.delete }));
 
     await expectStays(common.deleteFailed, pathname, `/${page}/${record.id}`);
+});
+
+test("刪除排便失敗後重試成功", async () => {
+    const kept = { ...bowelRecord, id: "bowel-2" };
+    let records = [bowelRecord, kept];
+    let attempts = 0;
+    server.use(
+        http.get(`${catPath}/bowel-movements`, () => HttpResponse.json(records)),
+        http.get(`${catPath}/timeline`, () =>
+            HttpResponse.json({ items: records.map((item) => ({ ...item, type: "bowel" })), previousDate: null }),
+        ),
+        http.delete(`${catPath}/bowel-movements/${bowelRecord.id}`, () => {
+            attempts += 1;
+            if (attempts === 1) return HttpResponse.json({}, { status: 500 });
+            records = [kept];
+            return new HttpResponse(null, { status: 204 });
+        }),
+    );
+    const { actor, pathname } = await openPage(`/bowel/${bowelRecord.id}`);
+    await actor.click(await screen.findByRole("button", { name: common.delete }));
+    await actor.click(within(screen.getByRole("dialog")).getByRole("button", { name: common.delete }));
+    await expectStays(common.deleteFailed, pathname, `/bowel/${bowelRecord.id}`);
+
+    await actor.click(screen.getByRole("button", { name: retry.clickToRetry }));
+
+    await waitFor(() => expect(pathname()).toBe("/history"));
+    await waitFor(() => expect(document.querySelector(`a[href="/bowel/${kept.id}"]`)).toBeTruthy());
+    expect(document.querySelector(`a[href="/bowel/${bowelRecord.id}"]`)).toBeNull();
 });
