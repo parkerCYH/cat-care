@@ -78,6 +78,22 @@ describe.each(types)("cat-care $path record time", ({ path, field, body }) => {
     expect(new Date(((await res.json()) as Record<string, string>)[field]!).toISOString()).toBe(updatedAt);
   });
 
+  it("allows up to five minutes of clock skew and no more", async () => {
+    const base = await newBase();
+    const record = await create(base, { [field]: fromNow(4 * MINUTE) });
+    const before = await list(base);
+
+    for (const res of [
+      await call("POST", base, { ...body, [field]: fromNow(6 * MINUTE) }),
+      await call("PATCH", `${base}/${record.id}`, { [field]: fromNow(6 * MINUTE) }),
+    ]) {
+      expect(res.status).toBe(400);
+    }
+
+    expect(await list(base)).toEqual(before);
+    expect((await call("PATCH", `${base}/${record.id}`, { [field]: fromNow(4 * MINUTE) })).status).toBe(200);
+  });
+
   it("uses now on create without a time and keeps it on update without a time", async () => {
     const base = await newBase();
     const before = Date.now();
