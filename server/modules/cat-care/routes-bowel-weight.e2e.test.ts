@@ -1,6 +1,7 @@
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import app from "../../app.js";
 import { CatResponse, newCatCarePlayer, cleanupCatCarePlayers } from "./routes.e2e.helpers.js";
+import { addCatMember } from "./testing.js";
 
 describe("cat-care routes", () => {
   let authorizedToken: string;
@@ -115,6 +116,7 @@ describe("cat-care routes", () => {
     expect(updated.notes).toBe("corrected");
 
     const other = await newCatCarePlayer();
+    await addCatMember(cat.id, other.playerId);
 
     const forbiddenRes = await app.request(
       `/api/v1/cat-care/cats/${cat.id}/bowel-movements/${record.id}`,
@@ -167,6 +169,7 @@ describe("cat-care routes", () => {
     expect(updated.weightGrams).toBe(4280);
 
     const other = await newCatCarePlayer();
+    await addCatMember(cat.id, other.playerId);
 
     const forbiddenRes = await app.request(
       `/api/v1/cat-care/cats/${cat.id}/weight-records/${record.id}`,

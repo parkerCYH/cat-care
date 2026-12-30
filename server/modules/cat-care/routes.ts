@@ -666,7 +666,7 @@ const updateBowelMovementRoute = createRoute({
       content: { "application/json": { schema: errorResponseSchema } },
     },
     404: {
-      description: "Record not found for this cat",
+      description: "Record not found for this cat, or caller is not a member",
       content: { "application/json": { schema: errorResponseSchema } },
     },
   },
@@ -677,6 +677,9 @@ catCareRoutes.openapi(updateBowelMovementRoute, async (c) => {
   if (!playerId) return c.json({ error: "unauthorized" }, 401);
 
   const { catId, id } = c.req.valid("param");
+  if (!(await service.isCatMember(catId, playerId))) {
+    return c.json({ error: "not_found" }, 404);
+  }
   const body = c.req.valid("json");
   const result = await service.updateBowelMovement(catId, id, playerId, body);
   if (result.kind === "not_found") return c.json({ error: "not_found" }, 404);
@@ -701,7 +704,7 @@ const deleteBowelMovementRoute = createRoute({
       content: { "application/json": { schema: errorResponseSchema } },
     },
     404: {
-      description: "Record not found for this cat",
+      description: "Record not found for this cat, or caller is not a member",
       content: { "application/json": { schema: errorResponseSchema } },
     },
   },
@@ -712,6 +715,9 @@ catCareRoutes.openapi(deleteBowelMovementRoute, async (c) => {
   if (!playerId) return c.json({ error: "unauthorized" }, 401);
 
   const { catId, id } = c.req.valid("param");
+  if (!(await service.isCatMember(catId, playerId))) {
+    return c.json({ error: "not_found" }, 404);
+  }
   const result = await service.deleteBowelMovement(catId, id, playerId);
   if (result.kind === "not_found") return c.json({ error: "not_found" }, 404);
   if (result.kind === "forbidden") return c.json({ error: "forbidden" }, 403);
@@ -832,7 +838,7 @@ const updateWeightRecordRoute = createRoute({
       content: { "application/json": { schema: errorResponseSchema } },
     },
     404: {
-      description: "Record not found for this cat",
+      description: "Record not found for this cat, or caller is not a member",
       content: { "application/json": { schema: errorResponseSchema } },
     },
   },
@@ -843,6 +849,9 @@ catCareRoutes.openapi(updateWeightRecordRoute, async (c) => {
   if (!playerId) return c.json({ error: "unauthorized" }, 401);
 
   const { catId, id } = c.req.valid("param");
+  if (!(await service.isCatMember(catId, playerId))) {
+    return c.json({ error: "not_found" }, 404);
+  }
   const body = c.req.valid("json");
   const result = await service.updateWeightRecord(catId, id, playerId, body);
   if (result.kind === "not_found") return c.json({ error: "not_found" }, 404);
@@ -867,7 +876,7 @@ const deleteWeightRecordRoute = createRoute({
       content: { "application/json": { schema: errorResponseSchema } },
     },
     404: {
-      description: "Record not found for this cat",
+      description: "Record not found for this cat, or caller is not a member",
       content: { "application/json": { schema: errorResponseSchema } },
     },
   },
@@ -878,6 +887,9 @@ catCareRoutes.openapi(deleteWeightRecordRoute, async (c) => {
   if (!playerId) return c.json({ error: "unauthorized" }, 401);
 
   const { catId, id } = c.req.valid("param");
+  if (!(await service.isCatMember(catId, playerId))) {
+    return c.json({ error: "not_found" }, 404);
+  }
   const result = await service.deleteWeightRecord(catId, id, playerId);
   if (result.kind === "not_found") return c.json({ error: "not_found" }, 404);
   if (result.kind === "forbidden") return c.json({ error: "forbidden" }, 403);
@@ -980,7 +992,7 @@ const updateFluidInjectionRoute = createRoute({
       content: { "application/json": { schema: errorResponseSchema } },
     },
     404: {
-      description: "Record not found for this cat",
+      description: "Record not found for this cat, or caller is not a member",
       content: { "application/json": { schema: errorResponseSchema } },
     },
   },
@@ -991,6 +1003,9 @@ catCareRoutes.openapi(updateFluidInjectionRoute, async (c) => {
   if (!playerId) return c.json({ error: "unauthorized" }, 401);
 
   const { catId, id } = c.req.valid("param");
+  if (!(await service.isCatMember(catId, playerId))) {
+    return c.json({ error: "not_found" }, 404);
+  }
   const body = c.req.valid("json");
   const result = await service.updateFluidInjection(catId, id, playerId, body);
   if (result.kind === "not_found") return c.json({ error: "not_found" }, 404);
@@ -1016,7 +1031,7 @@ const deleteFluidInjectionRoute = createRoute({
       content: { "application/json": { schema: errorResponseSchema } },
     },
     404: {
-      description: "Record not found for this cat",
+      description: "Record not found for this cat, or caller is not a member",
       content: { "application/json": { schema: errorResponseSchema } },
     },
   },
@@ -1027,6 +1042,9 @@ catCareRoutes.openapi(deleteFluidInjectionRoute, async (c) => {
   if (!playerId) return c.json({ error: "unauthorized" }, 401);
 
   const { catId, id } = c.req.valid("param");
+  if (!(await service.isCatMember(catId, playerId))) {
+    return c.json({ error: "not_found" }, 404);
+  }
   const result = await service.deleteFluidInjection(catId, id, playerId);
   if (result.kind === "not_found") return c.json({ error: "not_found" }, 404);
   if (result.kind === "forbidden") return c.json({ error: "forbidden" }, 403);
@@ -1276,7 +1294,7 @@ const updateBloodworkRecordRoute = createRoute({
       content: { "application/json": { schema: errorResponseSchema } },
     },
     404: {
-      description: "Record not found for this cat",
+      description: "Record not found for this cat, or caller is not a member",
       content: { "application/json": { schema: errorResponseSchema } },
     },
   },
@@ -1287,6 +1305,9 @@ catCareRoutes.openapi(updateBloodworkRecordRoute, async (c) => {
   if (!playerId) return c.json({ error: "unauthorized" }, 401);
 
   const { catId, id } = c.req.valid("param");
+  if (!(await service.isCatMember(catId, playerId))) {
+    return c.json({ error: "not_found" }, 404);
+  }
   const body = c.req.valid("json");
   const result = await service.updateBloodworkRecord(catId, id, playerId, body);
   if (result.kind === "not_found") return c.json({ error: "not_found" }, 404);
@@ -1311,7 +1332,7 @@ const deleteBloodworkRecordRoute = createRoute({
       content: { "application/json": { schema: errorResponseSchema } },
     },
     404: {
-      description: "Record not found for this cat",
+      description: "Record not found for this cat, or caller is not a member",
       content: { "application/json": { schema: errorResponseSchema } },
     },
   },
@@ -1322,6 +1343,9 @@ catCareRoutes.openapi(deleteBloodworkRecordRoute, async (c) => {
   if (!playerId) return c.json({ error: "unauthorized" }, 401);
 
   const { catId, id } = c.req.valid("param");
+  if (!(await service.isCatMember(catId, playerId))) {
+    return c.json({ error: "not_found" }, 404);
+  }
   const result = await service.deleteBloodworkRecord(catId, id, playerId);
   if (result.kind === "not_found") return c.json({ error: "not_found" }, 404);
   if (result.kind === "forbidden") return c.json({ error: "forbidden" }, 403);
