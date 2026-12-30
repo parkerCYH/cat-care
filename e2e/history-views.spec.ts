@@ -214,7 +214,9 @@ test.describe('歷史頁的線圖與月曆', () => {
   });
 
   test('月曆點某一天、返回、換月、異常紅底', async ({ signedInPage: page, session }) => {
-    await seed(session);
+    const cat = await seed(session);
+    await createBowel(session, cat.id, { recordedAt: at('2026-11-30'), isAbnormal: false });
+    await createBowel(session, cat.id, { recordedAt: at('2026-11-05'), isAbnormal: false });
     await open(page, '/history?view=calendar');
     const day = (value: string) => page.locator(`button[data-day="${value}"]`);
     await expect(day('2026-12-21')).toHaveClass(/bg-red-100/);
@@ -225,11 +227,18 @@ test.describe('歷史頁的線圖與月曆', () => {
     await expect(button(page, '下個月')).toBeDisabled();
     await button(page, '上個月').click();
     await expect(page.getByText('2026 年 11 月')).toBeVisible();
-    await expect(page.getByRole('region', { name: '當天紀錄' })).toHaveCount(0);
-    await expect(page.getByText('這天沒有紀錄')).toHaveCount(0);
+    await expect(day('2026-11-30')).toHaveAttribute('aria-pressed', 'true');
+    await expect(records(page)).toHaveCount(1);
+    await expect(button(page, '上個月')).toBeDisabled();
+    await expect(day('2026-11-04')).toBeDisabled();
+    await expect(day('2026-11-05')).toBeEnabled();
     await day('2026-11-15').click();
     await expect(page.getByText('這天沒有紀錄')).toBeVisible();
+    await page.reload();
+    await expect(page.getByText('2026 年 11 月')).toBeVisible();
+    await expect(day('2026-11-15')).toHaveAttribute('aria-pressed', 'true');
     await button(page, '下個月').click();
+    await expect(day('2026-12-21')).toHaveAttribute('aria-pressed', 'true');
     await day('2026-12-01').click();
     await expect(records(page)).toHaveCount(1);
     await expect(records(page)).toContainText('07:00');
@@ -244,7 +253,8 @@ test.describe('歷史頁的線圖與月曆', () => {
     signedInPage: page,
     session,
   }) => {
-    await seed(session);
+    const cat = await seed(session);
+    await createBowel(session, cat.id, { recordedAt: at('2026-11-05'), isAbnormal: false });
     await page.route(/\/timeline\?.*from=2026-11-01/, (route) => route.fulfill({ status: 500 }));
     await open(page, '/history?view=calendar');
     await button(page, '上個月').click();

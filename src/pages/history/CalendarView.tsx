@@ -24,21 +24,37 @@ export function CalendarView({ catId, filter }: { catId: string; filter: Timelin
   const selected = searchParams.get('day') ?? today;
   const period = { from: `${month}-01`, to: lastDate < today ? lastDate : today };
 
-  const { data, isError, isFetching, refetch } = useGetApiV1CatCareCatsCatIdTimeline(
+  const { data, isError, isFetching, isPlaceholderData, refetch } = useGetApiV1CatCareCatsCatIdTimeline(
     catId,
     period,
     { query: { placeholderData: keepPreviousData } },
   );
   const items = (data?.items ?? []).filter((item) => !filter || item.type === filter);
 
+  const loaded = isPlaceholderData ? undefined : data;
+  const reachedStart = loaded?.previousDate === null;
+  const firstRecordDay = reachedStart
+    ? loaded.items.map((item) => toTaipeiDateParam(item.occurredAt)).sort()[0]
+    : undefined;
+  const isBeforeAnyRecord = reachedStart && !firstRecordDay && month < thisMonth;
+
   function showMonth(delta: number) {
-    updateParams({ month: toDateParam(addMonths(first, delta)).slice(0, 7) });
+    const target = addMonths(first, delta);
+    const targetMonth = toDateParam(target).slice(0, 7);
+    const day = targetMonth === thisMonth ? today : toDateParam(endOfMonth(target));
+    updateParams({ month: targetMonth, day });
   }
 
   return (
     <div className="flex flex-col gap-3">
       <div className="flex items-center justify-between">
-        <button type="button" aria-label={m.history.previousMonth} className="h-10 w-10" onClick={() => showMonth(-1)}>
+        <button
+          type="button"
+          aria-label={m.history.previousMonth}
+          className="h-10 w-10 disabled:text-gray-300"
+          disabled={!loaded || reachedStart}
+          onClick={() => showMonth(-1)}
+        >
           ‹
         </button>
         <span className="text-sm font-semibold">
@@ -75,7 +91,9 @@ export function CalendarView({ catId, filter }: { catId: string; filter: Timelin
               data-day={day}
               data-abnormal={isAbnormal}
               aria-pressed={selected === day}
-              disabled={day > today}
+              disabled={
+                day > today || isBeforeAnyRecord || (!!firstRecordDay && day < firstRecordDay)
+              }
               onClick={() => updateParams({ day })}
               className={`flex h-12 flex-col items-center justify-center rounded-lg border text-sm disabled:text-gray-300 ${
                 isAbnormal ? 'bg-red-100 font-bold text-red-700' : ''
