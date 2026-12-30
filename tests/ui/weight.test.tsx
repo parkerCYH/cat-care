@@ -1,7 +1,10 @@
-import { screen, within } from "@testing-library/react";
+import { renderHook, screen, waitFor, within } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
-import { beforeEach, expect, test } from "vitest";
+import { act } from "react";
+import { afterEach, beforeEach, expect, test } from "vitest";
 import { messages } from "@/i18n/messages";
+import { useChooseLanguage } from "@/i18n/language";
+import { router } from "@/routes/router";
 import { catPath, failing, user as player } from "./api";
 import { openPage } from "./render";
 import { server } from "./setup";
@@ -52,4 +55,91 @@ test.each(["/weight/missing", "/weight/missing/edit"])("找不到體重紀錄:%s
 
     expect(await screen.findByText(weight.notFound)).toBeTruthy();
     expect(pathname()).toBe(path);
+});
+
+function chooseLanguage(language: "zh" | "en") {
+    const { result } = renderHook(() => useChooseLanguage());
+    act(() => result.current(language));
+}
+
+afterEach(() => chooseLanguage("zh"));
+
+async function fillNewWeight() {
+    const { actor, pathname } = await openPage("/weight/new");
+    const submit = () => document.querySelector<HTMLButtonElement>('form button[type="submit"]')!;
+    await waitFor(() => expect(submit().disabled).toBe(false));
+    const time = document.querySelector<HTMLInputElement>('input[type="datetime-local"]')!;
+    const kg = document.querySelector<HTMLInputElement>('input[type="number"]')!;
+    const method = document.querySelector("select")!;
+    const notes = document.querySelector("textarea")!;
+    await actor.clear(time);
+    await actor.type(time, "2026-01-02T03:04");
+    await actor.type(kg, "4.5");
+    await actor.selectOptions(method, "holdAndSubtract");
+    await actor.type(notes, "飯後量");
+    return { actor, pathname, submit, time, kg, method, notes };
+}
+
+test.each(["zh", "en"] as const)("新增體重失敗(%s):留在表單、顯示訊息、填的內容還在", async (language) => {
+    chooseLanguage(language);
+    server.use(failing("post", `${catPath}/weight-records`));
+    const { actor, pathname, submit, time, kg, method, notes } = await fillNewWeight();
+    await actor.click(submit());
+
+    expect(await screen.findByText(messages[language].weight.createFailed)).toBeTruthy();
+    expect(pathname()).toBe("/weight/new");
+    expect(time.value).toBe("2026-01-02T03:04");
+    expect(kg.value).toBe("4.5");
+    expect(method.value).toBe("holdAndSubtract");
+    expect(notes.value).toBe("飯後量");
+    expect(submit().disabled).toBe(false);
+});
+
+test("新增體重失敗後再按一次成功:回到首頁", async () => {
+    server.use(failing("post", `${catPath}/weight-records`));
+    const { actor, pathname, submit } = await fillNewWeight();
+    await actor.click(submit());
+    await screen.findByText(weight.createFailed);
+
+    server.use(http.post(`${catPath}/weight-records`, () => HttpResponse.json(record, { status: 201 })));
+    await actor.click(submit());
+
+    await waitFor(() => expect(pathname()).toBe("/"));
+});
+
+test("新增體重等回應時:留在表單、按鈕不能按、連點只送出一次", async () => {
+    let release = () => {};
+    const released = new Promise<void>((resolve) => {
+        release = resolve;
+    });
+    let posts = 0;
+    server.use(
+        http.post(`${catPath}/weight-records`, async () => {
+            posts += 1;
+            await released;
+            return HttpResponse.json(record, { status: 201 });
+        }),
+    );
+    const { actor, pathname, submit } = await fillNewWeight();
+    await actor.dblClick(submit());
+
+    await waitFor(() => expect(submit().textContent).toBe(weight.sending));
+    expect(submit().disabled).toBe(true);
+    await actor.click(submit());
+    expect(pathname()).toBe("/weight/new");
+    expect(posts).toBe(1);
+
+    release();
+    await waitFor(() => expect(pathname()).toBe("/"));
+});
+
+test("新增體重後下次打開表單帶入上次選的量測方式", async () => {
+    server.use(http.post(`${catPath}/weight-records`, () => HttpResponse.json(record, { status: 201 })));
+    const { actor, pathname, submit } = await fillNewWeight();
+    await actor.click(submit());
+    await waitFor(() => expect(pathname()).toBe("/"));
+
+    await act(() => router.navigate("/weight/new"));
+
+    await waitFor(() => expect(document.querySelector("select")?.value).toBe("holdAndSubtract"));
 });

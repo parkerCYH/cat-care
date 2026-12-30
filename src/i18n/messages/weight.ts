@@ -9,6 +9,8 @@ const zh = {
     notFound: "找不到這筆體重紀錄",
     backToHistory: "回體重歷史",
     deleteTitle: "刪除這筆體重紀錄?",
+    createFailed: "記錄失敗,請重試",
+    sending: "送出中…",
     methodShort: {
       catScale: "貓用體重計",
       holdAndSubtract: "抱貓後扣重",
@@ -40,6 +42,8 @@ const en: typeof zh = {
     notFound: "Weight record not found",
     backToHistory: "Back to weight history",
     deleteTitle: "Delete this weight record?",
+    createFailed: "Could not save the record. Please try again.",
+    sending: "Sending…",
     methodShort: {
       catScale: "Cat scale",
       holdAndSubtract: "Held, then subtracted",

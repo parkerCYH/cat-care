@@ -74,6 +74,7 @@ for (const item of cases) {
     await expect(page).toHaveURL(/\/demo\/?$/);
     const id = await newestRecordId(page, item.type);
     const row = page.locator(`main a[href="/demo/${item.path}/${id}"]`);
+    if (item.type === 'weight') await expect(row).toBeVisible();
 
     await page.goto(`/demo/history?type=${item.type}`);
     await expect(row).toBeVisible();

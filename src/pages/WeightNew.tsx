@@ -31,13 +31,6 @@ const weightFormSchema = z.object({
 
 type WeightFormValues = z.infer<typeof weightFormSchema>;
 
-/**
- * `/weight/new` — weight must always be a standalone route (no 2-tap default like bowel,
- * since a number always has to be typed in). Numeric keypad auto-focuses; the measuring
- * method select defaults to whatever the user picked last time (remembered in
- * localStorage). Submitting is optimistic — fires the mutation and returns to Home right
- * away rather than waiting for the response (issue #6 resolution).
- */
 export function WeightNew() {
   const navigate = useNavigate();
   const { common, weight } = useMessages();
@@ -68,6 +61,7 @@ export function WeightNew() {
         const queryKey = getGetApiV1CatCareCatsCatIdTimelineQueryKey(variables.catId);
         await queryClient.cancelQueries({ queryKey });
         await queryClient.invalidateQueries({ queryKey });
+        navigate('/', { replace: true });
       },
     },
   });
@@ -80,9 +74,6 @@ export function WeightNew() {
       window.localStorage.setItem(WEIGHT_METHOD_STORAGE_KEY, method);
     }
 
-    // Optimistic UI (issue #6): fire the mutation and leave immediately rather than
-    // waiting for the response — a failure is not re-surfaced on this page since the user
-    // has already navigated away.
     mutation.mutate({
       catId,
       data: {
@@ -92,7 +83,6 @@ export function WeightNew() {
         notes: values.notes?.trim() || undefined,
       },
     });
-    navigate('/', { replace: true });
   }
 
   return (
@@ -147,12 +137,14 @@ export function WeightNew() {
           />
         </label>
 
+        {mutation.isError && <p className="text-sm font-medium text-red-600">{weight.createFailed}</p>}
+
         <button
           type="submit"
-          disabled={!catId}
+          disabled={!catId || mutation.isPending}
           className="min-h-[48px] rounded-full bg-gray-900 text-base font-semibold text-white disabled:opacity-50"
         >
-          {common.save}
+          {mutation.isPending ? weight.sending : common.save}
         </button>
       </form>
 
