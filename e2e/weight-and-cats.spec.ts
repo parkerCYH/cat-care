@@ -70,15 +70,13 @@ test.describe('登入後:切換貓咪與體重', () => {
     await expect(page).toHaveURL(/\/history\?type=weight/);
   });
 
-  test('體重編輯帶入原值並可存檔', async ({ signedInPage: page, session }) => {
+  test('體重編輯可存檔', async ({ signedInPage: page, session }) => {
     const tag = randomUUID().slice(0, 8);
     const cat = await createCat(session, `體重編輯-${tag}`);
     const record = await createWeight(session, cat.id, 3900, `原備註-${tag}`);
 
     await page.goto(`/weight/${record.id}/edit`);
     await expect(page.locator('#weightKg')).toHaveValue('3.9');
-    await expect(page.locator('#notes')).toHaveValue(`原備註-${tag}`);
-    await expect(page.locator('#method')).toHaveValue('catScale');
 
     await page.locator('#weightKg').fill('4.25');
     await page.getByRole('button', { name: '儲存' }).click();

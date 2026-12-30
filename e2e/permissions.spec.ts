@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { test, expect, signInContextWith } from './support/fixtures';
 import type { HousePlayer } from './support/fixtures';
-import { apiRequest, createCat, createWeight } from './support/api';
+import { apiRequest, createCat } from './support/api';
 
 interface Member {
   id: string;
@@ -72,29 +72,4 @@ test.describe('權限', () => {
       .not.toContain(other.email);
   });
 
-  test('別人建立的體重紀錄沒有編輯刪除按鈕,直接開編輯網址回到詳細頁', async ({ page, session, createPlayer }) => {
-    const tag = randomUUID().slice(0, 8);
-    const cat = await createCat(session, `他人紀錄-${tag}`);
-    const record = await createWeight(session, cat.id, 4400, `別人的-${tag}`);
-    const { otherSession } = await secondMember(createPlayer, session, cat.id);
-    await signInContextWith(page.context(), otherSession);
-
-    await page.goto(`/weight/${record.id}`);
-    await expect(page.getByText(`別人的-${tag}`)).toBeVisible();
-    await expect(page.getByRole('link', { name: '編輯' })).toHaveCount(0);
-    await expect(page.getByRole('button', { name: '刪除' })).toHaveCount(0);
-
-    await page.goto(`/weight/${record.id}/edit`);
-    await expect(page).toHaveURL(new RegExp(`/weight/${record.id}$`));
-  });
-
-  test('自己建立的體重紀錄有編輯刪除按鈕', async ({ signedInPage: page, session }) => {
-    const tag = randomUUID().slice(0, 8);
-    const cat = await createCat(session, `自己紀錄-${tag}`);
-    const record = await createWeight(session, cat.id, 4500, `自己的-${tag}`);
-
-    await page.goto(`/weight/${record.id}`);
-    await expect(page.getByRole('link', { name: '編輯' })).toBeVisible();
-    await expect(page.getByRole('button', { name: '刪除' })).toBeVisible();
-  });
 });

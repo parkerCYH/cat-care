@@ -165,3 +165,33 @@ test("新增體重存成功後按上一頁,不會回到填過的表單", async (
     expect(document.querySelector("textarea")?.value).toBe("");
     expect(document.querySelector<HTMLInputElement>('input[type="datetime-local"]')?.value).not.toBe("2026-01-02T03:04");
 });
+
+test("體重編輯帶入原值", async () => {
+    await openPage(`/weight/${record.id}/edit`);
+
+    const input = await screen.findByLabelText(weight.weightKilograms);
+    await waitFor(() => expect((input as HTMLInputElement).value).toBe("4.2"));
+    expect(document.querySelector<HTMLTextAreaElement>("#notes")!.value).toBe(record.notes);
+    expect(document.querySelector<HTMLSelectElement>("#method")!.value).toBe(record.method);
+});
+
+test("自己建立的體重紀錄有編輯刪除按鈕", async () => {
+    await openPage(`/weight/${record.id}`);
+
+    expect(await screen.findByRole("link", { name: common.edit })).toBeTruthy();
+    expect(screen.getByRole("button", { name: common.delete })).toBeTruthy();
+});
+
+test("別人建立的體重紀錄沒有編輯刪除按鈕,直接開編輯網址回到詳細頁", async () => {
+    server.use(
+        http.get(`${catPath}/weight-records`, () => HttpResponse.json([{ ...record, measuredBy: "user-2" }])),
+    );
+    const { pathname } = await openPage(`/weight/${record.id}`);
+
+    expect(await screen.findByText(record.notes)).toBeTruthy();
+    expect(screen.queryByRole("link", { name: common.edit })).toBeNull();
+    expect(screen.queryByRole("button", { name: common.delete })).toBeNull();
+
+    await act(() => router.navigate(`/weight/${record.id}/edit`));
+    await waitFor(() => expect(pathname()).toBe(`/weight/${record.id}`));
+});
