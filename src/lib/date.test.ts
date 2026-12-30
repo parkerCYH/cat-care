@@ -33,3 +33,25 @@ describe('體重詳情的日期時間 (#279)', () => {
     expect(detail).toContain('{formatDateTime(record.measuredAt)}');
   });
 });
+
+describe('紀錄時間不能晚於現在 (#186)', () => {
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+    vi.resetModules();
+  });
+
+  it('現在這一分鐘可以,下一分鐘就擋', async () => {
+    vi.stubGlobal('navigator', { language: 'zh-TW' });
+    vi.stubGlobal('document', { documentElement: { lang: '' } });
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-03-01T10:30:45'));
+    const { dateTimeLocalSchema } = await import('./date');
+    const schema = dateTimeLocalSchema('timeRequired');
+
+    expect(schema.safeParse('2026-03-01T10:30').success).toBe(true);
+    expect(schema.safeParse('2026-03-01T10:31').error?.issues.map((issue) => issue.message)).toEqual([
+      'timeInFuture',
+    ]);
+  });
+});
