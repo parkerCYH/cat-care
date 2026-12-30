@@ -101,13 +101,21 @@ test("新增體重失敗後再按一次成功:回到首頁", async () => {
     await actor.click(submit());
     await screen.findByText(weight.createFailed);
 
-    server.use(http.post(`${catPath}/weight-records`, () => HttpResponse.json(record, { status: 201 })));
+    let saved = 0;
+    server.use(
+        http.post(`${catPath}/weight-records`, () => {
+            saved += 1;
+            return HttpResponse.json(record, { status: 201 });
+        }),
+    );
     await actor.click(submit());
 
     await waitFor(() => expect(pathname()).toBe("/"));
+    expect(saved).toBe(1);
 });
 
-test("新增體重等回應時:留在表單、按鈕不能按、連點只送出一次", async () => {
+test.each(["zh", "en"] as const)("新增體重等回應時(%s):留在表單、按鈕不能按、連點只送出一次", async (language) => {
+    chooseLanguage(language);
     let release = () => {};
     const released = new Promise<void>((resolve) => {
         release = resolve;
@@ -123,7 +131,7 @@ test("新增體重等回應時:留在表單、按鈕不能按、連點只送出�
     const { actor, pathname, submit } = await fillNewWeight();
     await actor.dblClick(submit());
 
-    await waitFor(() => expect(submit().textContent).toBe(weight.sending));
+    await waitFor(() => expect(submit().textContent).toBe(messages[language].weight.sending));
     expect(submit().disabled).toBe(true);
     await actor.click(submit());
     expect(pathname()).toBe("/weight/new");
@@ -142,4 +150,18 @@ test("新增體重後下次打開表單帶入上次選的量測方式", async ()
     await act(() => router.navigate("/weight/new"));
 
     await waitFor(() => expect(document.querySelector("select")?.value).toBe("holdAndSubtract"));
+});
+
+test("新增體重存成功後按上一頁,不會回到填過的表單", async () => {
+    server.use(http.post(`${catPath}/weight-records`, () => HttpResponse.json(record, { status: 201 })));
+    const { actor, pathname, submit } = await fillNewWeight();
+    await actor.click(submit());
+    await waitFor(() => expect(pathname()).toBe("/"));
+
+    act(() => window.history.back());
+
+    await waitFor(() => expect(pathname()).toBe("/weight/new"));
+    expect(document.querySelector<HTMLInputElement>('input[type="number"]')?.value).toBe("");
+    expect(document.querySelector("textarea")?.value).toBe("");
+    expect(document.querySelector<HTMLInputElement>('input[type="datetime-local"]')?.value).not.toBe("2026-01-02T03:04");
 });
