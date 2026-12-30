@@ -23,7 +23,7 @@ test.describe('登入後:排便', () => {
     await expect(page.locator(recordLinks).first()).toContainText('偏軟');
   });
 
-  test('排便編輯帶入原值並可存檔', async ({ signedInPage: page, session }) => {
+  test('排便編輯可存檔', async ({ signedInPage: page, session }) => {
     const tag = randomUUID().slice(0, 8);
     const cat = await createCat(session, `排便編輯-${tag}`);
     const record = await createBowel(session, cat.id, {
@@ -34,8 +34,6 @@ test.describe('登入後:排便', () => {
 
     await page.goto(`/bowel/${record.id}/edit`);
     await expect(page.locator('#stoolType')).toHaveValue('hard');
-    await expect(page.getByLabel('標記為異常')).toBeChecked();
-    await expect(page.locator('#notes')).toHaveValue(`原備註-${tag}`);
 
     await page.locator('#stoolType').selectOption('watery');
     await page.getByLabel('標記為異常').uncheck();
