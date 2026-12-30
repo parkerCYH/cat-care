@@ -1,7 +1,8 @@
 import { useMessages } from '@/i18n/language';
 import type { ReactNode } from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
-import { useSession } from '@/lib/session';
+import { useSession, wasSignedIn } from '@/lib/session';
+import { Landing } from '@/pages/Landing';
 
 export const REDIRECT_AFTER_LOGIN_KEY = 'cat-care:redirect-after-login';
 
@@ -28,6 +29,8 @@ export function ProtectedRoute({ children }: { children: ReactNode }) {
       </div>
     );
   }
+
+  if (location.pathname === '/' && !wasSignedIn()) return <Landing />;
 
   sessionStorage.setItem(REDIRECT_AFTER_LOGIN_KEY, `${location.pathname}${location.search}`);
   return <Navigate to="/login" replace />;

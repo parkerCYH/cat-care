@@ -163,7 +163,7 @@ URL parameters (kept in the tab's sessionStorage, so they survive page changes):
 | `scenario` | `empty` | No records at all |
 | `scenario` | `error` | The records API fails |
 | `scenario` | `loading` | Records never finish loading |
-| `variant` | `a` (default), `b` | Alternative layouts of the same page |
+| `variant` | `a` (default), `b` | Alternative layouts of the same page, used on `mockup/<ticket number>` branches |
 
 The APIs with fake data are sign-in state, the cat list and the timeline. Any other request gets
 a 501, the screen shows which one it was at the top, and nothing is forwarded to a real backend.
@@ -176,16 +176,13 @@ adapter (`src/guest/adapter.ts`) by `mockup/fixtures.ts`.
 `src/guest/` only. If the backend format changes and the client is regenerated, fake data that no longer
 matches makes `npm run build` fail.
 
-**Trying out a screen that is not settled:** the real page keeps only a slot
-(`src/drafts/<page>.tsx`, which does nothing by default), the draft goes in
-`mockup/drafts/<page>.tsx`, and one alias line is added to `vite.config.ts`. The production build
-fails if it includes anything from `mockup/` or `msw`.
+**Trying out a screen that is not settled:** work on a `mockup/<ticket number>` branch and change
+the real pages there. Build at least two layouts, switched by the `variant` URL parameter.
 
-**Once settled:** move the chosen layout from `mockup/drafts/` into `src/`, then delete the slot,
-the draft file and the alias; unchosen layouts and their `variant` branches are deleted too. If
-new fields are needed, change the backend first, run `npm run api:codegen` and complete the fake
-data to match the new types. If the idea is dropped, just delete the slot, the draft file and the
-alias.
+**Once settled:** build only the chosen layout on `main`; the unchosen layouts and the `variant`
+branches stay out of it. The `mockup/<ticket number>` branch is deleted afterwards. If new fields
+are needed, change the backend first, run `npm run api:codegen` and complete the fake data to match
+the new types.
 
 ## Project layout
 

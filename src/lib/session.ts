@@ -9,6 +9,12 @@ const SESSION_QUERY_KEY = ['session'];
 
 export const SIGNED_OUT_KEY = 'cat-care:signed-out';
 
+const SIGNED_IN_KEY = 'cat-care:signed-in';
+
+export function wasSignedIn(): boolean {
+  return localStorage.getItem(SIGNED_IN_KEY) !== null;
+}
+
 export interface SessionUser {
   id: string;
   name: string;
@@ -34,6 +40,7 @@ async function authRequest<T>(path: string, body?: unknown): Promise<T> {
 async function fetchSessionUser(): Promise<SessionUser | null> {
   if (isGuestMode) return GUEST_USER;
   const session = await authRequest<{ user: SessionUser } | null>('/get-session');
+  if (session?.user) localStorage.setItem(SIGNED_IN_KEY, 'true');
   return session?.user ?? null;
 }
 
@@ -80,5 +87,7 @@ export async function startGoogleSignIn() {
 export async function signOut() {
   await authRequest('/sign-out', {});
   sessionStorage.setItem(SIGNED_OUT_KEY, 'true');
-  await clearSession();
+  localStorage.removeItem(SIGNED_IN_KEY);
+  await clearCachedData();
+  window.location.replace('/');
 }
