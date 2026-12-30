@@ -7,9 +7,9 @@ import { queryClient } from "@/api/queryClient";
 import { router } from "@/routes/router";
 import { user } from "./api";
 
-export async function openPage(path: string) {
+export async function openPage(path: string, state?: unknown) {
     queryClient.setQueryData(["session"], user);
-    await act(() => router.navigate(path));
+    await act(() => router.navigate(path, { state }));
     render(
         <QueryClientProvider client={queryClient}>
             <RouterProvider router={router} />

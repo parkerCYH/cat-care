@@ -10,6 +10,6 @@ export const defaultHandlers = [
     http.get(`${catPath}/players`, () => HttpResponse.json([user])),
 ];
 
-export function failing(method: "get" | "post" | "patch" | "delete", path: string) {
+export function failing(method: "get" | "post" | "put" | "patch" | "delete", path: string) {
     return http[method](path, () => HttpResponse.json({}, { status: 500 }));
 }
