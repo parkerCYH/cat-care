@@ -166,7 +166,7 @@ export function useChartRange(today: string) {
       latestRef.current = { earliest: Math.max(EPOCH_DAY, earliest), commit };
     },
     showSpan: (span: number) => {
-      show({ span, end: rangeRef.current.end });
+      show({ span, end: tomorrow });
       commit();
     },
     svgProps: {

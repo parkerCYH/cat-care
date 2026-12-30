@@ -135,6 +135,70 @@ test.describe('歷史頁的線圖與月曆', () => {
     await expect(page.getByText('載入失敗')).toHaveCount(0);
   });
 
+  test('縮放與拖曳後,4 個日期跟著期間文字變', async ({ signedInPage: page, session }) => {
+    const cat = await seed(session);
+    await createBowel(session, cat.id, { recordedAt: at('2025-06-01'), isAbnormal: false });
+    await open(page, '/history?view=chart');
+    const ticks = page.getByTestId('chart-tick');
+    await expect(ticks).toHaveText(['11/22', '12/02', '12/12', '12/21']);
+    const expected = async () => {
+      const [from, to] = (await range(page).innerText()).split(' 至 ');
+      const label = (day: string) => day.slice(5).replace('-', '/');
+      return [label(from!), label(to!)];
+    };
+    for (const [start, end] of [
+      [[0.3], [0.7]],
+      [[0.4, 0.6], [0.2, 0.8]],
+      [[0.2, 0.8], [0.4, 0.6]],
+    ] as const) {
+      const before = await ticks.allTextContents();
+      await touch(page, [...start], [...end]);
+      await expect.poll(() => ticks.allTextContents()).not.toEqual(before);
+      const after = await ticks.allTextContents();
+      expect([after[0], after[3]]).toEqual(await expected());
+      expect(new Set(after).size).toBe(4);
+      expect(await range(page).innerText()).not.toContain('至 2026-12-21');
+    }
+  });
+
+  test('390px 寬時 3 種期間的 4 個日期不重疊、不超出圖', async ({
+    signedInPage: page,
+    session,
+  }) => {
+    await seed(session);
+    await open(page, '/history?view=chart');
+    for (const name of ['1 個月', '3 個月', '1 年']) {
+      await button(page, name).click();
+      await expect(page.getByTestId('chart-tick')).toHaveCount(4);
+      const chart = (await page.getByRole('img', { name: '體重線圖' }).boundingBox())!;
+      let previousRight = chart.x;
+      for (const tick of await page.getByTestId('chart-tick').all()) {
+        const box = (await tick.boundingBox())!;
+        expect(box.x).toBeGreaterThanOrEqual(previousRight);
+        expect(box.y + box.height).toBeLessThanOrEqual(chart.y + chart.height);
+        previousRight = box.x + box.width;
+      }
+      expect(previousRight).toBeLessThanOrEqual(chart.x + chart.width);
+    }
+  });
+
+  test('拖到以前後按期間按鈕回到今天,選的那一天不變', async ({
+    signedInPage: page,
+    session,
+  }) => {
+    const cat = await seed(session);
+    await createBowel(session, cat.id, { recordedAt: at('2025-06-01'), isAbnormal: false });
+    await open(page, '/history?view=chart&day=2026-12-10');
+    const lastDay = async () => (await range(page).innerText()).slice(-10);
+    for (const name of ['1 個月', '3 個月', '1 年', '1 年']) {
+      await touch(page, [0.3], [0.7]);
+      await expect.poll(lastDay).not.toBe('2026-12-21');
+      await button(page, name).click();
+      await expect.poll(lastDay).toBe('2026-12-21');
+      await expect(records(page)).toContainText('毛球');
+    }
+  });
+
   test('線圖點某一天,進詳情返回後期間與那一天不變', async ({ signedInPage: page, session }) => {
     await seed(session);
     await open(page, '/history?view=chart');

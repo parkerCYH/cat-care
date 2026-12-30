@@ -3,7 +3,7 @@ import type { SVGProps } from 'react';
 import type { GetApiV1CatCareCatsCatIdTimeline200ItemsItem as TimelineItem } from '@/api/generated/model';
 import { fromDayNumber, toDayNumber } from '@/lib/date';
 import { TIMELINE_TYPES, type TimelineType } from '@/lib/timeline';
-import { DOT_TYPES, PLOT, WIDTH, type Range } from './chartScale';
+import { DOT_TYPES, PLOT, tickDays, WIDTH, type Range } from './chartScale';
 
 const LINE = { top: 20, bottom: 200 };
 const DOT_ROW_TOP = 222;
@@ -54,8 +54,6 @@ interface ChartSvgProps {
   filter: TimelineType | null;
   range: Range;
   selected: string;
-  fromLabel: string;
-  toLabel: string;
   svgProps: SVGProps<SVGSVGElement>;
 }
 
@@ -64,8 +62,6 @@ export function ChartSvg({
   filter,
   range,
   selected,
-  fromLabel,
-  toLabel,
   svgProps,
 }: ChartSvgProps) {
   const m = useMessages();
@@ -110,12 +106,19 @@ export function ChartSvg({
             </g>
           );
         })}
-      <text x={PLOT.left} y="298" fontSize="10" fill="#6b7280">
-        {fromLabel.slice(5).replace('-', '/')}
-      </text>
-      <text x={PLOT.right} y="298" fontSize="10" fill="#6b7280" textAnchor="end">
-        {toLabel.slice(5).replace('-', '/')}
-      </text>
+      {tickDays(range).map((day, index, days) => (
+        <text
+          key={index}
+          data-testid="chart-tick"
+          x={PLOT.left + ((PLOT.right - PLOT.left) * index) / (days.length - 1)}
+          y="298"
+          fontSize="10"
+          fill="#6b7280"
+          textAnchor={index === 0 ? 'start' : index === days.length - 1 ? 'end' : 'middle'}
+        >
+          {fromDayNumber(day).slice(5).replace('-', '/')}
+        </text>
+      ))}
       {DOT_TYPES.map((type, row) => (
         <line
           key={type}

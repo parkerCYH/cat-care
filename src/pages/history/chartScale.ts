@@ -9,6 +9,16 @@ export interface Range {
   end: number;
 }
 
+export function tickDays({ span, end }: Range) {
+  const start = end - span;
+  return [
+    Math.floor(start),
+    Math.floor(start + span / 3),
+    Math.floor(start + (span * 2) / 3),
+    Math.ceil(end) - 1,
+  ] as const;
+}
+
 export const ratioAt = (x: number) => (x - PLOT.left) / (PLOT.right - PLOT.left);
 export const timeAt = (range: Range, ratio: number) => range.end - (1 - ratio) * range.span;
 

@@ -4,7 +4,7 @@ import { useGetApiV1CatCareCatsCatIdTimeline } from '@/api/generated/cat-care/ca
 import { fromDayNumber, toDayNumber, toTaipeiDateParam } from '@/lib/date';
 import type { TimelineType } from '@/lib/timeline';
 import { ChartSvg } from './ChartSvg';
-import { DOT_TYPES } from './chartScale';
+import { DOT_TYPES, tickDays } from './chartScale';
 import { DayRecords } from './DayRecords';
 import { Legend } from './Legend';
 import { useChartRange } from './useChartRange';
@@ -37,8 +37,7 @@ export function ChartView({ catId, filter }: { catId: string; filter: TimelineTy
     data && data.previousDate === null
       ? Math.min(toDayNumber(today) + 1, ...dated.map((entry) => entry.day))
       : -Infinity;
-  const fromLabel = fromDayNumber(Math.floor(range.end - range.span));
-  const toLabel = fromDayNumber(Math.ceil(range.end) - 1);
+  const [firstDay, , , lastDay] = tickDays(range);
 
   return (
     <div ref={syncRef(earliest)} className="flex flex-col gap-3">
@@ -57,7 +56,7 @@ export function ChartView({ catId, filter }: { catId: string; filter: TimelineTy
       </div>
 
       <p data-testid="chart-range" className="text-center text-xs tabular-nums text-gray-500">
-        {fromLabel} {m.history.rangeSeparator} {toLabel}
+        {fromDayNumber(firstDay)} {m.history.rangeSeparator} {fromDayNumber(lastDay)}
       </p>
 
       <ChartSvg
@@ -65,8 +64,6 @@ export function ChartView({ catId, filter }: { catId: string; filter: TimelineTy
         filter={filter}
         range={range}
         selected={selected}
-        fromLabel={fromLabel}
-        toLabel={toLabel}
         svgProps={svgProps}
       />
 
