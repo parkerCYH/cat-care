@@ -169,7 +169,8 @@ The APIs with fake data are sign-in state, the cat list and the timeline. Any ot
 a 501, the screen shows which one it was at the top, and nothing is forwarded to a real backend.
 
 The cats and records are the guest mode demo data (`src/guest/data.ts`), served through the guest
-adapter (`src/guest/adapter.ts`) by `mockup/fixtures.ts`.
+adapter (`src/guest/adapter.ts`) by `mockup/fixtures.ts`. The production build fails if it
+includes anything from `mockup/` or `msw`.
 
 **Adding fake data for a new page:** add a handler to `mockup/handlers.ts` (before the final
 `/api/*` one) that returns `readDemo(request.url)`; a new record format is changed in
@@ -192,5 +193,5 @@ server/    Hono app: modules (auth, cat-care, ai) and shared code
 drizzle/   database migrations
 src/       React app: pages, components, routes, generated API client
 e2e/       Playwright tests
-mockup/    request handlers and drafts for mockup mode
+mockup/    request handlers and fake data for mockup mode
 ```

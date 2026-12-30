@@ -32,6 +32,41 @@ test.describe('產品介紹首頁 (#280)', () => {
     await expect(page).toHaveURL(`${WEB_URL}/`);
   });
 
+  test('Google 登入送出中按鈕不能再按,失敗後可以再按', async ({ page }) => {
+    const gate = Promise.withResolvers<void>();
+    await page.route('**/api/v1/cat-care/auth/service', (route) => route.fulfill({ json: { reachable: true } }));
+    await page.route('**/api/v1/cat-care/auth/sign-in/social', async (route) => {
+      await gate.promise;
+      await route.fulfill({ status: 500, json: {} });
+    });
+    await page.goto('/');
+
+    await signInButton(page).click();
+    await expect(signInButton(page)).toBeDisabled();
+    gate.resolve();
+
+    await expect(page.getByRole('alert')).toBeVisible();
+    await expect(signInButton(page)).toBeEnabled();
+  });
+
+  test('從登入服務按上一頁由快取還原介紹首頁,Google 登入按鈕可以再按', async ({ page }) => {
+    await page.route('**/api/v1/cat-care/auth/service', (route) => route.fulfill({ json: { reachable: true } }));
+    await page.route('**/api/v1/cat-care/auth/sign-in/social', (route) =>
+      route.fulfill({ json: { url: '/e2e-stay-on-page' } }),
+    );
+    await page.route('**/e2e-stay-on-page', (route) => route.fulfill({ status: 204 }));
+    await page.goto('/');
+
+    const leaving = page.waitForRequest('**/e2e-stay-on-page');
+    await signInButton(page).click();
+    await leaving;
+    await expect(signInButton(page)).toBeDisabled();
+
+    await page.evaluate(() => window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true })));
+
+    await expect(signInButton(page)).toBeEnabled();
+  });
+
   test('已登入打開 / 是貓咪紀錄首頁,沒有先閃過介紹首頁', async ({ signedInPage: page }) => {
     await page.addInitScript(() => {
       new MutationObserver(() => {

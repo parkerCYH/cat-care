@@ -3,7 +3,6 @@ const zh = {
     tagline: "幾個人一起照顧貓，紀錄放在同一個地方",
     problem: "上次排便是什麼時候、體重怎麼變、什麼時候打過點滴、上次驗血結果是什麼。cat-care 讓每位照護者看到同一份歷史，回診前也翻得到。",
     tryDemo: "先試用看看",
-    signIn: "使用 Google 登入",
     aiNote: "AI 功能還在測試：驗血單拍照辨識、健康建議、聊天。",
     screenshots: "畫面範例（示範資料）",
     shots: {
@@ -19,7 +18,6 @@ const en: typeof zh = {
     tagline: "Care for your cat together, with every record in one place",
     problem: "When was the last bowel movement, how has the weight moved, when were fluids given, what did the last blood test say? cat-care gives every caregiver the same history to look back on before a vet visit.",
     tryDemo: "Try the demo",
-    signIn: "Sign in with Google",
     aiNote: "AI features are still in testing: bloodwork photo recognition, health advice and chat.",
     screenshots: "Screenshots (sample data)",
     shots: {

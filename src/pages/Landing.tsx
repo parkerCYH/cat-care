@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useMountEffect } from '@/hooks/useMountEffect';
 import { useChooseLanguage, useLanguage, useMessages } from '@/i18n/language';
 import { GUEST_BASE_PATH } from '@/lib/guestMode';
 import { startGoogleSignIn } from '@/lib/session';
@@ -39,7 +40,25 @@ function LanguageToggle() {
 
 function EntryButtons() {
   const messages = useMessages();
+  const [pending, setPending] = useState(false);
   const [failed, setFailed] = useState(false);
+
+  useMountEffect(() => {
+    const releaseAfterBackForwardRestore = (event: PageTransitionEvent) => {
+      if (event.persisted) setPending(false);
+    };
+    window.addEventListener('pageshow', releaseAfterBackForwardRestore);
+    return () => window.removeEventListener('pageshow', releaseAfterBackForwardRestore);
+  });
+
+  const signIn = () => {
+    setPending(true);
+    setFailed(false);
+    startGoogleSignIn().catch(() => {
+      setPending(false);
+      setFailed(true);
+    });
+  };
 
   return (
     <div className="flex flex-col gap-2">
@@ -53,13 +72,11 @@ function EntryButtons() {
       </a>
       <button
         type="button"
-        onClick={() => {
-          setFailed(false);
-          startGoogleSignIn().catch(() => setFailed(true));
-        }}
-        className="rounded-full border border-gray-300 bg-white px-5 py-3 text-sm font-medium text-gray-900"
+        disabled={pending}
+        onClick={signIn}
+        className="rounded-full border border-gray-300 bg-white px-5 py-3 text-sm font-medium text-gray-900 disabled:opacity-50"
       >
-        {messages.landing.signIn}
+        {messages.login.googleSignIn}
       </button>
     </div>
   );
