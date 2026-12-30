@@ -157,3 +157,36 @@ test("嘔吐:新增、編輯、刪除失敗時顯示錯誤並留在原頁", asyn
     expect(await screen.findByText(common.deleteFailed)).toBeTruthy();
     expect(pathname()).toBe(`/vomit/${record.id}`);
 });
+
+test("嘔吐編輯:帶入其他型態的說明與備註,改選別的型態後說明欄消失", async () => {
+    serveRecords([{ ...record, vomitType: "other", vomitTypeOther: "草團", notes: "原備註" }]);
+    const { actor } = await openPage(`/vomit/${record.id}/edit`);
+
+    const other = (await screen.findByPlaceholderText(vomit.otherPlaceholder)) as HTMLInputElement;
+    expect(other.value).toBe("草團");
+    expect((document.querySelector("textarea") as HTMLTextAreaElement).value).toBe("原備註");
+    await actor.selectOptions(screen.getByLabelText(vomit.type), "hairball");
+    expect(screen.queryByPlaceholderText(vomit.otherPlaceholder)).toBeNull();
+});
+
+test("嘔吐詳情:刪除要先確認,按取消後關閉且不送出刪除", async () => {
+    serveRecords([record]);
+    let deletes = 0;
+    server.use(
+        http.delete(`${catPath}/vomit-records/${record.id}`, () => {
+            deletes += 1;
+            return new HttpResponse(null, { status: 204 });
+        }),
+    );
+    const { actor, pathname } = await openPage(`/vomit/${record.id}`);
+
+    await actor.click(await screen.findByRole("button", { name: common.delete }));
+    const dialog = screen.getByRole("dialog");
+    expect(within(dialog).getByText("刪除這筆嘔吐紀錄?")).toBeTruthy();
+    expect(pathname()).toBe(`/vomit/${record.id}`);
+    await actor.click(within(dialog).getByRole("button", { name: "取消" }));
+
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(screen.getByText(record.notes)).toBeTruthy();
+    expect(deletes).toBe(0);
+});

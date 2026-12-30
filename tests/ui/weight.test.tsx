@@ -5,7 +5,7 @@ import { afterEach, beforeEach, expect, test } from "vitest";
 import { messages } from "@/i18n/messages";
 import { useChooseLanguage } from "@/i18n/language";
 import { router } from "@/routes/router";
-import { catPath, failing, user as player } from "./api";
+import { cat, catPath, failing, user as player } from "./api";
 import { openPage } from "./render";
 import { server } from "./setup";
 
@@ -194,4 +194,30 @@ test("別人建立的體重紀錄沒有編輯刪除按鈕,直接開編輯網址�
 
     await act(() => router.navigate(`/weight/${record.id}/edit`));
     await waitFor(() => expect(pathname()).toBe(`/weight/${record.id}`));
+});
+
+test("切換貓咪後,體重紀錄頁換成那隻貓的紀錄", async () => {
+    const second = { id: "cat-2", name: "Momo", archivedAt: null };
+    const timeline = (id: string, weightGrams: number) =>
+        http.get(`*/api/v1/cat-care/cats/${id}/timeline`, () =>
+            HttpResponse.json({
+                items: [{ id: `w-${id}`, type: "weight", occurredAt: record.measuredAt, weightGrams, method: null }],
+                previousDate: null,
+            }),
+        );
+    server.use(
+        http.get("*/api/v1/cat-care/cats", () => HttpResponse.json([cat, second])),
+        timeline(cat.id, 4100),
+        timeline(second.id, 5200),
+    );
+    const { actor } = await openPage("/history?type=weight");
+    const switcher = await screen.findByLabelText(messages.zh.layout.switchCat);
+
+    await actor.selectOptions(switcher, cat.id);
+    expect(await screen.findByText(/4\.1/)).toBeTruthy();
+    expect(screen.queryByText(/5\.2/)).toBeNull();
+
+    await actor.selectOptions(switcher, second.id);
+    expect(await screen.findByText(/5\.2/)).toBeTruthy();
+    expect(screen.queryByText(/4\.1/)).toBeNull();
 });

@@ -3,24 +3,7 @@ import { test, expect } from './support/fixtures';
 import { createCat, createWeight } from './support/api';
 import { openBuiltApp } from './support/built-app';
 
-test.describe('登入後:切換貓咪與體重', () => {
-  test('切換貓咪後,體重紀錄頁換成那隻貓的紀錄', async ({ signedInPage: page, session }) => {
-    const tag = randomUUID().slice(0, 8);
-    const first = await createCat(session, `切換甲-${tag}`);
-    const second = await createCat(session, `切換乙-${tag}`);
-    await createWeight(session, first.id, 4100, `甲的備註-${tag}`);
-    await createWeight(session, second.id, 5200, `乙的備註-${tag}`);
-
-    await page.goto('/history?type=weight');
-    await page.getByLabel('切換貓咪').selectOption({ label: first.name });
-    await expect(page.getByText('4.1')).toBeVisible();
-    await expect(page.getByText('5.2')).toHaveCount(0);
-
-    await page.getByLabel('切換貓咪').selectOption({ label: second.name });
-    await expect(page.getByText('5.2')).toBeVisible();
-    await expect(page.getByText('4.1')).toHaveCount(0);
-  });
-
+test.describe('登入後:體重', () => {
   test('體重新增存檔後出現在表格', async ({ signedInPage: page, session }) => {
     const tag = randomUUID().slice(0, 8);
     await createCat(session, `體重新增-${tag}`);
