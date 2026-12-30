@@ -2,9 +2,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useNavigate } from 'react-router-dom';
-import { useQueryClient } from '@tanstack/react-query';
 import {
-  getGetApiV1CatCareCatsCatIdTimelineQueryKey,
   useGetApiV1CatCareCats,
   usePostApiV1CatCareCatsCatIdWeightRecords,
 } from '@/api/generated/cat-care/cat-care';
@@ -54,15 +52,9 @@ export function WeightNew() {
 
   const { pendingLeave, confirmLeave, cancelLeave } = useConfirmBackNavigation();
 
-  const queryClient = useQueryClient();
   const mutation = usePostApiV1CatCareCatsCatIdWeightRecords({
     mutation: {
-      onSuccess: async (_data, variables) => {
-        const queryKey = getGetApiV1CatCareCatsCatIdTimelineQueryKey(variables.catId);
-        await queryClient.cancelQueries({ queryKey });
-        await queryClient.invalidateQueries({ queryKey });
-        navigate('/', { replace: true });
-      },
+      onSuccess: () => navigate('/', { replace: true }),
     },
   });
 
