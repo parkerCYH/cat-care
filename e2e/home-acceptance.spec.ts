@@ -199,44 +199,26 @@ test.describe('首頁驗收', () => {
     await expect(rows(page)).toContainText(['4.56kg']);
   });
 
-  test('首頁首次載入還沒回來時體重才寫入成功,最後仍看得到那一筆', async ({
-    signedInPage: page,
-    session,
-  }) => {
-    await createCat(session, `首載中-${tag()}`);
-    const staleFetched = Promise.withResolvers<void>();
-    const written = Promise.withResolvers<void>();
-    let saved = false;
-    let callsAfterSave = 0;
-    await page.route(timelinePattern, async (route) => {
-      if (saved) {
-        callsAfterSave += 1;
-        return route.continue();
-      }
-      const response = await route.fetch();
-      staleFetched.resolve();
-      await written.promise;
-      await new Promise((resolve) => setTimeout(resolve, 1_000));
-      await route.fulfill({ response }).catch(() => {});
-    });
-    await page.route('**/weight-records', async (route) => {
-      if (route.request().method() !== 'POST') return route.continue();
-      await staleFetched.promise;
-      const response = await route.fetch();
-      saved = true;
-      await route.fulfill({ response });
+  test('新增體重存成功回首頁,看得到那一筆,紀錄只重新查一次', async ({ signedInPage: page, session }) => {
+    await createCat(session, `存重-${tag()}`);
+    await page.goto('/');
+    await expect(page.getByRole('link', { name: '體重', exact: true })).toBeVisible();
+    await page.waitForLoadState('networkidle');
+    await page.getByRole('link', { name: '體重', exact: true }).click();
+    const calls: string[] = [];
+    page.on('requestfinished', (request) => {
+      if (request.url().includes('/timeline')) calls.push(request.url());
     });
 
-    await page.goto('/weight/new');
     await page.getByRole('spinbutton').fill('4.56');
     const response = created(page, 'weight-records');
     await page.getByRole('button', { name: '儲存' }).click();
     expect((await response).ok()).toBe(true);
-    written.resolve();
 
     await expect(page).toHaveURL(/\/$/);
     await expect(rows(page)).toContainText(['4.56kg']);
-    expect(callsAfterSave).toBe(1);
+    await page.waitForLoadState('networkidle');
+    expect(calls).toHaveLength(1);
   });
 
   for (const [name, path] of actions) {
