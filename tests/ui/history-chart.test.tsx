@@ -2,6 +2,7 @@ import { screen } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { messages } from "@/i18n/messages";
+import { PLOT, tickDays } from "@/pages/history/chartScale";
 import { cat, catPath } from "./api";
 import { openPage } from "./render";
 import { server } from "./setup";
@@ -35,4 +36,32 @@ test("線圖 3 種期間各標 4 個日期,頭尾等於期間文字的起訖日"
         );
         expect(screen.getAllByTestId("chart-tick").map((tick) => tick.textContent)).toEqual(dates);
     }
+});
+
+test("線圖 4 個日期在圖下方等距,頭尾靠邊、中間置中", async () => {
+    const { actor } = await openPage(`/history?view=chart&catId=${cat.id}`);
+    await screen.findByTestId("chart-range");
+
+    const step = (PLOT.right - PLOT.left) / 3;
+    for (const name of [history.oneMonth, history.threeMonths, history.oneYear]) {
+        await actor.click(screen.getByRole("button", { name }));
+        const ticks = screen.getAllByTestId("chart-tick");
+        expect(ticks.map((tick) => Number(tick.getAttribute("x")))).toEqual([
+            PLOT.left,
+            PLOT.left + step,
+            PLOT.left + step * 2,
+            PLOT.right,
+        ]);
+        expect(ticks.map((tick) => tick.getAttribute("text-anchor"))).toEqual([
+            "start",
+            "middle",
+            "middle",
+            "end",
+        ]);
+    }
+});
+
+test("期間停在半天位置時,中間兩個日期仍落在三分之一、三分之二處", () => {
+    expect(tickDays({ span: 30, end: 100.5 })).toEqual([70, 80, 90, 100]);
+    expect(tickDays({ span: 90, end: 200.25 })).toEqual([110, 140, 170, 200]);
 });
