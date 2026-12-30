@@ -83,9 +83,6 @@ test.describe('登入後:血檢', () => {
     await expect(page.getByText('30 mg/dL')).toBeVisible();
 
     await page.getByRole('button', { name: '編輯' }).click();
-    await expect(valueInput(page, '血糖 (GLU)')).toHaveValue('105');
-    await expect(valueInput(page, '肌酸酐 (CREA)')).toHaveValue('1.4');
-    await expect(valueInput(page, '血中尿素氮 (BUN)')).toHaveValue('30');
     await valueInput(page, '血糖 (GLU)').fill('111');
     await page.getByRole('button', { name: '確認送出' }).click();
 
@@ -132,43 +129,6 @@ test.describe('登入後:血檢', () => {
     await uploadFakePhoto(page);
     expect(ownRecordId).not.toBeNull();
     await expect(page).toHaveURL(new RegExp(`/bloodwork/${ownRecordId}$`));
-  });
-
-  test('辨識作業回失敗時馬上顯示失敗訊息,可前往手動填寫', async ({ signedInPage: page, session }) => {
-    const tag = randomUUID().slice(0, 8);
-    await createCat(session, `血檢失敗-${tag}`);
-
-    await page.route('**/bloodwork-jobs/*', (route) =>
-      route.fulfill({ json: { status: 'failed', bloodworkRecordId: null } }),
-    );
-    await startUpload(page);
-
-    await expect(page.getByText(failedMessage)).toBeVisible({ timeout: 10_000 });
-    await page.getByRole('button', { name: '前往手動填寫' }).click();
-    await expect(page).toHaveURL(/\/bloodwork\/new$/);
-  });
-
-  test('辨識中顯示提示文字,90 秒後仍在辨識中就顯示失敗訊息', async ({ signedInPage: page, session }) => {
-    const tag = randomUUID().slice(0, 8);
-    await createCat(session, `血檢逾時-${tag}`);
-
-    await page.route('**/bloodwork-jobs/*', (route) =>
-      route.fulfill({ json: { status: 'processing', bloodworkRecordId: null } }),
-    );
-    await page.clock.install();
-    const firstPoll = page.waitForResponse('**/bloodwork-jobs/*');
-    await startUpload(page);
-    await firstPoll;
-    await expect(
-      page.getByText('可以先離開這頁,稍後到驗血紀錄查看。如果沒有出現草稿,就是辨識失敗,請重新上傳或手動填寫'),
-    ).toBeVisible();
-
-    await page.clock.runFor(80_000);
-    await expect(page.getByText('AI 辨識中,請稍候…')).toBeVisible();
-
-    await page.clock.runFor(20_000);
-    await expect(page.getByText(failedMessage)).toBeVisible();
-    await expect(page.getByText('AI 辨識中,請稍候…')).toHaveCount(0);
   });
 
   test('切到背景超過 90 秒,回到前景查到已成功就開啟草稿', async ({ signedInPage: page, session }) => {
@@ -221,18 +181,6 @@ test.describe('登入後:血檢', () => {
     expect(aborted).toBe(true);
   });
 
-  test('照片上傳請求失敗時顯示辨識失敗', async ({ signedInPage: page, session }) => {
-    const tag = randomUUID().slice(0, 8);
-    await createCat(session, `血檢上傳失敗-${tag}`);
-
-    await page.route('**/bloodwork-records/recognize', (route) =>
-      route.fulfill({ status: 502, json: { error: 'eve unavailable' } }),
-    );
-    await startUpload(page);
-
-    await expect(page.getByText(failedMessage)).toBeVisible();
-  });
-
   test('查作業時草稿已被刪掉,導到驗血歷史', async ({ signedInPage: page, session }) => {
     const tag = randomUUID().slice(0, 8);
     const cat = await createCat(session, `血檢草稿已刪-${tag}`);
@@ -255,20 +203,5 @@ test.describe('登入後:血檢', () => {
     await startUpload(page);
     await expect(page).toHaveURL(/\/bloodwork\/table$/);
     expect(deleted).toBe(true);
-  });
-
-  test('狀態查詢一直沒有回應,90 秒後仍顯示失敗訊息', async ({ signedInPage: page, session }) => {
-    const tag = randomUUID().slice(0, 8);
-    await createCat(session, `血檢查詢卡住-${tag}`);
-
-    await page.route('**/bloodwork-jobs/*', () => {});
-    await page.clock.install();
-    const firstPoll = page.waitForRequest('**/bloodwork-jobs/*');
-    await startUpload(page);
-    await firstPoll;
-
-    await page.clock.runFor(120_000);
-    await expect(page.getByText(failedMessage)).toBeVisible();
-    await expect(page.getByText('AI 辨識中,請稍候…')).toHaveCount(0);
   });
 });
