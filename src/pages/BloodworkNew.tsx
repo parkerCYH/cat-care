@@ -10,7 +10,8 @@ import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { useConfirmBackNavigation } from '@/hooks/useConfirmBackNavigation';
 import { useCurrentCat } from '@/hooks/useCurrentCat';
 import { BIOCHEM_FIELDS, CBC_FIELDS, type BloodworkField } from '@/lib/bloodwork';
-import { isFutureDateTimeLocal } from '@/lib/date';
+import { dateTimeLocalSchema } from '@/lib/date';
+import type { BloodError } from '@/i18n/messages/blood';
 
 // 空字串代表「這欄沒填」,轉成 undefined 讓後面的 z.coerce.number() 只需要處理「有填」的情況
 // (票 19:34 欄位皆選填,z.coerce.number() 直接套用空字串會被強制轉成 0,不是我們要的語意)。
@@ -24,7 +25,7 @@ const optionalNumberInput = z.preprocess(
 // 與 recordedAt(表單這裡用 datetime-local 原始字串,送出時才轉 ISO,比照 FluidInjectionNew 的作法),
 // 不手動另外重打一份 34 欄位清單。
 const formSchema = postApiV1CatCareCatsCatIdBloodworkRecordsBody.extend({
-  recordedAt: z.string().min(1, 'timeRequired').refine((value) => !isFutureDateTimeLocal(value), 'timeInFuture'),
+  recordedAt: dateTimeLocalSchema('timeRequired'),
   ...Object.fromEntries([...BIOCHEM_FIELDS, ...CBC_FIELDS].map((field) => [field.key, optionalNumberInput])),
 });
 
@@ -85,7 +86,7 @@ export function BloodworkNew() {
             {...register('recordedAt')}
             className="rounded-lg border border-gray-300 px-3 py-2.5 text-base"
           />
-          {errors.recordedAt && <p className="text-sm text-red-600">{errors.recordedAt.message === 'timeInFuture' ? m.blood.timeInFuture : m.blood.timeRequired}</p>}
+          {errors.recordedAt && <p className="text-sm text-red-600">{m.blood.errors[errors.recordedAt.message as BloodError]}</p>}
         </label>
 
         <FieldSection

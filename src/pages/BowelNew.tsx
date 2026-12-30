@@ -69,7 +69,7 @@ export function BowelNew() {
             }}
             className="rounded-lg border border-gray-300 px-3 py-2.5 text-base"
           />
-          {isTimeInFuture && <p className="text-sm text-red-600">{bowel.timeInFuture}</p>}
+          {isTimeInFuture && <p className="text-sm text-red-600">{bowel.errors.timeInFuture}</p>}
         </label>
 
         <div className="flex flex-col gap-1.5">

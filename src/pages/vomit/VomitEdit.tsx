@@ -16,11 +16,11 @@ import { useCurrentCat } from '@/hooks/useCurrentCat';
 import { useCurrentUserId } from '@/lib/currentUser';
 import { RetryButton } from '@/components/RetryState/RetryButton';
 import { VOMIT_TYPE_OPTIONS } from '@/lib/vomit';
-import { fromDateTimeLocalValue, toDateTimeLocalValue, isFutureDateTimeLocal } from '@/lib/date';
+import { fromDateTimeLocalValue, toDateTimeLocalValue, dateTimeLocalSchema } from '@/lib/date';
 
 const formSchema = z
   .object({
-    recordedAt: z.string().min(1, 'timeRequired' satisfies VomitError).refine((value) => !isFutureDateTimeLocal(value), 'timeInFuture' satisfies VomitError),
+    recordedAt: dateTimeLocalSchema('timeRequired'),
     vomitType: z.nativeEnum(PostApiV1CatCareCatsCatIdVomitRecordsBodyVomitType, {
       errorMap: () => ({ message: 'typeRequired' satisfies VomitError }),
     }),

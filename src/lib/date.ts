@@ -1,3 +1,4 @@
+import { z } from 'zod';
 import { getMessages } from '@/i18n/language';
 
 /** Format a Date as a local `YYYY-MM-DD` string (backend `from`/`to` query params are date-only). */
@@ -75,6 +76,13 @@ export function fromDateTimeLocalValue(value: string): string {
 
 export function isFutureDateTimeLocal(value: string): boolean {
   return new Date(value).getTime() > Date.now();
+}
+
+export function dateTimeLocalSchema(requiredKey: 'timeRequired' | 'measuredAtRequired') {
+  return z
+    .string()
+    .min(1, requiredKey)
+    .refine((value) => !isFutureDateTimeLocal(value), 'timeInFuture');
 }
 
 const DAY_MS = 86_400_000;

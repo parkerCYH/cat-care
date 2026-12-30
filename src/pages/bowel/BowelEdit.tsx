@@ -14,7 +14,8 @@ import { useCurrentUserId } from '@/lib/currentUser';
 import { useMessages } from '@/i18n/language';
 import { RetryButton } from '@/components/RetryState/RetryButton';
 import { STOOL_TYPE_OPTIONS } from '@/lib/stoolType';
-import { fromDateTimeLocalValue, toDateTimeLocalValue, isFutureDateTimeLocal } from '@/lib/date';
+import { fromDateTimeLocalValue, toDateTimeLocalValue, dateTimeLocalSchema } from '@/lib/date';
+import type { BowelError } from '@/i18n/messages/bowel';
 
 // The generated body schema validates `recordedAt` as a strict `.datetime()` ISO string
 // (with a Z offset), but the form binds it to a native `datetime-local` input whose value
@@ -22,7 +23,7 @@ import { fromDateTimeLocalValue, toDateTimeLocalValue, isFutureDateTimeLocal } f
 // submit handler converts to a real ISO string before it hits the generated PATCH body type.
 const formSchema = patchApiV1CatCareCatsCatIdBowelMovementsIdBody
   .omit({ recordedAt: true })
-  .extend({ recordedAt: zod.string().min(1, 'timeRequired').refine((value) => !isFutureDateTimeLocal(value), 'timeInFuture') });
+  .extend({ recordedAt: dateTimeLocalSchema('timeRequired') });
 
 type FormValues = zod.infer<typeof formSchema>;
 
@@ -135,7 +136,7 @@ export function BowelEdit() {
           {...register('recordedAt')}
           className="rounded-lg border border-gray-200 px-3 py-2 text-sm"
         />
-        {errors.recordedAt && <p className="text-sm text-red-600">{errors.recordedAt.message === 'timeInFuture' ? bowel.timeInFuture : bowel.timeRequired}</p>}
+        {errors.recordedAt && <p className="text-sm text-red-600">{bowel.errors[errors.recordedAt.message as BowelError]}</p>}
       </div>
 
       <div className="flex flex-col gap-1">

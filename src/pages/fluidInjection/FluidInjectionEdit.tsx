@@ -15,11 +15,11 @@ import { useCurrentCat } from '@/hooks/useCurrentCat';
 import { useCurrentUserId } from '@/lib/currentUser';
 import { RetryButton } from '@/components/RetryState/RetryButton';
 import { FLUID_TYPE_OPTIONS, SITE_OPTIONS } from '@/lib/fluidInjection';
-import { fromDateTimeLocalValue, toDateTimeLocalValue, isFutureDateTimeLocal } from '@/lib/date';
+import { fromDateTimeLocalValue, toDateTimeLocalValue, dateTimeLocalSchema } from '@/lib/date';
 
 const formSchema = z
   .object({
-    injectedAt: z.string().min(1, 'timeRequired' satisfies FluidError).refine((value) => !isFutureDateTimeLocal(value), 'timeInFuture' satisfies FluidError),
+    injectedAt: dateTimeLocalSchema('timeRequired'),
     site: z.enum(SITE_OPTIONS as [string, ...string[]], {
       errorMap: () => ({ message: 'siteRequired' satisfies FluidError }),
     }),

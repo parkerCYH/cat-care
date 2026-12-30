@@ -14,12 +14,13 @@ import { useCurrentCat } from '@/hooks/useCurrentCat';
 import { useMessages } from '@/i18n/language';
 import { BIOCHEM_FIELDS, BLOODWORK_FIELDS, CBC_FIELDS } from '@/lib/bloodwork';
 import { useCurrentUserId } from '@/lib/currentUser';
-import { fromDateTimeLocalValue, toDateTimeLocalValue, isFutureDateTimeLocal } from '@/lib/date';
+import { fromDateTimeLocalValue, toDateTimeLocalValue, dateTimeLocalSchema } from '@/lib/date';
 import { FieldGroup } from '@/pages/bloodwork/BloodworkFieldGroup';
 import { bloodworkValuesSchema, type BloodworkValues } from '@/pages/bloodwork/bloodworkForm';
+import type { BloodError } from '@/i18n/messages/blood';
 
 const editFormSchema = bloodworkValuesSchema.extend({
-  recordedAt: z.string().min(1, 'timeRequired').refine((value) => !isFutureDateTimeLocal(value), 'timeInFuture'),
+  recordedAt: dateTimeLocalSchema('timeRequired'),
 });
 
 type EditFormValues = z.infer<typeof editFormSchema>;
@@ -118,7 +119,7 @@ export function BloodworkEdit() {
           {...register('recordedAt')}
           className="min-h-[44px] rounded-lg border border-gray-300 px-3 text-base"
         />
-        {errors.recordedAt && <p className="text-sm text-red-600">{errors.recordedAt.message === 'timeInFuture' ? m.blood.timeInFuture : m.blood.timeRequired}</p>}
+        {errors.recordedAt && <p className="text-sm text-red-600">{m.blood.errors[errors.recordedAt.message as BloodError]}</p>}
       </div>
 
       <FieldGroup

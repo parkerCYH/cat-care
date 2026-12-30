@@ -120,7 +120,7 @@ describe.each(forms)("$name", (form) => {
         setTime(tomorrow);
         await actor.click(saveButton());
 
-        expect(await screen.findByText(bowel.timeInFuture)).toBeTruthy();
+        expect(await screen.findByText(bowel.errors.timeInFuture)).toBeTruthy();
         expect(pathname()).toBe(form.path);
         expect(timeInput().value).toBe(tomorrow);
         expect(formContent()).toEqual(filled);
@@ -160,7 +160,7 @@ test("英文介面顯示英文的未來時間錯誤訊息", async () => {
     const { actor } = await openForm(forms[0]!);
     const { result } = renderHook(() => useChooseLanguage());
     act(() => result.current("en"));
-    expect(messages.en.bowel.timeInFuture).toBe("Time cannot be later than now");
+    expect(messages.en.bowel.errors.timeInFuture).toBe("Time cannot be later than now");
 
     setTime("2999-01-01T00:00");
     await actor.click(screen.getByRole("button", { name: messages.en.common.save }));

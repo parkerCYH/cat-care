@@ -20,7 +20,7 @@ import {
 } from './weightShared';
 import { useCurrentCat } from '@/hooks/useCurrentCat';
 import { useCurrentUserId } from '@/lib/currentUser';
-import { isFutureDateTimeLocal } from '@/lib/date';
+import { dateTimeLocalSchema } from '@/lib/date';
 
 /**
  * Form-level schema mirrors the generated PATCH body (src/api/generated-zod/cat-care/cat-care.ts
@@ -30,7 +30,7 @@ import { isFutureDateTimeLocal } from '@/lib/date';
  * the kg value is converted back to whole grams right before the PATCH call.
  */
 const editSchema = z.object({
-  measuredAt: z.string().min(1, 'measuredAtRequired' satisfies WeightError).refine((value) => !isFutureDateTimeLocal(value), 'timeInFuture' satisfies WeightError),
+  measuredAt: dateTimeLocalSchema('measuredAtRequired'),
   weightKg: z.coerce
     .number()
     .gt(patchApiV1CatCareCatsCatIdWeightRecordsIdBodyWeightGramsMin / 1000, 'weightPositive' satisfies WeightError)
