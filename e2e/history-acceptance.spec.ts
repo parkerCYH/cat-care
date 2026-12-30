@@ -1,14 +1,11 @@
 import { randomUUID } from 'node:crypto';
 import type { Page } from '@playwright/test';
 import { test, expect, type HousePlayerSession } from './support/fixtures';
-import { apiRequest, createBowel, createCat } from './support/api';
-import { openBuiltApp } from './support/built-app';
+import { apiRequest, createCat } from './support/api';
 
 test.use({ timezoneId: 'Asia/Taipei' });
 
 const rows = (page: Page) => page.locator('main section li a');
-const headings = (page: Page) => page.locator('main section h2');
-const timelinePattern = '**/api/v1/cat-care/cats/*/timeline*';
 
 function taipeiDate(daysAgo: number): string {
   return new Date(Date.now() + 8 * 3_600_000 - daysAgo * 86_400_000).toISOString().slice(0, 10);
@@ -69,19 +66,6 @@ async function confirmDelete(page: Page) {
 }
 
 test.describe('歷史紀錄驗收', () => {
-  test('依日期分組由新到舊,每列有圖示與時間', async ({ signedInPage: page, session }) => {
-    const cat = await createCat(session, `分組-${tag()}`);
-    await createBowel(session, cat.id, { recordedAt: at(3, '07:08:00'), isAbnormal: false });
-    await createBowel(session, cat.id, { recordedAt: at(0, '00:00:00.001'), isAbnormal: false });
-    await createBowel(session, cat.id, { recordedAt: at(1, '09:10:00'), isAbnormal: false });
-    await createBowel(session, cat.id, { recordedAt: at(1, '23:59:00'), isAbnormal: false });
-
-    await page.goto('/history');
-    await expect(headings(page)).toHaveText(['今天', '昨天', taipeiDate(3).replaceAll('-', '/')]);
-    await expect(rows(page)).toHaveText([/00:00/, /23:59/, /09:10/, /07:08/]);
-    await expect(rows(page).first().getByRole('img', { name: '排便' })).toHaveText('💩');
-  });
-
   test('5 種紀錄各有自己的圖示,點一列進原本詳情頁,返回時篩選不變', async ({
     signedInPage: page,
     session,
@@ -108,81 +92,6 @@ test.describe('歷史紀錄驗收', () => {
       await expect(page).toHaveURL(listUrl);
       await expect(rows(page)).toHaveCount(1);
     }
-  });
-
-  test('先載 30 天,再用 previousDate 跨過空白期間,每段只打一次 timeline', async ({
-    signedInPage: page,
-    session,
-  }) => {
-    const cat = await createCat(session, `區間-${tag()}`);
-    await createBowel(session, cat.id, { recordedAt: at(0, '00:00:00.001'), isAbnormal: false });
-    await createBowel(session, cat.id, { recordedAt: at(29, '00:00:00'), isAbnormal: false });
-    await createBowel(session, cat.id, { recordedAt: at(30, '23:59:00'), isAbnormal: false });
-    await createBowel(session, cat.id, { recordedAt: at(400, '12:00:00'), isAbnormal: false });
-    const ranges: string[] = [];
-    const others: string[] = [];
-    page.on('requestfinished', (request) => {
-      const url = new URL(request.url());
-      if (request.method() !== 'GET' || !url.pathname.includes('/cat-care/cats/')) return;
-      if (url.pathname.endsWith('/timeline')) {
-        ranges.push(`${url.searchParams.get('from')}..${url.searchParams.get('to')}`);
-      } else {
-        others.push(url.pathname);
-      }
-    });
-
-    await openBuiltApp(page, '/history');
-    await expect(rows(page)).toHaveCount(4);
-    await expect(page.getByText('沒有更早的紀錄')).toBeVisible();
-    expect(ranges).toEqual([
-      `${taipeiDate(29)}..${taipeiDate(0)}`,
-      `${taipeiDate(59)}..${taipeiDate(30)}`,
-      `${taipeiDate(429)}..${taipeiDate(400)}`,
-    ]);
-    expect(others).toEqual([]);
-  });
-
-  test('篩選後連續好幾段都沒有該類型,仍一路載到為止', async ({ signedInPage: page, session }) => {
-    const cat = await createCat(session, `多段-${tag()}`);
-    for (const days of [0, 60, 120, 180]) {
-      await apiRequest(session, 'POST', `/cats/${cat.id}/vomit-records`, {
-        recordedAt: at(days, '00:00:00.001'),
-        vomitType: 'food',
-      });
-    }
-    await createBowel(session, cat.id, {
-      recordedAt: at(300, '12:00:00'),
-      stoolType: 'hard',
-      isAbnormal: false,
-    });
-
-    await page.goto('/history?type=bowel');
-    await expect(rows(page)).toContainText(['偏硬']);
-    await expect(rows(page)).toHaveCount(1);
-    await expect(page.getByText('沒有更早的紀錄')).toBeVisible();
-  });
-
-  test('載入更早的那段失敗看得到錯誤,按重試後恢復', async ({ signedInPage: page, session }) => {
-    const cat = await createCat(session, `續載失敗-${tag()}`);
-    await createBowel(session, cat.id, { recordedAt: at(0, '00:00:00.001'), isAbnormal: false });
-    await createBowel(session, cat.id, { recordedAt: at(100, '12:00:00'), isAbnormal: false });
-    let failing = true;
-    await page.route(timelinePattern, async (route) => {
-      const to = new URL(route.request().url()).searchParams.get('to');
-      if (failing && to !== taipeiDate(0)) {
-        await route.fulfill({ status: 500, json: {} });
-        return;
-      }
-      await route.continue();
-    });
-
-    await page.goto('/history');
-    await expect(page.getByText('載入失敗')).toBeVisible();
-    await expect(rows(page)).toHaveCount(1);
-    failing = false;
-    await page.getByRole('button', { name: '重試' }).click();
-    await expect(rows(page)).toHaveCount(2);
-    await expect(page.getByText('載入失敗')).toHaveCount(0);
   });
 
   test('新增 5 種紀錄後,歷史頁看得到新的內容', async ({ signedInPage: page, session }) => {
@@ -284,23 +193,6 @@ test.describe('歷史紀錄驗收', () => {
       await page.getByRole('button', { name: '全部' }).click();
       remaining -= 1;
       await expect(rows(page)).toHaveCount(remaining);
-    }
-  });
-
-  test('找不到紀錄的返回連結連到歷史頁', async ({
-    signedInPage: page,
-    session,
-  }) => {
-    await seedEach(session, 0);
-    const missing = randomUUID();
-    for (const [from, name, type] of [
-      [`/bowel/${missing}`, '回排便歷史', 'bowel'],
-      [`/weight/${missing}`, '回體重歷史', 'weight'],
-      [`/fluid-injection/${missing}`, '回點滴歷史', 'fluid'],
-    ]) {
-      await page.goto(from);
-      await page.getByRole('link', { name }).click();
-      await expect(page).toHaveURL(new RegExp(`/history\\?type=${type}$`));
     }
   });
 

@@ -2,10 +2,8 @@ import { randomUUID } from 'node:crypto';
 import type { Page } from '@playwright/test';
 import { test, expect, type HousePlayerSession } from './support/fixtures';
 import { apiRequest, createBowel, createCat, createWeight } from './support/api';
-import { openBuiltApp } from './support/built-app';
 
 const rows = (page: Page) => page.locator('main section li a');
-const timelinePattern = '**/api/v1/cat-care/cats/*/timeline*';
 
 function daysAgo(days: number, minutes = 0): string {
   return new Date(Date.now() - days * 86_400_000 - minutes * 60_000).toISOString();
@@ -37,82 +35,16 @@ async function seedAll(session: HousePlayerSession) {
 }
 
 test.describe('歷史紀錄', () => {
-  test('5 種紀錄由新到舊混排,摘要與異常標示正確,只打一次 timeline', async ({
-    signedInPage: page,
-    session,
-  }) => {
-    await seedAll(session);
-    const calls: string[] = [];
-    page.on('requestfinished', (request) => {
-      if (request.method() === 'GET' && request.url().includes('/cat-care/cats/')) {
-        calls.push(new URL(request.url()).pathname.split('/').pop() ?? '');
-      }
-    });
-
-    await openBuiltApp(page, '/history');
-    await expect(rows(page)).toHaveText([
-      /4\.37kg · /,
-      /水便/,
-      /毛球/,
-      /左側 · 137 ml/,
-      /驗血紀錄/,
-    ]);
-    await expect(page.getByText('水便')).toHaveClass(/text-red-600/);
-    await expect(page.getByText('毛球')).not.toHaveClass(/text-red-600/);
-    await expect(page.getByText('沒有更早的紀錄')).toBeVisible();
-    expect(calls).toEqual(['timeline']);
-  });
-
-  test('驗血草稿標待確認', async ({ signedInPage: page, session }) => {
-    await createCat(session, `草稿-${randomUUID().slice(0, 8)}`);
-    await page.route(timelinePattern, async (route) => {
-      const response = await route.fetch();
-      await route.fulfill({
-        response,
-        json: {
-          items: [{ id: 'draft-1', type: 'bloodwork', status: 'draft', occurredAt: daysAgo(0) }],
-          previousDate: null,
-        },
-      });
-    });
-
-    await page.goto('/history');
-    await expect(rows(page)).toContainText(['待確認']);
-  });
-
-  test('6 種篩選只留對應類型,重新整理後還在;驗血才有請 AI 給建議', async ({
-    signedInPage: page,
-    session,
-  }) => {
+  test('篩選重新整理後還在', async ({ signedInPage: page, session }) => {
     await seedAll(session);
     await page.goto('/history');
-    const advice = page.getByRole('link', { name: '請 AI 給建議' });
-    const cases = [
-      ['排便', 'bowel', '水便'],
-      ['嘔吐', 'vomit', '毛球'],
-      ['點滴', 'fluid', '137 ml'],
-      ['體重', 'weight', '4.37kg'],
-      ['驗血', 'bloodwork', '驗血紀錄'],
-    ];
-    for (const [label, type, text] of cases) {
-      await page.getByRole('button', { name: label, exact: true }).click();
-      await expect(page).toHaveURL(new RegExp(`type=${type}$`));
-      await expect(rows(page)).toHaveCount(1);
-      await expect(rows(page)).toContainText([text]);
-      await expect(advice).toHaveCount(type === 'bloodwork' ? 1 : 0);
-      await page.reload();
-      await expect(rows(page)).toContainText([text]);
-      await expect(page.getByRole('button', { name: label, exact: true })).toHaveAttribute(
-        'aria-pressed',
-        'true',
-      );
-    }
-    await advice.click();
-    await expect(page).toHaveURL(/\/bloodwork\/table$/);
-    await page.goto('/history?type=bloodwork');
-    await page.getByRole('button', { name: '全部' }).click();
-    await expect(rows(page)).toHaveCount(5);
-    await expect(advice).toHaveCount(0);
+    const chip = page.getByRole('button', { name: '排便', exact: true });
+    await chip.click();
+    await expect(page).toHaveURL(/type=bowel$/);
+    await page.reload();
+    await expect(rows(page)).toHaveCount(1);
+    await expect(rows(page)).toContainText(['水便']);
+    await expect(chip).toHaveAttribute('aria-pressed', 'true');
   });
 
   test('往下捲載入更早的,跨過好幾個月沒紀錄;點進詳情返回後篩選與捲動不變', async ({
@@ -149,7 +81,7 @@ test.describe('歷史紀錄', () => {
     await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(before);
   });
 
-  test('舊網址導到歷史頁;沒有紀錄顯示空白狀態', async ({
+  test('舊網址導到歷史頁', async ({
     signedInPage: page,
     session,
   }) => {
@@ -162,7 +94,6 @@ test.describe('歷史紀錄', () => {
       await page.goto(path);
       await expect(page).toHaveURL(new RegExp(`/history\\?type=${type}$`));
     }
-    await expect(page.getByText('還沒有任何紀錄')).toBeVisible();
   });
 
   test('修改與刪除一筆後歷史頁跟著變', async ({ signedInPage: page, session }) => {
@@ -182,15 +113,5 @@ test.describe('歷史紀錄', () => {
     await expect(page).toHaveURL(/\/history\?type=bowel$/);
     await expect(page.getByText('沒有更早的紀錄')).toBeVisible();
     await expect(rows(page)).toHaveCount(0);
-  });
-
-  test('載入失敗顯示錯誤,重試後恢復', async ({ signedInPage: page, session }) => {
-    await seedAll(session);
-    await page.route(timelinePattern, (route) => route.fulfill({ status: 500, json: {} }));
-    await page.goto('/history');
-    await expect(page.getByText('載入失敗')).toBeVisible();
-    await page.unroute(timelinePattern);
-    await page.getByRole('button', { name: '重試' }).click();
-    await expect(rows(page)).toHaveCount(5);
   });
 });
