@@ -6,6 +6,7 @@ import { useMessages } from '@/i18n/language';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { useConfirmBackNavigation } from '@/hooks/useConfirmBackNavigation';
 import { STOOL_TYPE_OPTIONS } from '@/lib/stoolType';
+import { isFutureDateTimeLocal } from '@/lib/date';
 
 /**
  * `/bowel/new` — reached via Home's single 記一筆排便 button (issue #6). Since the user is
@@ -24,6 +25,7 @@ export function BowelNew() {
   );
   const [isAbnormal, setIsAbnormal] = useState(false);
   const [notes, setNotes] = useState('');
+  const [isTimeInFuture, setIsTimeInFuture] = useState(false);
 
   const { pendingLeave, confirmLeave, cancelLeave } = useConfirmBackNavigation();
 
@@ -36,6 +38,10 @@ export function BowelNew() {
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!catId) return;
+    if (isFutureDateTimeLocal(recordedAt)) {
+      setIsTimeInFuture(true);
+      return;
+    }
     mutation.mutate({
       catId,
       data: {
@@ -57,9 +63,13 @@ export function BowelNew() {
           <input
             type="datetime-local"
             value={recordedAt}
-            onChange={(e) => setRecordedAt(e.target.value)}
+            onChange={(e) => {
+              setRecordedAt(e.target.value);
+              setIsTimeInFuture(false);
+            }}
             className="rounded-lg border border-gray-300 px-3 py-2.5 text-base"
           />
+          {isTimeInFuture && <p className="text-sm text-red-600">{bowel.timeInFuture}</p>}
         </label>
 
         <div className="flex flex-col gap-1.5">

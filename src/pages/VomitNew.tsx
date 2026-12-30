@@ -10,11 +10,11 @@ import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { useConfirmBackNavigation } from '@/hooks/useConfirmBackNavigation';
 import { useCurrentCat } from '@/hooks/useCurrentCat';
 import { VOMIT_TYPE_OPTIONS } from '@/lib/vomit';
-import { toDateTimeLocalValue, fromDateTimeLocalValue } from '@/lib/date';
+import { toDateTimeLocalValue, fromDateTimeLocalValue, isFutureDateTimeLocal } from '@/lib/date';
 
 const formSchema = z
   .object({
-    recordedAt: z.string().min(1, 'timeRequired' satisfies VomitError),
+    recordedAt: z.string().min(1, 'timeRequired' satisfies VomitError).refine((value) => !isFutureDateTimeLocal(value), 'timeInFuture' satisfies VomitError),
     vomitType: z.nativeEnum(PostApiV1CatCareCatsCatIdVomitRecordsBodyVomitType, {
       errorMap: () => ({ message: 'typeRequired' satisfies VomitError }),
     }),

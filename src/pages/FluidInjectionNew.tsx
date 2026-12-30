@@ -8,12 +8,13 @@ import { useGetApiV1CatCareCats, usePostApiV1CatCareCatsCatIdFluidInjections } f
 import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { useConfirmBackNavigation } from '@/hooks/useConfirmBackNavigation';
 import { FLUID_TYPE_OPTIONS, SITE_OPTIONS } from '@/lib/fluidInjection';
+import { isFutureDateTimeLocal } from '@/lib/date';
 
 // 票 01 的驗證規則（site/fluidType 選 other 時對應自由文字欄位必填）在前端先擋一次，避免使用者送出後
 // 才從 400 得知漏填；後端仍是最終防線。
 const formSchema = z
   .object({
-    injectedAt: z.string().min(1, 'timeRequired' satisfies FluidError),
+    injectedAt: z.string().min(1, 'timeRequired' satisfies FluidError).refine((value) => !isFutureDateTimeLocal(value), 'timeInFuture' satisfies FluidError),
     site: z.enum(SITE_OPTIONS as [string, ...string[]], {
       errorMap: () => ({ message: 'siteRequired' satisfies FluidError }),
     }),

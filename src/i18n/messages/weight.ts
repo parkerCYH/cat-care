@@ -23,6 +23,7 @@ const zh = {
     },
     errors: {
       timeRequired: "請選擇時間",
+      timeInFuture: "時間不能晚於現在",
       measuredAtRequired: "請選擇量測時間",
       weightRequired: "請輸入體重",
       weightPositive: "體重需大於 0",
@@ -56,6 +57,7 @@ const en: typeof zh = {
     },
     errors: {
       timeRequired: "Please choose a time",
+      timeInFuture: "Time cannot be later than now",
       measuredAtRequired: "Please choose when it was measured",
       weightRequired: "Please enter the weight",
       weightPositive: "Weight must be greater than 0",

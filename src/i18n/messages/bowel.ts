@@ -20,6 +20,7 @@ const zh = {
     backToHistory: "回排便歷史",
     deleteTitle: "刪除這筆排便紀錄？",
     timeRequired: "請選擇時間",
+    timeInFuture: "時間不能晚於現在",
     types: {
       normal: "正常",
       hard: "偏硬",
@@ -53,6 +54,7 @@ const en: typeof zh = {
     backToHistory: "Back to bowel history",
     deleteTitle: "Delete this bowel record?",
     timeRequired: "Please choose a time",
+    timeInFuture: "Time cannot be later than now",
     types: {
       normal: "Normal",
       hard: "Hard",

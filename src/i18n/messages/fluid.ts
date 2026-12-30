@@ -24,6 +24,7 @@ const zh = {
     },
     errors: {
       timeRequired: "請選擇時間",
+      timeInFuture: "時間不能晚於現在",
       siteRequired: "請選擇部位",
       volumeRequired: "請輸入 cc 數量",
       volumeInteger: "cc 數量需為整數",
@@ -62,6 +63,7 @@ const en: typeof zh = {
     },
     errors: {
       timeRequired: "Please choose a time",
+      timeInFuture: "Time cannot be later than now",
       siteRequired: "Please choose a site",
       volumeRequired: "Please enter the volume in cc",
       volumeInteger: "Volume must be a whole number",

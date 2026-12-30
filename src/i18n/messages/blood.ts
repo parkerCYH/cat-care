@@ -50,6 +50,7 @@ const zh = {
     generated: (time: string) => `${time} 產生`,
     selected: (count: number) => `已選 ${count} 筆`,
     timeRequired: "請選擇時間",
+    timeInFuture: "時間不能晚於現在",
     fields: {
       glu: "血糖 (GLU)",
       crea: "肌酸酐 (CREA)",
@@ -141,6 +142,7 @@ const en: typeof zh = {
     generated: (time: string) => `Generated ${time}`,
     selected: (count: number) => `${count} selected`,
     timeRequired: "Please choose a time",
+    timeInFuture: "Time cannot be later than now",
     fields: {
       glu: "Glucose (GLU)",
       crea: "Creatinine (CREA)",

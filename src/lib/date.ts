@@ -73,6 +73,10 @@ export function fromDateTimeLocalValue(value: string): string {
   return new Date(value).toISOString();
 }
 
+export function isFutureDateTimeLocal(value: string): boolean {
+  return new Date(value).getTime() > Date.now();
+}
+
 const DAY_MS = 86_400_000;
 
 export function toDayNumber(dateParam: string): number {

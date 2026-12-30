@@ -22,6 +22,7 @@ const zh = {
     },
     errors: {
       timeRequired: "請選擇時間",
+      timeInFuture: "時間不能晚於現在",
       typeRequired: "請選擇型態",
       typeOtherRequired: "請填寫型態說明",
     },
@@ -52,6 +53,7 @@ const en: typeof zh = {
     },
     errors: {
       timeRequired: "Please choose a time",
+      timeInFuture: "Time cannot be later than now",
       typeRequired: "Please choose a type",
       typeOtherRequired: "Please describe the type",
     },

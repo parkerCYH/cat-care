@@ -11,6 +11,7 @@ import type { WeightError } from '@/i18n/messages/weight';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { useConfirmBackNavigation } from '@/hooks/useConfirmBackNavigation';
 import { WEIGHT_METHOD_OPTIONS, WEIGHT_METHOD_STORAGE_KEY } from '@/lib/weightMethod';
+import { isFutureDateTimeLocal } from '@/lib/date';
 
 // A locally-scoped schema rather than the orval-generated one directly: the generated body
 // schema validates `weightGrams` (integer grams, matching the API), but the UI collects kg
@@ -18,7 +19,7 @@ import { WEIGHT_METHOD_OPTIONS, WEIGHT_METHOD_STORAGE_KEY } from '@/lib/weightMe
 // between form values and the API payload — kept here instead of trying to bend the
 // generated schema to a different unit.
 const weightFormSchema = z.object({
-  measuredAt: z.string().min(1, 'timeRequired' satisfies WeightError),
+  measuredAt: z.string().min(1, 'timeRequired' satisfies WeightError).refine((value) => !isFutureDateTimeLocal(value), 'timeInFuture' satisfies WeightError),
   weightKg: z.coerce.number({ invalid_type_error: 'weightRequired' satisfies WeightError }).positive('weightPositive' satisfies WeightError)
     .multipleOf(0.01, 'weightDecimals' satisfies WeightError),
   // The <select> can only ever submit a string — '' is the "未指定" option — so this stays
