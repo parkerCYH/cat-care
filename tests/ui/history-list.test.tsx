@@ -7,7 +7,7 @@ import { cat, catPath } from "./api";
 import { openPage } from "./render";
 import { server } from "./setup";
 
-const { history, timeline, blood, common } = messages.zh;
+const { history, timeline, blood, common, weight, bowel: bowelText, fluid } = messages.zh;
 
 type Item = { id: string; type: string; occurredAt: string; [key: string]: unknown };
 
@@ -35,7 +35,7 @@ const vomit = (id: string, occurredAt: string): Item => ({
     vomitTypeOther: null,
 });
 const fiveKinds = (): Item[] => [
-    { id: "w", type: "weight", occurredAt: at("2026-12-21", "11:00:00"), weightGrams: 4370, method: null },
+    { id: "w", type: "weight", occurredAt: at("2026-12-21", "11:00:00"), weightGrams: 4370, method: "catScale" },
     bowel("b", at("2026-12-21", "10:59:00"), { stoolType: "watery", isAbnormal: true }),
     vomit("v", at("2026-12-21", "10:58:00")),
     { id: "f", type: "fluid", occurredAt: at("2026-12-20"), site: "left", siteOther: null, volumeMl: 137 },
@@ -99,7 +99,7 @@ test("5 種紀錄由新到舊混排,摘要與異常標示正確,只打 timeline"
 
     expect(await screen.findByText(history.noEarlier)).toBeTruthy();
     expect(texts()).toEqual([
-        expect.stringMatching(/4\.37kg/),
+        expect.stringContaining(`4.37kg · ${weight.methodShort.catScale}`),
         expect.stringMatching(/水便/),
         expect.stringMatching(/毛球/),
         expect.stringMatching(/左側 · 137 ml/),
@@ -146,6 +146,20 @@ test("6 種篩選只留對應類型,驗血才有請 AI 給建議", async () => {
     server.use(http.get(`${catPath}/health-advice`, () => HttpResponse.json([])));
     await actor.click(adviceLink()!);
     await waitFor(() => expect(pathname()).toBe("/bloodwork/table"));
+});
+
+test.each([
+    ["vomit", "毛球"],
+    ["fluid", "137 ml"],
+    ["weight", "4.37kg"],
+    ["bloodwork", blood.record],
+] as const)("帶著篩選開頁只留對應類型:%s", async (type, text) => {
+    records = fiveKinds();
+    await open(`&type=${type}`);
+
+    await waitFor(() => expect(texts()).toEqual([expect.stringContaining(text)]));
+    expect(chip(timeline[type]).getAttribute("aria-pressed")).toBe("true");
+    expect(adviceLink() !== null).toBe(type === "bloodwork");
 });
 
 test("沒有紀錄顯示空白狀態", async () => {
@@ -232,16 +246,16 @@ test("載入更早的那段失敗看得到錯誤,按重試後恢復", async () =
 });
 
 test.each([
-    ["/bowel/missing", "bowel-movements", "bowel"],
-    ["/weight/missing", "weight-records", "weight"],
-    ["/fluid-injection/missing", "fluid-injections", "fluid"],
-])("找不到紀錄的返回連結連到歷史頁:%s", async (path, resource, type) => {
+    ["/bowel/missing", "bowel-movements", "bowel", bowelText.backToHistory],
+    ["/weight/missing", "weight-records", "weight", weight.backToHistory],
+    ["/fluid-injection/missing", "fluid-injections", "fluid", fluid.backToHistory],
+])("找不到紀錄的返回連結連到歷史頁:%s", async (path, resource, type, name) => {
     server.use(
         http.get(`${catPath}/${resource}`, () => HttpResponse.json([])),
         http.get(`${catPath}/${resource}/missing`, () => HttpResponse.json({}, { status: 404 })),
     );
     await openPage(`${path}?catId=${cat.id}`);
 
-    const link = await screen.findByRole("link", { name: /^回.+歷史$/ });
+    const link = await screen.findByRole("link", { name });
     expect(link.getAttribute("href")).toBe(`/history?type=${type}`);
 });
