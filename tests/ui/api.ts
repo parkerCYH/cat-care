@@ -7,6 +7,7 @@ export const catPath = `*/api/v1/cat-care/cats/${cat.id}`;
 export const defaultHandlers = [
     http.get("*/api/v1/cat-care/auth/get-session", () => HttpResponse.json({ user })),
     http.get("*/api/v1/cat-care/cats", () => HttpResponse.json([cat])),
+    http.get(`${catPath}/players`, () => HttpResponse.json([user])),
 ];
 
 export function failing(method: "get" | "post" | "patch" | "delete", path: string) {
