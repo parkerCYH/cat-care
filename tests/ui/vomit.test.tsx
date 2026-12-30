@@ -114,10 +114,12 @@ test("嘔吐新增:型態有 6 個選項且不預選,時間預設現在,備註�
 });
 
 test("嘔吐詳情:沒有備註時只列型態與時間", async () => {
-    serveRecords([{ ...record, vomitType: "bloody", notes: null }]);
+    const recordedAt = new Date(2026, 4, 6, 7, 8).toISOString();
+    serveRecords([{ ...record, recordedAt, vomitType: "bloody", notes: null }]);
     await openPage(`/vomit/${record.id}`);
 
     expect(await screen.findByText(vomit.types.bloody)).toBeTruthy();
+    expect(screen.getByText("2026/05/06 07:08")).toBeTruthy();
     expect(screen.getAllByRole("term").map((term) => term.textContent)).toEqual([vomit.type, common.time]);
 });
 
