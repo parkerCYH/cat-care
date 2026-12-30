@@ -152,3 +152,13 @@ test("還沒有貓咪時按新增貓咪進到新增頁", async () => {
 
     await waitFor(() => expect(pathname()).toBe("/cats/new"));
 });
+
+test.each(actions)("首頁紀錄載入後按「%s」進到記錄頁", async (name, path) => {
+    serveTimeline([fluid("2026-03-10T00:00:00+08:00", 100)]);
+    const { actor, pathname } = await openPage("/");
+    await screen.findByText(/100 ml/);
+
+    await actor.click(screen.getByRole("link", { name }));
+
+    await waitFor(() => expect(pathname()).toBe(path));
+});
