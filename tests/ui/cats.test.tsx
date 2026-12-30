@@ -33,7 +33,7 @@ test("貓咪詳情的退出確認框:按退出開啟,取消後關閉並可再開
     const dialog = screen.getByRole("dialog");
     expect(within(dialog).getByText(cats.leaveQuestion)).toBeTruthy();
 
-    await actor.click(within(dialog).getByRole("button", { name: "取消" }));
+    await actor.click(within(dialog).getByRole("button", { name: cats.cancel }));
     expect(screen.queryByRole("dialog")).toBeNull();
 
     await actor.click(open);

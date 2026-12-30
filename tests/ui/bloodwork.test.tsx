@@ -18,7 +18,7 @@ const confirmed = {
 const draft = { ...confirmed, status: "draft" };
 const others = { ...confirmed, recordedBy: "user-2" };
 
-const glucose = () => screen.getByText("血糖 (GLU)").parentElement!.parentElement!.querySelector("input")!;
+const glucose = () => screen.getByText(blood.fields.glu).parentElement!.parentElement!.querySelector("input")!;
 
 function serveRecord(record: typeof confirmed) {
     server.use(

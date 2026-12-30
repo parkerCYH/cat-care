@@ -3,13 +3,12 @@ import { http, HttpResponse } from "msw";
 import { act } from "react";
 import { expect, test, vi } from "vitest";
 import { messages } from "@/i18n/messages";
-import { toDateTimeLocalValue } from "@/lib/date";
 import { router } from "@/routes/router";
 import { catPath, failing, user as player } from "./api";
 import { openPage } from "./render";
 import { server } from "./setup";
 
-const { common, vomit } = messages.zh;
+const { common, confirmDialog, vomit } = messages.zh;
 
 const record = {
     id: "vomit-1",
@@ -21,6 +20,10 @@ const record = {
 
 function serveRecords(records: object[]) {
     server.use(http.get(`${catPath}/vomit-records`, () => HttpResponse.json(records)));
+}
+
+function serveEmptyTimeline() {
+    server.use(http.get("*/api/v1/cat-care/cats/:catId/timeline", () => HttpResponse.json({ items: [], previousDate: null })));
 }
 
 function capturePosts() {
@@ -60,7 +63,7 @@ test("嘔吐新增:沒選型態、選其他沒寫說明都不能送出", async (
 test("嘔吐新增:說明只有空白不能送出,改選別的型態後收起來且不送出", async () => {
     const posts = capturePosts();
     serveRecords([]);
-    server.use(http.get("*/api/v1/cat-care/cats/:catId/timeline", () => HttpResponse.json({ items: [], previousDate: null })));
+    serveEmptyTimeline();
     const { actor, pathname, save, type, other } = await openNew();
 
     await actor.selectOptions(type(), "other");
@@ -89,7 +92,7 @@ test("嘔吐新增:型態有 6 個選項且不預選,時間預設現在,備註�
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(new Date(2026, 4, 6, 7, 8));
     const posts = capturePosts();
-    server.use(http.get("*/api/v1/cat-care/cats/:catId/timeline", () => HttpResponse.json({ items: [], previousDate: null })));
+    serveEmptyTimeline();
     const { actor, pathname, save, type, other } = await openNew();
 
     expect(Array.from(type().options, (option) => option.textContent)).toEqual([
@@ -101,7 +104,7 @@ test("嘔吐新增:型態有 6 個選項且不預選,時間預設現在,備註�
     expect(type().value).toBe("");
     expect(other()).toBeNull();
     const time = screen.getByLabelText(common.time) as HTMLInputElement;
-    expect(time.value).toBe(toDateTimeLocalValue(new Date().toISOString()));
+    expect(time.value).toBe("2026-05-06T07:08");
     vi.useRealTimers();
 
     await actor.selectOptions(type(), "bloody");
@@ -184,9 +187,9 @@ test("嘔吐詳情:刪除要先確認,按取消後關閉且不送出刪除", asy
 
     await actor.click(await screen.findByRole("button", { name: common.delete }));
     const dialog = screen.getByRole("dialog");
-    expect(within(dialog).getByText("刪除這筆嘔吐紀錄?")).toBeTruthy();
+    expect(within(dialog).getByText(vomit.deleteTitle)).toBeTruthy();
     expect(pathname()).toBe(`/vomit/${record.id}`);
-    await actor.click(within(dialog).getByRole("button", { name: "取消" }));
+    await actor.click(within(dialog).getByRole("button", { name: confirmDialog.cancel }));
 
     expect(screen.queryByRole("dialog")).toBeNull();
     expect(screen.getByText(record.notes)).toBeTruthy();

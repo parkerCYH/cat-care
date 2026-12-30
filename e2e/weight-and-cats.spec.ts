@@ -49,7 +49,7 @@ test.describe('登入後:體重', () => {
     await page.getByLabel('體重 (kg)').fill('4.37');
 
     await page.goBack();
-    await page.locator('dialog[open]').getByRole('button', { name: '離開'  }).click();
+    await page.locator('dialog[open]').getByRole('button', { name: '離開' }).click();
     await expect(page).toHaveURL(/\/history\?type=weight/);
   });
 
