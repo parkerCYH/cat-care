@@ -3,10 +3,8 @@ import type { Context } from "hono";
 import { reportError } from "../../shared/error-report.js";
 import { exceptionChain } from "../../shared/error-scrub.js";
 import { AiUnavailable } from "../ai/index.js";
-import { readPlayerId } from "../auth/index.js";
 import * as aiService from "./ai-service.js";
-import { catIdParamSchema, catRecordParamSchema, errorResponseSchema } from "./routes.js";
-import * as service from "./service.js";
+import { authorizeMember, catIdParamSchema, catRecordParamSchema, errorResponseSchema } from "./route-shared.js";
 
 export const catCareAiRoutes = new OpenAPIHono();
 
@@ -59,13 +57,6 @@ const messageSchema = z.object({
   content: z.string(),
   createdAt: z.string(),
 });
-
-async function authorizeMember(c: Context, catId: string) {
-  const playerId = await readPlayerId(c);
-  if (!playerId) return { ok: false as const, status: 401 as const, error: "unauthorized" };
-  if (!(await service.isCatMember(catId, playerId))) return { ok: false as const, status: 404 as const, error: "not_found" };
-  return { ok: true as const, playerId };
-}
 
 const recognizeRoute = createRoute({
   method: "post",
