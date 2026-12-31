@@ -1,3 +1,4 @@
+import { syncCats } from '@/lib/cats';
 import { useMessages } from '@/i18n/language';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -28,7 +29,8 @@ export function CatNew() {
     mutation.mutate(
       { data: values },
       {
-        onSuccess: (cat) => {
+        onSuccess: async (cat) => {
+          await syncCats((cats) => [...cats, cat]);
           navigate(`/cats/${cat.id}`, { replace: true });
         },
       },

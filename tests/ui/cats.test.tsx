@@ -12,7 +12,6 @@ test("貓咪編輯帶入原值", async () => {
     const full = { ...cat, birthdate: "2020-03-15", notes: "原備註" };
     server.use(
         http.get("*/api/v1/cat-care/cats", () => HttpResponse.json([full])),
-        http.get(catPath, () => HttpResponse.json(full)),
     );
     await openPage(`/cats/${cat.id}/edit`);
 
@@ -23,7 +22,6 @@ test("貓咪編輯帶入原值", async () => {
 });
 
 test("貓咪詳情的退出確認框:按退出開啟,取消後關閉並可再開", async () => {
-    server.use(http.get(catPath, () => HttpResponse.json(cat)));
     const { actor } = await openPage(`/cats/${cat.id}`);
 
     const open = await screen.findByRole("button", { name: cats.leave });
@@ -45,7 +43,7 @@ const other = { id: "user-2", name: "Other", email: "other@example.com", image: 
 async function confirmLeave(chipPlayerId: string | null, members: (typeof other | typeof player)[], refusal?: string) {
     const left: string[] = [];
     server.use(
-        http.get(catPath, () => HttpResponse.json({ ...cat, chipPlayerId })),
+        http.get("*/api/v1/cat-care/cats", () => HttpResponse.json([{ ...cat, chipPlayerId }])),
         http.get(`${catPath}/players`, () => HttpResponse.json(members)),
         http.delete(`${catPath}/players/me`, ({ request }) => {
             left.push(new URL(request.url).pathname);

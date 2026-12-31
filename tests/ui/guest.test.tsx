@@ -160,7 +160,6 @@ test("訪客改過、刪過資料後,能從系統設定恢復成原本的示範�
     await click(actor, "button", "確定");
     await click(actor, "button", "關閉");
     await waitFor(() => expect(all(catLinks)).toHaveLength(originalCount));
-    queryClient.removeQueries({ type: "inactive" });
     await actor.click(all(catLinks)[0]);
     await waitFor(() => expect(main().textContent).toContain("示範資料:愛喝水龍頭的水"));
     expect(main().textContent).toContain("麻糬");

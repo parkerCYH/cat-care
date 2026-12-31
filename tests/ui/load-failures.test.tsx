@@ -7,13 +7,13 @@ import { openPage } from "./render";
 import { server } from "./setup";
 
 const { login, history, home, blood, bowel, cats, chat } = messages.zh;
-const cat = { id: "cat-1", name: "Mimi", archivedAt: null, birthdate: null, notes: null, chipPlayerId: "user-1" };
 
 test.each([
     ["首頁貓清單", "/", home.catsFailed],
     ["貓咪清單", "/cats", cats.listFailed],
     ["歷史的貓清單", "/history", history.loadFailed],
     ["聊天清單", "/chat", history.loadFailed],
+    ["貓咪編輯", "/cats/cat-1/edit", cats.catFailed],
 ])("讀取失敗:%s", async (_name, path, message) => {
     server.use(failing("get", "*/api/v1/cat-care/cats"));
     const { pathname } = await openPage(path);
@@ -30,7 +30,6 @@ test.each([
     ["驗血紀錄", "/bloodwork/table", blood.loadFailed],
     ["排便詳情", "/bowel/bowel-1", bowel.loadFailed],
     ["排便編輯", "/bowel/bowel-1/edit", bowel.loadFailed],
-    ["單一貓", "/cats/cat-1/edit", cats.catFailed],
     ["找不到對話", "/chat/cat-1/missing", chat.notFound],
     ["找不到驗血詳情", "/bloodwork/missing", blood.notFound],
 ])("讀取失敗:%s", async (name, path, message) => {
@@ -47,10 +46,7 @@ test.each([
 });
 
 test("讀取失敗:成員清單", async () => {
-    server.use(
-        http.get(catPath, () => HttpResponse.json(cat)),
-        failing("get", `${catPath}/players`),
-    );
+    server.use(failing("get", `${catPath}/players`));
     const { pathname } = await openPage("/cats/cat-1");
 
     expect(await screen.findByText(cats.membersFailed)).toBeTruthy();

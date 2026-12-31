@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { queryClient } from '@/api/queryClient';
-import { CATS_CACHE_NAME } from '@/lib/catsCacheName';
+import { clearCatsCache } from '@/lib/cats';
 import { GUEST_USER, isGuestMode } from '@/lib/guestMode';
 
 const AUTH_BASE_PATH = '/api/v1/cat-care/auth';
@@ -65,7 +65,7 @@ async function clearCachedData() {
   queryClient.removeQueries({
     predicate: (query) => query.queryKey[0] !== SESSION_QUERY_KEY[0],
   });
-  if ('caches' in window) await window.caches.delete(CATS_CACHE_NAME);
+  await clearCatsCache();
 }
 
 export async function clearSession() {

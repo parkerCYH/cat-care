@@ -2,14 +2,12 @@ import { useMessages } from '@/i18n/language';
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useQueryClient } from '@tanstack/react-query';
 import { z } from 'zod';
 import {
-  getGetApiV1CatCareCatsCatIdQueryKey,
-  useGetApiV1CatCareCatsCatId,
   useGetApiV1CatCareCatsCatIdPlayers,
   usePatchApiV1CatCareCatsCatId,
 } from '@/api/generated/cat-care/cat-care';
+import { syncCats, useListedCat } from '@/lib/cats';
 import { RetryButton } from '@/components/RetryState/RetryButton';
 import { toDateParam } from '@/lib/date';
 import type { CatFormError } from '@/i18n/messages/cats';
@@ -36,12 +34,10 @@ export function CatEdit() {
   const { id } = useParams<{ id: string }>();
   const catId = id ?? '';
   const navigate = useNavigate();
-  const queryClient = useQueryClient();
   const { isLoginRequiredOpen, closeLoginRequired, requireLogin } = useLoginRequired();
 
-  const catQuery = useGetApiV1CatCareCatsCatId(catId);
+  const { catsQuery, cat } = useListedCat(catId);
   const playersQuery = useGetApiV1CatCareCatsCatIdPlayers(catId);
-  const cat = catQuery.data;
   const players = playersQuery.data ?? [];
   const chipPlayer = players.find((player) => player.id === cat?.chipPlayerId);
 
@@ -62,8 +58,8 @@ export function CatEdit() {
 
   const patchMutation = usePatchApiV1CatCareCatsCatId({
     mutation: {
-      onSuccess: (updatedCat) => {
-        queryClient.setQueryData(getGetApiV1CatCareCatsCatIdQueryKey(catId), updatedCat);
+      onSuccess: async (updatedCat) => {
+        await syncCats((cats) => cats.map((listed) => (listed.id === catId ? updatedCat : listed)));
         navigate(`/cats/${catId}`, { replace: true });
       },
     },
@@ -80,20 +76,20 @@ export function CatEdit() {
     });
   });
 
-  if (catQuery.isLoading) {
+  if (catsQuery.isLoading) {
     return <p className="px-4 py-8 text-center text-sm text-gray-500">{m.cats.loading}</p>;
   }
 
-  if (catQuery.isError || !cat) {
+  if (!catsQuery.data) {
     return (
       <div className="flex items-center justify-center gap-2 px-4 py-8">
         <p className="text-sm font-medium text-red-600">{m.cats.catFailed}</p>
-        <RetryButton onRetry={() => catQuery.refetch()} isPending={catQuery.isFetching} />
+        <RetryButton onRetry={() => catsQuery.refetch()} isPending={catsQuery.isFetching} />
       </div>
     );
   }
 
-  if (cat.archivedAt) {
+  if (!cat) {
     return <Navigate to="/cats" replace />;
   }
 

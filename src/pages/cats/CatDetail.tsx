@@ -4,11 +4,10 @@ import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 import {
   useDeleteApiV1CatCareCatsCatId,
   useDeleteApiV1CatCareCatsCatIdPlayersMe,
-  useGetApiV1CatCareCatsCatId,
   useGetApiV1CatCareCatsCatIdPlayers,
 } from '@/api/generated/cat-care/cat-care';
 import type { DeleteApiV1CatCareCatsCatIdPlayersMe409 } from '@/api/generated/model';
-import { useQueryClient } from '@tanstack/react-query';
+import { syncCats, useListedCat } from '@/lib/cats';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { LeaveConfirmDialog } from './LeaveConfirmDialog';
 import { RetryButton } from '@/components/RetryState/RetryButton';
@@ -34,11 +33,10 @@ export function CatDetail() {
   const { id } = useParams<{ id: string }>();
   const catId = id ?? '';
   const navigate = useNavigate();
-  const queryClient = useQueryClient();
   const currentPlayerId = useCurrentUserId();
   const { isLoginRequiredOpen, closeLoginRequired, requireLogin } = useLoginRequired();
 
-  const catQuery = useGetApiV1CatCareCatsCatId(catId);
+  const { catsQuery, cat } = useListedCat(catId);
   const playersQuery = useGetApiV1CatCareCatsCatIdPlayers(catId);
 
   const [archiveOpen, setArchiveOpen] = useState(false);
@@ -48,16 +46,15 @@ export function CatDetail() {
   const archiveMutation = useDeleteApiV1CatCareCatsCatId();
   const leaveMutation = useDeleteApiV1CatCareCatsCatIdPlayersMe();
 
-  const cat = catQuery.data;
   const players = playersQuery.data ?? [];
 
   const handleArchiveConfirm = () => {
     archiveMutation.mutate(
       { catId },
       {
-        onSuccess: () => {
+        onSuccess: async () => {
           setArchiveOpen(false);
-          queryClient.invalidateQueries();
+          await syncCats((cats) => cats.filter((listed) => listed.id !== catId));
           navigate('/cats', { replace: true });
         },
       },
@@ -69,9 +66,9 @@ export function CatDetail() {
     leaveMutation.mutate(
       { catId },
       {
-        onSuccess: () => {
+        onSuccess: async () => {
           setLeaveOpen(false);
-          queryClient.invalidateQueries();
+          await syncCats((cats) => cats.filter((listed) => listed.id !== catId));
           navigate('/cats', { replace: true });
         },
         onError: (error) => {
@@ -88,14 +85,20 @@ export function CatDetail() {
     setLeaveOpen(true);
   };
 
-  if (catQuery.isLoading) {
+  if (catsQuery.isLoading) {
     return <p className="px-4 py-8 text-center text-sm text-gray-500">{m.cats.loading}</p>;
   }
 
-  // Issue #10 resolution: "貓咪已被刪除(封存)或不存在:/cats/:id 一律導回 /cats,不區分
-  // 「真的不存在」與「已封存」" — a missing cat (404) and an archived cat (still fetches
-  // fine, just has archivedAt set) both redirect the same way, no distinct error state.
-  if (catQuery.isError || !cat || cat.archivedAt) {
+  if (!catsQuery.data) {
+    return (
+      <div className="flex items-center justify-center gap-2 px-4 py-8">
+        <p className="text-sm font-medium text-red-600">{m.cats.catFailed}</p>
+        <RetryButton onRetry={() => catsQuery.refetch()} isPending={catsQuery.isFetching} />
+      </div>
+    );
+  }
+
+  if (!cat) {
     return <Navigate to="/cats" replace />;
   }
 

@@ -2,7 +2,7 @@ import { useMessages } from '@/i18n/language';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useNavigate, useParams } from 'react-router-dom';
-import { useQueryClient } from '@tanstack/react-query';
+import { syncCats } from '@/lib/cats';
 import {
   useGetApiV1CatCareCatsCatIdPlayers,
   usePutApiV1CatCareCatsCatIdChipPlayer,
@@ -22,7 +22,6 @@ export function TransferChipPlayer() {
   const { id } = useParams<{ id: string }>();
   const catId = id ?? '';
   const navigate = useNavigate();
-  const queryClient = useQueryClient();
 
   const playersQuery = useGetApiV1CatCareCatsCatIdPlayers(catId);
   const mutation = usePutApiV1CatCareCatsCatIdChipPlayer();
@@ -42,8 +41,8 @@ export function TransferChipPlayer() {
     mutation.mutate(
       { catId, data: values },
       {
-        onSuccess: () => {
-          queryClient.invalidateQueries();
+        onSuccess: async () => {
+          await syncCats();
           navigate(`/cats/${catId}`, { replace: true });
         },
         onError: () => {
