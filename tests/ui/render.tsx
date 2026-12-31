@@ -7,8 +7,7 @@ import { queryClient } from "@/api/queryClient";
 import { router } from "@/routes/router";
 import { user } from "./api";
 
-export async function openPage(path: string, state?: unknown) {
-    queryClient.setQueryData(["session"], user);
+export async function openRoute(path: string, state?: unknown) {
     await act(() => router.navigate(path, { state }));
     render(
         <QueryClientProvider client={queryClient}>
@@ -16,4 +15,9 @@ export async function openPage(path: string, state?: unknown) {
         </QueryClientProvider>,
     );
     return { actor: userEvent.setup(), pathname: () => router.state.location.pathname };
+}
+
+export async function openPage(path: string, state?: unknown) {
+    queryClient.setQueryData(["session"], user);
+    return openRoute(path, state);
 }

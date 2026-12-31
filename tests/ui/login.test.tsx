@@ -1,15 +1,11 @@
-import { QueryClientProvider } from "@tanstack/react-query";
 import { render, screen, waitFor } from "@testing-library/react";
-import userEvent from "@testing-library/user-event";
 import { delay, http, HttpResponse } from "msw";
 import { act } from "react";
-import { RouterProvider } from "react-router-dom";
-import { afterEach, expect, test, vi } from "vitest";
+import { afterEach, expect, onTestFinished, test, vi } from "vitest";
 import { App } from "@/App";
-import { queryClient } from "@/api/queryClient";
 import { router } from "@/routes/router";
 import { user } from "./api";
-import { openPage } from "./render";
+import { openPage, openRoute } from "./render";
 import { server } from "./setup";
 
 vi.mock("@/components/PwaUpdatePrompt", () => ({ PwaUpdatePrompt: () => null }));
@@ -27,13 +23,8 @@ const signedOut = () => server.use(http.get(`${AUTH}/get-session`, () => HttpRes
 
 async function openSignedOut(path: string) {
     signedOut();
-    await act(() => router.navigate(path));
-    render(
-        <QueryClientProvider client={queryClient}>
-            <RouterProvider router={router} />
-        </QueryClientProvider>,
-    );
-    return userEvent.setup();
+    const { actor } = await openRoute(path);
+    return actor;
 }
 
 const googleButton = () => screen.getByRole<HTMLButtonElement>("button", { name: GOOGLE });
@@ -72,19 +63,14 @@ test.each([
     ["介紹首頁", "/"],
     ["登入頁", "/login"],
 ])("%s:從快取還原後 Google 登入按鈕可以再按", async (_name, path) => {
-    let left = false;
     server.use(
         http.get(`${AUTH}/service`, () => HttpResponse.json({ reachable: true })),
-        http.post(`${AUTH}/sign-in/social`, () => {
-            left = true;
-            return HttpResponse.json({ url: "#stay-on-page" });
-        }),
+        http.post(`${AUTH}/sign-in/social`, () => HttpResponse.json({ url: "#stay-on-page" })),
     );
     const actor = await openSignedOut(path);
 
     await actor.click(await screen.findByRole("button", { name: GOOGLE }));
     await waitFor(() => expect(window.location.hash).toBe("#stay-on-page"));
-    expect(left).toBe(true);
     expect(googleButton().disabled).toBe(true);
 
     await act(async () => void window.dispatchEvent(new PageTransitionEvent("pageshow", { persisted: true })));
@@ -104,13 +90,13 @@ test("已登入打開 / 是貓咪紀錄首頁,沒有先閃過介紹首頁", asyn
         if (document.querySelector('a[href="/demo"]')) sawLanding = true;
     });
     observer.observe(document, { childList: true, subtree: true });
+    onTestFinished(() => observer.disconnect());
     await act(() => router.navigate("/"));
     render(<App />);
 
     expect(await screen.findByRole("button", { name: "開啟選單" })).toBeTruthy();
     expect(screen.queryByRole("heading", { name: TAGLINE })).toBeNull();
     expect(sawLanding).toBe(false);
-    observer.disconnect();
 });
 
 test("驗血紀錄分頁的中英文說明都不提比對,截圖是單筆驗血紀錄", async () => {
@@ -123,10 +109,13 @@ test("驗血紀錄分頁的中英文說明都不提比對,截圖是單筆驗血�
 
     await actor.click(screen.getByRole("button", { name: "English" }));
 
-    expect(screen.getByText("Enter the values from each test by hand and look them up any time later.")).toBeTruthy();
-    expect(screen.getByRole("main").textContent).not.toMatch(/compare/i);
-    expect(screen.getByRole("img", { name: "Bloodwork records" }).getAttribute("src")).toMatch(/bloodwork-en/);
-    await actor.click(screen.getByRole("button", { name: "中文" }));
+    try {
+        expect(screen.getByText("Enter the values from each test by hand and look them up any time later.")).toBeTruthy();
+        expect(screen.getByRole("main").textContent).not.toMatch(/compare/i);
+        expect(screen.getByRole("img", { name: "Bloodwork records" }).getAttribute("src")).toMatch(/bloodwork-en/);
+    } finally {
+        await actor.click(screen.getByRole("button", { name: "中文" }));
+    }
 });
 
 test("沒選過語言,系統語言英文時介紹首頁顯示英文", async () => {
@@ -157,8 +146,22 @@ test("已登入打開登入後的頁面,不被導回登入頁", async () => {
     expect(screen.queryByRole("button", { name: GOOGLE })).toBeNull();
 });
 
-test("在選帳號時取消,顯示訊息與重新登入", async () => {
-    await openSignedOut("/login/callback?error=access_denied");
+test("在選帳號時取消,依送出的回跳網址回來後顯示訊息與重新登入", async () => {
+    let sent: { errorCallbackURL?: string } = {};
+    server.use(
+        http.get(`${AUTH}/service`, () => HttpResponse.json({ reachable: true })),
+        http.post(`${AUTH}/sign-in/social`, async ({ request }) => {
+            sent = (await request.json()) as typeof sent;
+            return HttpResponse.json({ url: "#choose-account" });
+        }),
+    );
+    const actor = await openSignedOut("/login");
+
+    await actor.click(await screen.findByRole("button", { name: GOOGLE }));
+    await waitFor(() => expect(window.location.hash).toBe("#choose-account"));
+    expect(sent.errorCallbackURL).toBe("/login/callback");
+
+    await act(() => router.navigate(`${sent.errorCallbackURL}?error=access_denied`));
 
     expect((await screen.findByRole("alert")).textContent).toBe("你取消了 Google 登入");
     expect(screen.getByRole("link", { name: "重新登入" }).getAttribute("href")).toBe("/login");
