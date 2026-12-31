@@ -41,6 +41,7 @@ describe("cat-care routes", () => {
       headers: { cookie: ownerCookie },
     });
     expect(getRes.status).toBe(200);
+    expect(((await getRes.json()) as CatResponse).birthdate).toBe("2019-05-01");
   });
 
   const postCat = (body: object) =>
