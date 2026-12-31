@@ -36,7 +36,7 @@ export function CatEdit() {
   const navigate = useNavigate();
   const { isLoginRequiredOpen, closeLoginRequired, requireLogin } = useLoginRequired();
 
-  const { catsQuery, cat } = useListedCat(catId);
+  const { cat, isLoading, isFailed, retry, isRetrying } = useListedCat(catId);
   const playersQuery = useGetApiV1CatCareCatsCatIdPlayers(catId);
   const players = playersQuery.data ?? [];
   const chipPlayer = players.find((player) => player.id === cat?.chipPlayerId);
@@ -76,15 +76,15 @@ export function CatEdit() {
     });
   });
 
-  if (catsQuery.isLoading) {
+  if (isLoading) {
     return <p className="px-4 py-8 text-center text-sm text-gray-500">{m.cats.loading}</p>;
   }
 
-  if (!catsQuery.data) {
+  if (isFailed) {
     return (
       <div className="flex items-center justify-center gap-2 px-4 py-8">
         <p className="text-sm font-medium text-red-600">{m.cats.catFailed}</p>
-        <RetryButton onRetry={() => catsQuery.refetch()} isPending={catsQuery.isFetching} />
+        <RetryButton onRetry={retry} isPending={isRetrying} />
       </div>
     );
   }

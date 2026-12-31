@@ -195,3 +195,16 @@ test('再次打開 app 時,後端還沒回應就先顯示手機裡的清單', as
   await expect(page.getByRole('main').getByText(cat.name)).toBeVisible();
   await release();
 });
+
+test('手機裡的清單沒有剛新增的貓,直接開牠的網址看得到詳情頁', async ({ page, createPlayer }) => {
+  const me = await createPlayer();
+  await createCat(me, `快取-${randomUUID().slice(0, 8)}`);
+  await openControlled(page, me, '/cats');
+  const added = await createCat(me, `新增-${randomUUID().slice(0, 8)}`);
+  expect(await storedCats(page)).not.toContain(added.id);
+
+  await openBuiltApp(page, `/cats/${added.id}`);
+
+  await expect(page.getByRole('heading', { name: added.name })).toBeVisible();
+  await expect(page).toHaveURL(new RegExp(`/cats/${added.id}$`));
+});

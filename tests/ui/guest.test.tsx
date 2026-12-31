@@ -97,6 +97,17 @@ test("沒登入打開訪客版看得到示範貓與歷史紀錄,不打任何 API
     expect(screen.getByRole("link", { name: "回到登入" })).toBeTruthy();
 });
 
+test("訪客直接開清單沒有的貓會回清單,示範貓打得開,不打任何 API", async () => {
+    for (const suffix of ["", "/edit"]) {
+        await open(`/cats/missing${suffix}`);
+        await waitFor(() => expect(pathname()).toBe("/demo/cats"));
+    }
+    const href = (await find(catLinks)).getAttribute("href")!;
+    await open(href.replace("/demo", ""));
+    expect(await screen.findByRole("link", { name: "編輯基本資料" })).toBeTruthy();
+    expect(pathname()).toBe(href);
+});
+
 test("訪客按邀請、轉移、退出都顯示登入後才能用,照護者與晶片登記人不變", async () => {
     const actor = await open("/cats");
     await actor.click(await find(catLinks));
