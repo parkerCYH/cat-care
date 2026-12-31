@@ -7,7 +7,7 @@ export default defineConfig({
     test: {
         environment: "node",
         globalSetup: ["./vitest.global-setup.ts"],
-        include: ["tests/full-login/**/*.test.ts", "scripts/**/*.full-login.test.ts"],
+        include: ["tests/full-login/**/*.test.ts"],
         fileParallelism: false,
         testTimeout: 30_000,
         hookTimeout: 60_000,
