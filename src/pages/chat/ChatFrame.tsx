@@ -1,5 +1,6 @@
 import { useRef, type ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { AiDisclaimer } from '@/components/AiDisclaimer';
 import { useMessages } from '@/i18n/language';
 
 export interface DisplayMessage {
@@ -47,24 +48,29 @@ export function ChatFrame({
 
       <div className="flex-1 overflow-y-auto px-4 py-6">
         <div className="mx-auto flex max-w-2xl flex-col gap-6">
-          {messages.map((message) =>
-            message.role === 'user' ? (
-              <p key={message.id} className="text-base font-bold text-gray-900">
-                {message.content}
-              </p>
-            ) : (
-              <div key={message.id} className="border-t border-gray-100 pt-3">
+          {messages.map((message) => {
+            if (message.role === 'user') {
+              return (
+                <p key={message.id} className="text-base font-bold text-gray-900">
+                  {message.content}
+                </p>
+              );
+            }
+            const isReplying = isStreaming && message.id === lastMessageId;
+            return (
+              <div key={message.id} className="flex flex-col gap-2 border-t border-gray-100 pt-3">
                 <p className="whitespace-pre-wrap font-mono text-sm leading-relaxed text-gray-800">
                   {message.content}
-                  {isStreaming && message.id === lastMessageId && (
+                  {isReplying && (
                     <span aria-hidden="true" className="ml-0.5 inline-block animate-pulse">
                       ▍
                     </span>
                   )}
                 </p>
+                {!isReplying && message.content && <AiDisclaimer />}
               </div>
-            ),
-          )}
+            );
+          })}
           <div ref={bottomRef} />
         </div>
 

@@ -12,6 +12,7 @@ import {
   useGetApiV1CatCareCatsCatIdBloodworkRecordsIdHealthAdvice,
   usePatchApiV1CatCareCatsCatIdBloodworkRecordsId,
 } from '@/api/generated/cat-care/cat-care';
+import { AiDisclaimer } from '@/components/AiDisclaimer';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { HealthAdviceCard } from '@/components/HealthAdviceCard';
 import { RetryButton } from '@/components/RetryState/RetryButton';
@@ -185,6 +186,8 @@ export function BloodworkDetail() {
           register={register}
           errors={errors}
         />
+
+        {isDraft && <AiDisclaimer />}
 
         {confirmMutation.isError && <p className="text-sm font-medium text-red-600">{m.blood.confirmFailed}</p>}
 

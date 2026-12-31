@@ -18,6 +18,7 @@ const zh = {
     keepEditing: "繼續填寫",
     today: "今天",
     yesterday: "昨天",
+    aiDisclaimer: "AI 整理的參考，不是診斷，有狀況請找獸醫",
   },
   guestLoad: { failed: "示範版載入失敗，請重新整理。", reload: "重新整理" },
 };
@@ -42,6 +43,7 @@ const en: typeof zh = {
     keepEditing: "Keep editing",
     today: "Today",
     yesterday: "Yesterday",
+    aiDisclaimer: "An AI-generated reference, not a diagnosis. If something seems wrong, see a vet.",
   },
   guestLoad: { failed: "The demo failed to load. Please reload.", reload: "Reload" },
 };

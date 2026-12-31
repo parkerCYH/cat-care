@@ -1,3 +1,4 @@
+import { AiDisclaimer } from "@/components/AiDisclaimer";
 import { useMessages } from "@/i18n/language";
 import { formatDateTime } from "@/lib/date";
 interface HealthAdviceItem {
@@ -27,6 +28,7 @@ export function HealthAdviceCard({ advice, createdAt }: HealthAdviceItem) {
         title={m.blood.actions}
         items={advice.recommendedActions}
       />
+      <AiDisclaimer />
     </div>
   );
 }
