@@ -1,3 +1,4 @@
+import { AppLoadingScreen } from '@/components/AppLoadingScreen';
 import { useMessages } from '@/i18n/language';
 import type { ReactNode } from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
@@ -7,11 +8,15 @@ import { Landing } from '@/pages/Landing';
 export const REDIRECT_AFTER_LOGIN_KEY = 'cat-care:redirect-after-login';
 
 export function ProtectedRoute({ children }: { children: ReactNode }) {
-  const { data: user, isError, refetch } = useSession();
+  const { data: user, isError, isPending, refetch } = useSession();
   const location = useLocation();
   const messages = useMessages();
 
   if (user) return <>{children}</>;
+
+  if (isPending) {
+    return <AppLoadingScreen progress={0} stageText={messages.appReady.checkingSession} />;
+  }
 
   if (isError) {
     return (

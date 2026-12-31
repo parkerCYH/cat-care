@@ -50,6 +50,7 @@ export function useSession() {
     queryFn: fetchSessionUser,
     staleTime: Infinity,
     retry: false,
+    retryOnMount: false,
     networkMode: 'always',
   });
 }
