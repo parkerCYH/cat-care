@@ -1,5 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useCallback, useState } from 'react';
+import { AddToHomeScreen } from '@/components/AddToHomeScreen';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { useChooseLanguage, useLanguage, useMessages } from '@/i18n/language';
 import type { Language } from '@/i18n/messages';
@@ -52,6 +53,9 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
             {option.label}
           </button>
         ))}
+      </div>
+      <div className="mt-4 empty:hidden">
+        <AddToHomeScreen />
       </div>
       {isGuestMode && (
         <button

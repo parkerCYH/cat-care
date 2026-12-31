@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { AddToHomeScreen } from '@/components/AddToHomeScreen';
 import { useMountEffect } from '@/hooks/useMountEffect';
 import { useChooseLanguage, useLanguage, useMessages } from '@/i18n/language';
 import { GUEST_BASE_PATH } from '@/lib/guestMode';
@@ -115,8 +116,9 @@ export function Landing() {
         </div>
       </main>
       <footer className="border-t border-gray-200 px-5 py-3">
-        <div className="mx-auto max-w-sm">
+        <div className="mx-auto flex max-w-sm flex-col gap-2">
           <EntryButtons />
+          <AddToHomeScreen />
         </div>
       </footer>
     </div>
