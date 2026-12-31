@@ -19,10 +19,17 @@ let catId = "";
 let playerId = "";
 let aiHeaders: Headers[] = [];
 let aiHangs = false;
+let beforeAiListens = () => {};
+let afterAiListens = () => {};
 let aiBodies: string[] = [];
 let aiText: string | null = null;
 
 const googleReply = (text: string) => ({ candidates: [{ content: { role: "model", parts: [{ text }] }, finishReason: "STOP" }] });
+
+function failWhenAborted(signal: AbortSignal, fail: (reason: unknown) => void) {
+  if (signal.aborted) fail(signal.reason);
+  else signal.addEventListener("abort", () => fail(signal.reason));
+}
 
 beforeAll(async () => {
   ({ cookie, playerId } = await newCatCarePlayer());
@@ -39,6 +46,8 @@ beforeEach(() => {
   aiText = null;
   aiHeaders = [];
   aiHangs = false;
+  beforeAiListens = () => {};
+  afterAiListens = () => {};
   sentryEvents.length = 0;
   Object.assign(env, { AI_PROVIDER: "google", AI_GOOGLE_MODEL: "gemini-test", GOOGLE_GENERATIVE_AI_API_KEY: "test-key" });
   vi.spyOn(console, "error").mockImplementation(() => {});
@@ -50,7 +59,10 @@ beforeEach(() => {
       aiBodies.push(body);
       aiHeaders.push(request.headers);
       if (aiHangs) {
-        return new Promise<Response>((_, reject) => request.signal.addEventListener("abort", () => reject(request.signal.reason)));
+        beforeAiListens();
+        const hung = new Promise<Response>((_, reject) => failWhenAborted(request.signal, reject));
+        afterAiListens();
+        return hung;
       }
       if (aiText === null) return Response.json({ error: { message: `stubbed failure ${body}` } }, { status: 500 });
       if (request.url.includes("streamGenerateContent")) {
@@ -194,9 +206,12 @@ async function newConversationPath() {
 }
 
 describe("逾時與中斷", () => {
-  it("AI 逾時,作業變成失敗、沒有草稿", async () => {
-    const realTimeout = AbortSignal.timeout.bind(AbortSignal);
-    const timeout = vi.spyOn(AbortSignal, "timeout").mockImplementation(() => realTimeout(50));
+  it.each(["開始聽之前", "開始聽之後"])("AI 逾時在假的 AI %s到,作業變成失敗、沒有草稿", async (arrival) => {
+    const controller = new AbortController();
+    const timeout = vi.spyOn(AbortSignal, "timeout").mockReturnValue(controller.signal);
+    const expire = () => controller.abort(new DOMException("timed out", "TimeoutError"));
+    if (arrival === "開始聽之前") beforeAiListens = expire;
+    else afterAiListens = expire;
     aiHangs = true;
     const res = await upload();
     const job = await finishedJob(((await res.json()) as { jobId: string }).jobId);
@@ -221,14 +236,10 @@ describe("逾時與中斷", () => {
 });
 
 describe("聊天逾時", () => {
-  const useShortTimeout = () => {
-    const realTimeout = AbortSignal.timeout.bind(AbortSignal);
-    vi.spyOn(AbortSignal, "timeout").mockImplementation(() => realTimeout(200));
-  };
-
   it("第一段之前逾時回 502", async () => {
     const path = await newConversationPath();
-    useShortTimeout();
+    const realTimeout = AbortSignal.timeout.bind(AbortSignal);
+    vi.spyOn(AbortSignal, "timeout").mockImplementation(() => realTimeout(200));
     aiHangs = true;
     const res = await post(path, { content: "嗨" });
     expect(res.status).toBe(502);
@@ -237,18 +248,20 @@ describe("聊天逾時", () => {
 
   it("第一段之後逾時,串流失敗且不存半句回覆", async () => {
     const path = await newConversationPath();
-    useShortTimeout();
+    const timeout = new AbortController();
+    vi.spyOn(AbortSignal, "timeout").mockReturnValue(timeout.signal);
     vi.stubGlobal("fetch", async (input: string | URL | Request, init?: RequestInit) => {
       const { signal } = new Request(input, init);
       const body = new ReadableStream({
         start(controller) {
           controller.enqueue(new TextEncoder().encode(`data: ${JSON.stringify(googleReply("半句"))}\n\n`));
-          signal.addEventListener("abort", () => controller.error(signal.reason));
+          failWhenAborted(signal, (reason) => controller.error(reason));
         },
       });
       return new Response(body, { headers: { "content-type": "text/event-stream" } });
     });
     const res = await post(path, { content: "嗨" });
+    timeout.abort(new DOMException("timed out", "TimeoutError"));
     await expect(res.text()).rejects.toThrow("AI request failed");
     await vi.waitFor(() => expect(errorLog()).toContain("AI request failed"));
     const list = await app.request(`${BASE}/${catId}${path}`, { headers: { cookie } });
