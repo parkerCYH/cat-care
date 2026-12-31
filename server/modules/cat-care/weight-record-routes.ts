@@ -7,6 +7,9 @@ import {
   catRecordParamSchema,
   historyQuerySchema,
   authorizeMember,
+  invalidAccessTokenResponse,
+  catNotFoundResponse,
+  recordNotFoundResponse,
 } from "./route-shared.js";
 import * as service from "./service.js";
 
@@ -45,14 +48,8 @@ const createWeightRecordRoute = createRoute({
   },
   responses: {
     201: { description: "Recorded", content: { "application/json": { schema: weightRecordSchema } } },
-    401: {
-      description: "Missing or invalid access token",
-      content: { "application/json": { schema: errorResponseSchema } },
-    },
-    404: {
-      description: "Cat not found or caller is not a member",
-      content: { "application/json": { schema: errorResponseSchema } },
-    },
+    401: invalidAccessTokenResponse,
+    404: catNotFoundResponse,
   },
 });
 
@@ -77,14 +74,8 @@ const listWeightRecordsRoute = createRoute({
       description: "History",
       content: { "application/json": { schema: z.array(weightRecordSchema) } },
     },
-    401: {
-      description: "Missing or invalid access token",
-      content: { "application/json": { schema: errorResponseSchema } },
-    },
-    404: {
-      description: "Cat not found or caller is not a member",
-      content: { "application/json": { schema: errorResponseSchema } },
-    },
+    401: invalidAccessTokenResponse,
+    404: catNotFoundResponse,
   },
 });
 
@@ -120,18 +111,12 @@ const updateWeightRecordRoute = createRoute({
   },
   responses: {
     200: { description: "Updated", content: { "application/json": { schema: weightRecordSchema } } },
-    401: {
-      description: "Missing or invalid access token",
-      content: { "application/json": { schema: errorResponseSchema } },
-    },
+    401: invalidAccessTokenResponse,
     403: {
       description: "Player is not the original measurer",
       content: { "application/json": { schema: errorResponseSchema } },
     },
-    404: {
-      description: "Record not found for this cat, or caller is not a member",
-      content: { "application/json": { schema: errorResponseSchema } },
-    },
+    404: recordNotFoundResponse,
   },
 });
 
@@ -154,18 +139,12 @@ const deleteWeightRecordRoute = createRoute({
   request: { params: catRecordParamSchema },
   responses: {
     204: { description: "Deleted" },
-    401: {
-      description: "Missing or invalid access token",
-      content: { "application/json": { schema: errorResponseSchema } },
-    },
+    401: invalidAccessTokenResponse,
     403: {
       description: "Player is not the original measurer",
       content: { "application/json": { schema: errorResponseSchema } },
     },
-    404: {
-      description: "Record not found for this cat, or caller is not a member",
-      content: { "application/json": { schema: errorResponseSchema } },
-    },
+    404: recordNotFoundResponse,
   },
 });
 

@@ -7,6 +7,10 @@ import {
   catRecordParamSchema,
   historyQuerySchema,
   authorizeMember,
+  invalidAccessTokenResponse,
+  catNotFoundResponse,
+  recordNotFoundResponse,
+  notRecorderResponse,
 } from "./route-shared.js";
 import * as service from "./service.js";
 
@@ -57,14 +61,8 @@ const createVomitRecordRoute = createRoute({
   },
   responses: {
     201: { description: "Recorded", content: { "application/json": { schema: vomitRecordSchema } } },
-    401: {
-      description: "Missing or invalid access token",
-      content: { "application/json": { schema: errorResponseSchema } },
-    },
-    404: {
-      description: "Cat not found or caller is not a member",
-      content: { "application/json": { schema: errorResponseSchema } },
-    },
+    401: invalidAccessTokenResponse,
+    404: catNotFoundResponse,
   },
 });
 
@@ -85,14 +83,8 @@ const listVomitRecordsRoute = createRoute({
   request: { params: catIdParamSchema, query: historyQuerySchema },
   responses: {
     200: { description: "History", content: { "application/json": { schema: z.array(vomitRecordSchema) } } },
-    401: {
-      description: "Missing or invalid access token",
-      content: { "application/json": { schema: errorResponseSchema } },
-    },
-    404: {
-      description: "Cat not found or caller is not a member",
-      content: { "application/json": { schema: errorResponseSchema } },
-    },
+    401: invalidAccessTokenResponse,
+    404: catNotFoundResponse,
   },
 });
 
@@ -120,18 +112,9 @@ const updateVomitRecordRoute = createRoute({
       description: "vomitTypeOther is missing or set when not allowed",
       content: { "application/json": { schema: errorResponseSchema } },
     },
-    401: {
-      description: "Missing or invalid access token",
-      content: { "application/json": { schema: errorResponseSchema } },
-    },
-    403: {
-      description: "Player is not the original recorder",
-      content: { "application/json": { schema: errorResponseSchema } },
-    },
-    404: {
-      description: "Record not found for this cat, or caller is not a member",
-      content: { "application/json": { schema: errorResponseSchema } },
-    },
+    401: invalidAccessTokenResponse,
+    403: notRecorderResponse,
+    404: recordNotFoundResponse,
   },
 });
 
@@ -155,18 +138,9 @@ const deleteVomitRecordRoute = createRoute({
   request: { params: catRecordParamSchema },
   responses: {
     204: { description: "Deleted" },
-    401: {
-      description: "Missing or invalid access token",
-      content: { "application/json": { schema: errorResponseSchema } },
-    },
-    403: {
-      description: "Player is not the original recorder",
-      content: { "application/json": { schema: errorResponseSchema } },
-    },
-    404: {
-      description: "Record not found for this cat, or caller is not a member",
-      content: { "application/json": { schema: errorResponseSchema } },
-    },
+    401: invalidAccessTokenResponse,
+    403: notRecorderResponse,
+    404: recordNotFoundResponse,
   },
 });
 

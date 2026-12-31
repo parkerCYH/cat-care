@@ -1,6 +1,5 @@
 import { OpenAPIHono, createRoute, z } from "@hono/zod-openapi";
 import {
-  errorResponseSchema,
   catIdParamSchema,
   taipeiDateFormat,
   stoolTypeSchema,
@@ -9,6 +8,8 @@ import {
   vomitTypeSchema,
   bloodworkStatusSchema,
   authorizeMember,
+  invalidAccessTokenResponse,
+  catNotFoundResponse,
 } from "./route-shared.js";
 import * as service from "./service.js";
 
@@ -82,14 +83,8 @@ const getTimelineRoute = createRoute({
       },
     },
     400: { description: "Missing or invalid date range" },
-    401: {
-      description: "Missing or invalid access token",
-      content: { "application/json": { schema: errorResponseSchema } },
-    },
-    404: {
-      description: "Cat not found or caller is not a member",
-      content: { "application/json": { schema: errorResponseSchema } },
-    },
+    401: invalidAccessTokenResponse,
+    404: catNotFoundResponse,
   },
 });
 

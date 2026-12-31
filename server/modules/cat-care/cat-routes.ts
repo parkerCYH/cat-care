@@ -5,6 +5,7 @@ import {
   catIdParamSchema,
   taipeiDateFormat,
   authorizeMember,
+  catNotFoundResponse,
 } from "./route-shared.js";
 import * as service from "./service.js";
 
@@ -107,10 +108,7 @@ const getCatRoute = createRoute({
       description: "Missing or invalid session",
       content: { "application/json": { schema: errorResponseSchema } },
     },
-    404: {
-      description: "Cat not found or caller is not a member",
-      content: { "application/json": { schema: errorResponseSchema } },
-    },
+    404: catNotFoundResponse,
   },
 });
 
@@ -142,10 +140,7 @@ const updateCatRoute = createRoute({
       description: "Missing or invalid session",
       content: { "application/json": { schema: errorResponseSchema } },
     },
-    404: {
-      description: "Cat not found or caller is not a member",
-      content: { "application/json": { schema: errorResponseSchema } },
-    },
+    404: catNotFoundResponse,
   },
 });
 
@@ -171,10 +166,7 @@ const archiveCatRoute = createRoute({
       description: "Missing or invalid session",
       content: { "application/json": { schema: errorResponseSchema } },
     },
-    404: {
-      description: "Cat not found or caller is not a member",
-      content: { "application/json": { schema: errorResponseSchema } },
-    },
+    404: catNotFoundResponse,
   },
 });
 
@@ -202,10 +194,7 @@ const listCatPlayersRoute = createRoute({
       description: "Missing or invalid session",
       content: { "application/json": { schema: errorResponseSchema } },
     },
-    404: {
-      description: "Cat not found or caller is not a member",
-      content: { "application/json": { schema: errorResponseSchema } },
-    },
+    404: catNotFoundResponse,
   },
 });
 

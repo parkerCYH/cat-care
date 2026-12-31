@@ -4,7 +4,7 @@ import { reportError } from "../../shared/error-report.js";
 import { exceptionChain } from "../../shared/error-scrub.js";
 import { AiUnavailable } from "../ai/index.js";
 import * as aiService from "./ai-service.js";
-import { authorizeMember, catIdParamSchema, catRecordParamSchema, errorResponseSchema } from "./route-shared.js";
+import { authorizeMember, catIdParamSchema, catRecordParamSchema, errorResponse, jsonResponse } from "./route-shared.js";
 
 export const catCareAiRoutes = new OpenAPIHono();
 
@@ -19,17 +19,12 @@ function aiUnavailable(c: Context, error: unknown) {
   return c.json({ error: "ai_unavailable" }, 502);
 }
 
-const json = <T extends z.ZodTypeAny>(description: string, schema: T) => ({
-  description,
-  content: { "application/json": { schema } },
-});
-
 const memberErrors = {
-  401: json("Missing or invalid session", errorResponseSchema),
-  404: json("Not found", errorResponseSchema),
+  401: errorResponse("Missing or invalid session"),
+  404: errorResponse("Not found"),
 };
 
-const aiErrors = { ...memberErrors, 502: json("AI unavailable", errorResponseSchema) };
+const aiErrors = { ...memberErrors, 502: errorResponse("AI unavailable") };
 
 const healthAdviceResponseSchema = z.object({
   id: z.string().uuid(),
@@ -63,7 +58,7 @@ const recognizeRoute = createRoute({
   path: "/cats/{catId}/bloodwork-records/recognize",
   tags: ["cat-care"],
   request: { params: catIdParamSchema, body: { content: { "multipart/form-data": { schema: z.object({ photo: z.instanceof(File).openapi({ type: "string", format: "binary" }) }) } } } },
-  responses: { 202: json("Accepted", z.object({ jobId: z.string() })), ...aiErrors },
+  responses: { 202: jsonResponse("Accepted", z.object({ jobId: z.string() })), ...aiErrors },
 });
 
 catCareAiRoutes.openapi(recognizeRoute, async (c) => {
@@ -89,7 +84,7 @@ const requestHealthAdviceRoute = createRoute({
   path: "/cats/{catId}/bloodwork-records/health-advice",
   tags: ["cat-care"],
   request: { params: catIdParamSchema, body: { content: { "application/json": { schema: z.object({ bloodworkRecordIds: z.array(z.string().uuid()).min(1) }) } } } },
-  responses: { 200: json("Health advice", healthAdviceResponseSchema), ...aiErrors },
+  responses: { 200: jsonResponse("Health advice", healthAdviceResponseSchema), ...aiErrors },
 });
 
 catCareAiRoutes.openapi(requestHealthAdviceRoute, async (c) => {
@@ -111,7 +106,7 @@ const listHealthAdviceRoute = createRoute({
   path: "/cats/{catId}/bloodwork-records/{id}/health-advice",
   tags: ["cat-care"],
   request: { params: catRecordParamSchema },
-  responses: { 200: json("Health advice history", z.array(healthAdviceResponseSchema)), ...memberErrors },
+  responses: { 200: jsonResponse("Health advice history", z.array(healthAdviceResponseSchema)), ...memberErrors },
 });
 
 catCareAiRoutes.openapi(listHealthAdviceRoute, async (c) => {
@@ -128,7 +123,7 @@ const createConversationRoute = createRoute({
   path: "/cats/{catId}/conversations",
   tags: ["cat-care"],
   request: { params: catIdParamSchema },
-  responses: { 201: json("Created", conversationSchema), ...memberErrors },
+  responses: { 201: jsonResponse("Created", conversationSchema), ...memberErrors },
 });
 
 catCareAiRoutes.openapi(createConversationRoute, async (c) => {
@@ -144,7 +139,7 @@ const listConversationsRoute = createRoute({
   path: "/cats/{catId}/conversations",
   tags: ["cat-care"],
   request: { params: catIdParamSchema },
-  responses: { 200: json("Conversations", z.array(conversationSchema)), ...memberErrors },
+  responses: { 200: jsonResponse("Conversations", z.array(conversationSchema)), ...memberErrors },
 });
 
 catCareAiRoutes.openapi(listConversationsRoute, async (c) => {
@@ -160,7 +155,7 @@ const listMessagesRoute = createRoute({
   path: "/cats/{catId}/conversations/{id}/messages",
   tags: ["cat-care"],
   request: { params: catRecordParamSchema },
-  responses: { 200: json("Messages", z.array(messageSchema)), ...memberErrors },
+  responses: { 200: jsonResponse("Messages", z.array(messageSchema)), ...memberErrors },
 });
 
 catCareAiRoutes.openapi(listMessagesRoute, async (c) => {
@@ -199,7 +194,7 @@ const getBloodworkJobRoute = createRoute({
   path: "/cats/{catId}/bloodwork-jobs/{jobId}",
   tags: ["cat-care"],
   request: { params: z.object({ catId: z.string(), jobId: z.string() }) },
-  responses: { 200: json("Job status", z.object({ status: z.enum(["processing", "success", "failed"]), bloodworkRecordId: z.string().nullable() })), ...memberErrors },
+  responses: { 200: jsonResponse("Job status", z.object({ status: z.enum(["processing", "success", "failed"]), bloodworkRecordId: z.string().nullable() })), ...memberErrors },
 });
 
 catCareAiRoutes.openapi(getBloodworkJobRoute, async (c) => {

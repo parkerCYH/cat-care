@@ -1,12 +1,15 @@
 import { OpenAPIHono, createRoute, z } from "@hono/zod-openapi";
 import {
-  errorResponseSchema,
   catIdParamSchema,
   recordTimeSchema,
   stoolTypeSchema,
   catRecordParamSchema,
   historyQuerySchema,
   authorizeMember,
+  invalidAccessTokenResponse,
+  catNotFoundResponse,
+  recordNotFoundResponse,
+  notRecorderResponse,
 } from "./route-shared.js";
 import * as service from "./service.js";
 
@@ -45,14 +48,8 @@ const createBowelMovementRoute = createRoute({
   },
   responses: {
     201: { description: "Recorded", content: { "application/json": { schema: bowelMovementSchema } } },
-    401: {
-      description: "Missing or invalid access token",
-      content: { "application/json": { schema: errorResponseSchema } },
-    },
-    404: {
-      description: "Cat not found or caller is not a member",
-      content: { "application/json": { schema: errorResponseSchema } },
-    },
+    401: invalidAccessTokenResponse,
+    404: catNotFoundResponse,
   },
 });
 
@@ -77,14 +74,8 @@ const listBowelMovementsRoute = createRoute({
       description: "History",
       content: { "application/json": { schema: z.array(bowelMovementSchema) } },
     },
-    401: {
-      description: "Missing or invalid access token",
-      content: { "application/json": { schema: errorResponseSchema } },
-    },
-    404: {
-      description: "Cat not found or caller is not a member",
-      content: { "application/json": { schema: errorResponseSchema } },
-    },
+    401: invalidAccessTokenResponse,
+    404: catNotFoundResponse,
   },
 });
 
@@ -120,18 +111,9 @@ const updateBowelMovementRoute = createRoute({
   },
   responses: {
     200: { description: "Updated", content: { "application/json": { schema: bowelMovementSchema } } },
-    401: {
-      description: "Missing or invalid access token",
-      content: { "application/json": { schema: errorResponseSchema } },
-    },
-    403: {
-      description: "Player is not the original recorder",
-      content: { "application/json": { schema: errorResponseSchema } },
-    },
-    404: {
-      description: "Record not found for this cat, or caller is not a member",
-      content: { "application/json": { schema: errorResponseSchema } },
-    },
+    401: invalidAccessTokenResponse,
+    403: notRecorderResponse,
+    404: recordNotFoundResponse,
   },
 });
 
@@ -154,18 +136,9 @@ const deleteBowelMovementRoute = createRoute({
   request: { params: catRecordParamSchema },
   responses: {
     204: { description: "Deleted" },
-    401: {
-      description: "Missing or invalid access token",
-      content: { "application/json": { schema: errorResponseSchema } },
-    },
-    403: {
-      description: "Player is not the original recorder",
-      content: { "application/json": { schema: errorResponseSchema } },
-    },
-    404: {
-      description: "Record not found for this cat, or caller is not a member",
-      content: { "application/json": { schema: errorResponseSchema } },
-    },
+    401: invalidAccessTokenResponse,
+    403: notRecorderResponse,
+    404: recordNotFoundResponse,
   },
 });
 

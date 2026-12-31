@@ -7,6 +7,18 @@ export const errorResponseSchema = z.object({
   error: z.string(),
 });
 
+export const jsonResponse = <T extends z.ZodTypeAny>(description: string, schema: T) => ({
+  description,
+  content: { "application/json": { schema } },
+});
+
+export const errorResponse = (description: string) => jsonResponse(description, errorResponseSchema);
+
+export const invalidAccessTokenResponse = errorResponse("Missing or invalid access token");
+export const catNotFoundResponse = errorResponse("Cat not found or caller is not a member");
+export const recordNotFoundResponse = errorResponse("Record not found for this cat, or caller is not a member");
+export const notRecorderResponse = errorResponse("Player is not the original recorder");
+
 export const catIdParamSchema = z.object({ catId: z.string().uuid() });
 
 export const taipeiDateFormat = new Intl.DateTimeFormat("en-CA", {
