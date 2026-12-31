@@ -1,10 +1,10 @@
-import { act, renderHook, screen, within } from "@testing-library/react";
+import { act, renderHook, screen, waitFor, within } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
 import { expect, test } from "vitest";
 import { queryClient } from "@/api/queryClient";
 import { useChooseLanguage } from "@/i18n/language";
 import { messages } from "@/i18n/messages";
-import { cat, catPath, user } from "./api";
+import { cat, catPath, failing, user } from "./api";
 import { openPage } from "./render";
 import { server } from "./setup";
 
@@ -41,6 +41,7 @@ test("打開頁面後才有人加入:刪除被拒絕,看得到說明,貓還在�
     server.use(
         http.delete(catPath, () => HttpResponse.json({ error: "has_other_caregivers" }, { status: 409 })),
         http.get(`${catPath}/players`, () => HttpResponse.json([user, other])),
+        failing("get", "*/api/v1/cat-care/cats"),
     );
 
     await actor.click(within(screen.getByRole("dialog")).getByRole("button", { name: cats.confirmDelete }));
@@ -53,6 +54,22 @@ test("打開頁面後才有人加入:刪除被拒絕,看得到說明,貓還在�
 
     await act(() => import("@/routes/router").then(({ router }) => router.navigate("/cats")));
     expect(await screen.findByRole("link", { name: new RegExp(cat.name) })).toBeTruthy();
+});
+
+test("刪除被拒絕但照護者名單重抓失敗:仍看得到說明,沒有刪除按鈕", async () => {
+    const { actor } = await openPage(`/cats/${cat.id}`);
+    await actor.click(await screen.findByRole("button", { name: cats.deleteThisCat }));
+    server.use(
+        http.delete(catPath, () => HttpResponse.json({ error: "has_other_caregivers" }, { status: 409 })),
+        failing("get", `${catPath}/players`),
+    );
+
+    await actor.click(within(screen.getByRole("dialog")).getByRole("button", { name: cats.confirmDelete }));
+
+    await waitFor(() => expect(queryClient.isFetching()).toBe(0));
+    expect(await screen.findByText(cats.deleteBlocked)).toBeTruthy();
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(deleteButton()).toBeNull();
 });
 
 test("被拒絕後另一位退出:名單重抓,刪除按鈕回來,說明消失", async () => {
