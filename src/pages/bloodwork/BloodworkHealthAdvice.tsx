@@ -1,4 +1,5 @@
 import { useMessages } from '@/i18n/language';
+import type { ReactNode } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { usePostApiV1CatCareCatsCatIdBloodworkRecordsHealthAdvice } from '@/api/generated/cat-care/cat-care';
 import { GuestHealthAdviceResult } from '@/components/GuestOnly';
@@ -46,18 +47,35 @@ export function BloodworkHealthAdvice() {
 function HealthAdviceLoading() {
   const m = useMessages();
   return (
-    <div className="mt-4 flex flex-col items-center gap-4 rounded-xl bg-[#FAECE7] px-6 py-10 text-center">
-      <div className="flex h-16 w-16 animate-pulse items-center justify-center rounded-full bg-[#F0997B] text-3xl">
-        🩺
+    <div className="px-4 py-6">
+      <div className="mt-4 flex flex-col items-center gap-4 rounded-xl bg-[#FAECE7] px-6 py-10 text-center">
+        <div className="flex h-16 w-16 animate-pulse items-center justify-center rounded-full bg-[#F0997B] text-3xl">
+          🩺
+        </div>
+        <p className="text-sm font-medium text-[#D85A30]">{m.blood.analyzing}</p>
       </div>
-      <p className="text-sm font-medium text-[#D85A30]">{m.blood.analyzing}</p>
+    </div>
+  );
+}
+
+function HealthAdviceShell({ children }: { children: ReactNode }) {
+  const m = useMessages();
+  const navigate = useNavigate();
+  return (
+    <div className="flex flex-col gap-4 px-4 py-6">
+      <div className="flex items-center justify-between">
+        <h1 className="text-lg font-semibold text-gray-900">{m.blood.advice}</h1>
+        <button type="button" onClick={() => navigate(-1)} className="text-sm font-medium text-gray-500">
+          {m.blood.close}
+        </button>
+      </div>
+      {children}
     </div>
   );
 }
 
 function HealthAdviceRunner({ catId, bloodworkRecordIds }: { catId: string; bloodworkRecordIds: string[] }) {
   const m = useMessages();
-  const navigate = useNavigate();
   const mutation = usePostApiV1CatCareCatsCatIdBloodworkRecordsHealthAdvice();
 
   useMountEffect(() => {
@@ -73,31 +91,31 @@ function HealthAdviceRunner({ catId, bloodworkRecordIds }: { catId: string; bloo
   }
 
   if (mutation.error?.response?.status === 429) {
-    return <p className="mt-4 rounded-xl bg-red-50 px-6 py-10 text-center text-sm font-medium text-red-600">{m.common.aiDailyLimit}</p>;
+    return (
+      <HealthAdviceShell>
+        <p className="rounded-xl bg-red-50 px-6 py-10 text-center text-sm font-medium text-red-600">{m.common.aiDailyLimit}</p>
+      </HealthAdviceShell>
+    );
   }
 
   if (mutation.isError) {
     return (
-      <div className="mt-4 flex flex-col items-center gap-4 rounded-xl bg-red-50 px-6 py-10 text-center">
-        <p className="text-sm font-medium text-red-600">{m.blood.adviceFailed}</p>
-        <RetryButton onRetry={retry} isPending={mutation.isPending} />
-      </div>
+      <HealthAdviceShell>
+        <div className="flex flex-col items-center gap-4 rounded-xl bg-red-50 px-6 py-10 text-center">
+          <p className="text-sm font-medium text-red-600">{m.blood.adviceFailed}</p>
+          <RetryButton onRetry={retry} isPending={mutation.isPending} />
+        </div>
+      </HealthAdviceShell>
     );
   }
 
   return (
-    <div className="flex flex-col gap-4 px-4 py-6">
-      <div className="flex items-center justify-between">
-        <h1 className="text-lg font-semibold text-gray-900">{m.blood.advice}</h1>
-        <button type="button" onClick={() => navigate(-1)} className="text-sm font-medium text-gray-500">
-          {m.blood.close}
-        </button>
-      </div>
+    <HealthAdviceShell>
       {isGuestMode ? (
         <GuestHealthAdviceResult createdAt={mutation.data.createdAt} />
       ) : (
         <HealthAdviceCard advice={mutation.data.advice} createdAt={mutation.data.createdAt} />
       )}
-    </div>
+    </HealthAdviceShell>
   );
 }

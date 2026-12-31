@@ -1,9 +1,10 @@
-import { act, renderHook, screen } from "@testing-library/react";
+import { act, renderHook, screen, waitFor } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { useChooseLanguage } from "@/i18n/language";
 import { messages } from "@/i18n/messages";
 import { catPath } from "./api";
+import { router } from "@/routes/router";
 import { openPage } from "./render";
 import { server } from "./setup";
 
@@ -64,6 +65,20 @@ describe("到上限", () => {
         await actor.click(screen.getByRole("button", { name: messages.zh.retry.clickToRetry }));
         await screen.findByText(messages.zh.common.aiDailyLimit);
         expect(input.value).toBe("還吐了");
+    });
+
+    test.each([
+        ["到上限", 429, messages.zh.common.aiDailyLimit, false],
+        ["AI 失敗", 502, messages.zh.blood.adviceFailed, true],
+    ])("健康建議%s時有標題和關閉,按關閉回上一頁", async (_, status, text, retryable) => {
+        server.use(http.post(`${catPath}/bloodwork-records/health-advice`, () => HttpResponse.json({}, { status })));
+        await act(() => router.navigate("/bloodwork/table"));
+        const { actor, pathname } = await openPage("/bloodwork/health-advice", { bloodworkRecordIds: ["r1"] });
+        await screen.findByText(text);
+        expect(screen.getByRole("heading", { name: messages.zh.blood.advice })).toBeTruthy();
+        expect(screen.queryByRole("button", { name: messages.zh.retry.clickToRetry }) !== null).toBe(retryable);
+        await actor.click(screen.getByRole("button", { name: messages.zh.blood.close }));
+        await waitFor(() => expect(pathname()).toBe("/bloodwork/table"));
     });
 
     test("切成英文時說明是英文", async () => {
