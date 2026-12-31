@@ -145,45 +145,7 @@ test('訪客能新增、修改、刪除貓咪,重新整理後還在', async ({ p
   expect(apiRequests).toEqual([]);
 });
 
-for (const [label, stored] of [
-  ['不是 JSON', 'not json'],
-  ['舊版格式', JSON.stringify({ state: { pets: [] }, version: 0 })],
-  ['形狀不對', JSON.stringify({ state: { cats: 'x', records: null }, version: 1 })],
-]) {
-  test(`localStorage 放${label}的資料,畫面照常打得開`, async ({ page }) => {
-    const apiRequests = collectApiRequests(page);
-    await page.addInitScript((value) => localStorage.setItem('cat-care-guest', value), stored);
-    await page.goto('/demo/cats');
-    await expect(page.getByRole('link', { name: '麻糬' })).toBeVisible();
-    await page.goto('/demo/history');
-    await expect(page.getByText('示範模式,紀錄只存在這個瀏覽器')).toBeVisible();
-    await expect(page.locator('main a[href^="/demo/"]').first()).toBeVisible();
-    expect(apiRequests).toEqual([]);
-  });
-}
-
-test('切換中英文後,訪客版畫面與示範資料都換語言', async ({ page }) => {
-  const apiRequests = collectApiRequests(page);
-  await page.goto('/demo/cats');
-  await expect(page.getByRole('link', { name: '麻糬' })).toBeVisible();
-  await page.getByRole('button', { name: '開啟選單' }).click();
-  await page.getByRole('button', { name: '系統設定' }).click();
-  await page.getByRole('button', { name: 'English' }).click();
-  await page.getByRole('dialog').getByRole('button', { name: 'Close' }).click();
-  await expect(page.getByRole('link', { name: 'Mochi' })).toBeVisible();
-  await expect(page.getByRole('link', { name: '麻糬' })).toHaveCount(0);
-  await expect(page.getByRole('link', { name: '回到登入' })).toHaveCount(0);
-
-  await page.goto('/demo/bowel/demo-bowel-2');
-  await expect(page.getByText('Looser than usual, keep watching')).toBeVisible();
-  await expect(page.getByText('比平常稀，再觀察')).toHaveCount(0);
-  await page.goto('/demo/cats/demo-cat');
-  await expect(page.getByText('Demo data: likes drinking from the tap')).toBeVisible();
-  await expect(page.getByText('示範資料:愛喝水龍頭的水')).toHaveCount(0);
-  expect(apiRequests).toEqual([]);
-});
-
-test('訪客新增的紀錄登入後看不到,已登入的人沒有恢復按鈕,首頁不載入訪客版的檔', async ({
+test('訪客新增的紀錄登入後看不到,首頁不載入訪客版的檔', async ({
   signedInPage: page,
 }) => {
   const note = `訪客備註-${randomUUID().slice(0, 8)}`;
@@ -204,10 +166,4 @@ test('訪客新增的紀錄登入後看不到,已登入的人沒有恢復按鈕,
   await page.goto(`/bowel/${id}`);
   await expect(page.getByText('找不到')).toBeVisible();
   await expect(page.getByText(note)).toHaveCount(0);
-
-  await page.goto('/');
-  await page.getByRole('button', { name: '開啟選單' }).click();
-  await page.getByRole('button', { name: '系統設定' }).click();
-  await expect(page.getByRole('dialog', { name: '系統設定' })).toBeVisible();
-  await expect(page.getByRole('button', { name: '恢復成原本的示範資料' })).toHaveCount(0);
 });

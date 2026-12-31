@@ -70,3 +70,11 @@ test("驗血列表的今天分組標題跟著語言切換", async () => {
     expect(screen.getByText(en.common.today)).toBeTruthy();
     expect(screen.queryByText(zh.common.today)).toBeNull();
 });
+
+test("已登入的人沒有恢復按鈕", async () => {
+    const { actor } = await openPage("/");
+    await actor.click(await screen.findByRole("button", { name: zh.layout.openMenu }));
+    await actor.click(screen.getByRole("button", { name: zh.settings.title }));
+    expect(await screen.findByRole("dialog", { name: zh.settings.title })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: zh.settings.restoreDemo })).toBeNull();
+});
