@@ -17,17 +17,26 @@ export async function reserveAiUsage(playerId: string, feature: AiFeature) {
     expiresAt: new Date(Date.now() + PENDING_EXPIRES_MS),
   });
   if (!id) throw new AiDailyLimitReached();
-  return { confirm: () => repo.confirmAiUsage(id), release: () => repo.releaseAiUsage(id) };
+
+  async function prepare<T>(run: () => Promise<T>) {
+    let result: T;
+    try {
+      result = await run();
+    } catch (error) {
+      await repo.releaseAiUsage(id!);
+      throw error;
+    }
+    if (result === undefined) await repo.releaseAiUsage(id!);
+    return result;
+  }
+
+  async function settle<T>(run: () => Promise<T>) {
+    const result = await prepare(run);
+    await repo.confirmAiUsage(id!);
+    return result;
+  }
+
+  return { prepare, settle };
 }
 
-export async function chargeOnSuccess<T>(playerId: string, feature: AiFeature, run: () => Promise<T>) {
-  const usage = await reserveAiUsage(playerId, feature);
-  try {
-    const result = await run();
-    await usage.confirm();
-    return result;
-  } catch (error) {
-    await usage.release();
-    throw error;
-  }
-}
+export type AiUsage = Awaited<ReturnType<typeof reserveAiUsage>>;

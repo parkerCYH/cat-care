@@ -97,10 +97,10 @@ function ChatConversationView({
     if (!result.ok) {
       setError(result.error);
       setLastFailedContent(content);
-    }
-    if (!result.ok && result.error === 'daily_limit') {
-      setDraft(content);
-      setMessages((current) => current.filter((message) => message.id !== userMessageId && message.id !== assistantMessageId));
+      if (result.error === 'daily_limit') {
+        setDraft((current) => current || content);
+        setMessages((current) => current.filter((message) => message.id !== userMessageId && message.id !== assistantMessageId));
+      }
     }
   }
 

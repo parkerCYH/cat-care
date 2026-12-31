@@ -14,7 +14,7 @@ function logAiError(c: Context, error: Error) {
   reportError(c, error, 502);
 }
 
-function aiUnavailable(c: Context, error: unknown) {
+function aiErrorResponse(c: Context, error: unknown) {
   if (error instanceof AiDailyLimitReached) return c.json({ error: "ai_daily_limit" }, 429);
   if (!(error instanceof AiUnavailable)) throw error;
   logAiError(c, error);
@@ -77,7 +77,7 @@ catCareAiRoutes.openapi(recognizeRoute, async (c) => {
     );
     return c.json({ jobId }, 202);
   } catch (error) {
-    return aiUnavailable(c, error);
+    return aiErrorResponse(c, error);
   }
 });
 
@@ -99,7 +99,7 @@ catCareAiRoutes.openapi(requestHealthAdviceRoute, async (c) => {
     if (!advice) return c.json({ error: "not_found" }, 404);
     return c.json({ ...advice, createdAt: advice.createdAt.toISOString() }, 200);
   } catch (error) {
-    return aiUnavailable(c, error);
+    return aiErrorResponse(c, error);
   }
 });
 
@@ -187,7 +187,7 @@ catCareAiRoutes.openapi(sendMessageRoute, async (c) => {
     if (!stream) return c.json({ error: "not_found" }, 404);
     return c.body(stream, 200, { "content-type": "text/plain; charset=utf-8" });
   } catch (error) {
-    return aiUnavailable(c, error);
+    return aiErrorResponse(c, error);
   }
 });
 

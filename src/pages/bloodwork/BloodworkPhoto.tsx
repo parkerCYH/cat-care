@@ -106,22 +106,11 @@ export function BloodworkPhoto() {
         </div>
       )}
 
-      {displayPhase === 'limited' && (
+      {(displayPhase === 'failed' || displayPhase === 'limited') && (
         <div className="mt-4 flex flex-col items-center gap-4 rounded-xl bg-red-50 px-6 py-10 text-center">
-          <p className="text-sm font-medium text-red-600">{m.common.aiDailyLimit}</p>
-          <button
-            type="button"
-            onClick={() => navigate('/bloodwork/new')}
-            className="rounded-full bg-gray-900 px-4 py-2 text-sm font-semibold text-white"
-          >
-            {m.blood.goManual}
-          </button>
-        </div>
-      )}
-
-      {displayPhase === 'failed' && (
-        <div className="mt-4 flex flex-col items-center gap-4 rounded-xl bg-red-50 px-6 py-10 text-center">
-          <p className="text-sm font-medium text-red-600">{m.blood.recognizeFailed}</p>
+          <p className="text-sm font-medium text-red-600">
+            {displayPhase === 'limited' ? m.common.aiDailyLimit : m.blood.recognizeFailed}
+          </p>
           <button
             type="button"
             onClick={() => navigate('/bloodwork/new')}

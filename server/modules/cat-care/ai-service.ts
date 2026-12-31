@@ -1,6 +1,6 @@
 import { waitUntil } from "@vercel/functions";
 import { assertAiConfigured, generateHealthAdvice, recognizeBloodworkPhoto, streamChatReply } from "../ai/index.js";
-import { chargeOnSuccess, reserveAiUsage } from "./ai-limit.js";
+import { type AiUsage, reserveAiUsage } from "./ai-limit.js";
 import * as repo from "./repository.js";
 
 const STALE_JOB_MS = 330_000;
@@ -20,20 +20,18 @@ export async function startBloodworkRecognition(
 ) {
   assertAiConfigured();
   const usage = await reserveAiUsage(playerId, "bloodwork_recognition");
-  const jobId = await repo.createBloodworkJob(catId, playerId);
+  const jobId = await usage.prepare(() => repo.createBloodworkJob(catId, playerId));
   waitUntil(runRecognition(jobId, photo, usage).catch(onError));
   return jobId;
 }
 
-async function runRecognition(jobId: string, photo: { data: Uint8Array; mediaType: string }, usage: Awaited<ReturnType<typeof reserveAiUsage>>) {
+async function runRecognition(jobId: string, photo: { data: Uint8Array; mediaType: string }, usage: AiUsage) {
   try {
-    const values = await recognizeBloodworkPhoto(photo);
-    await usage.confirm();
+    const values = await usage.settle(() => recognizeBloodworkPhoto(photo));
     await repo.finishBloodworkJob(jobId, "success", (tx, job) =>
       repo.createDraftBloodworkRecord(tx, job.catId, job.requestedBy, values),
     );
   } catch (error) {
-    await usage.release();
     await repo.finishBloodworkJob(jobId, "failed");
     throw error;
   }
@@ -54,7 +52,8 @@ export async function getHealthAdvice(catId: string, playerId: string, bloodwork
   const records = await repo.findBloodworkRecordsByIds(catId, bloodworkRecordIds);
   if (records.length !== bloodworkRecordIds.length) return undefined;
 
-  const advice = await chargeOnSuccess(playerId, "health_advice", () =>
+  const usage = await reserveAiUsage(playerId, "health_advice");
+  const advice = await usage.settle(() =>
     generateHealthAdvice(records.map((record) => omit(record, "id", "catId", "recordedBy", "recordedAt", "status", "createdAt"))),
   );
   const row = await repo.createHealthAdvice({ requestedBy: playerId, advice, bloodworkRecordIds });
@@ -97,6 +96,25 @@ async function gatherCatCareData(catId: string) {
   };
 }
 
+async function startReply(catId: string, conversationId: string, content: string) {
+  if (!(await repo.createMessage({ conversationId, role: "user", content }))) return undefined;
+
+  const [catCareData, history] = await Promise.all([
+    gatherCatCareData(catId),
+    repo.listMessagesForConversation(conversationId),
+  ]);
+  return streamChatReply(
+    catCareData,
+    history.map((message) => ({ role: message.role, content: message.content })),
+  );
+}
+
+async function readReply(stream: ReadableStream<Uint8Array>) {
+  const reply = await new Response(stream).text();
+  if (!reply) throw new Error("AI reply is empty");
+  return reply;
+}
+
 export async function sendMessage(
   catId: string,
   conversationId: string,
@@ -107,33 +125,8 @@ export async function sendMessage(
   if (!(await findConversation(catId, conversationId))) return undefined;
   assertAiConfigured();
   const usage = await reserveAiUsage(playerId, "chat");
-  try {
-    const stream = await replyToMessage(catId, conversationId, content, usage, onError);
-    if (!stream) await usage.release();
-    return stream;
-  } catch (error) {
-    await usage.release();
-    throw error;
-  }
-}
-
-async function replyToMessage(
-  catId: string,
-  conversationId: string,
-  content: string,
-  usage: Awaited<ReturnType<typeof reserveAiUsage>>,
-  onError: (error: Error) => void,
-) {
-  if (!(await repo.createMessage({ conversationId, role: "user", content }))) return undefined;
-
-  const [catCareData, history] = await Promise.all([
-    gatherCatCareData(catId),
-    repo.listMessagesForConversation(conversationId),
-  ]);
-  const chunks = await streamChatReply(
-    catCareData,
-    history.map((message) => ({ role: message.role, content: message.content })),
-  );
+  const chunks = await usage.prepare(() => startReply(catId, conversationId, content));
+  if (!chunks) return undefined;
 
   const replyStream = new ReadableStream<string>({
     async pull(controller) {
@@ -144,17 +137,10 @@ async function replyToMessage(
   });
   const [toClient, toStore] = replyStream.pipeThrough(new TextEncoderStream()).tee();
   waitUntil(
-    new Response(toStore)
-      .text()
-      .then(async (reply) => {
-        if (!reply) return usage.release();
-        await usage.confirm();
-        await repo.createMessage({ conversationId, role: "assistant", content: reply });
-      })
-      .catch(async (error: Error) => {
-        await usage.release();
-        onError(error);
-      }),
+    usage
+      .settle(() => readReply(toStore))
+      .then((reply) => repo.createMessage({ conversationId, role: "assistant", content: reply }))
+      .catch(onError),
   );
   return toClient;
 }

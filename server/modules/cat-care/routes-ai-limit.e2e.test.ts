@@ -1,6 +1,7 @@
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import app from "../../app.js";
 import { env } from "../../shared/env.js";
+import * as repo from "./repository.js";
 import { addCatMember } from "./testing.js";
 import { CatResponse, cleanupCatCarePlayers, newCatCarePlayer } from "./routes.e2e.helpers.js";
 
@@ -157,6 +158,26 @@ describe("AI 每日上限", () => {
     await useUp(f, feature, feature.limit - 1);
     const results = await Promise.all(Array.from({ length: 5 }, () => feature.run(f)));
     expect(results.map((res) => res.status).sort()).toEqual([feature.ok, 429, 429, 429, 429]);
+  });
+
+  it("呼叫 AI 前建立辨識工作失敗不占次數", async () => {
+    const f = await setup();
+    vi.spyOn(repo, "createBloodworkJob").mockRejectedValueOnce(new Error("db down"));
+    expect((await recognize(f)).status).toBe(500);
+    await useUp(f, features[0]!);
+  });
+
+  it("AI 回覆成功後存訊息失敗,次數照算", async () => {
+    const f = await setup();
+    const createMessage = repo.createMessage;
+    const spy = vi.spyOn(repo, "createMessage").mockImplementation((input) =>
+      input.role === "assistant" ? Promise.reject(new Error("db down")) : createMessage(input),
+    );
+    expect((await chat(f)).status).toBe(200);
+    await vi.waitFor(() => expect(spy).toHaveBeenCalledTimes(2));
+    spy.mockRestore();
+    await useUp(f, features[2]!, 29);
+    expect((await chat(f)).status).toBe(429);
   });
 
   it("刪掉聊天、驗血紀錄或貓,次數沒有還回來", async () => {

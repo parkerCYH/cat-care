@@ -48,6 +48,24 @@ describe("到上限", () => {
         expect(input.value).toBe(status === 429 ? "今天沒吃飯" : "");
     });
 
+    test("重試到上限時,不蓋掉新打的字", async () => {
+        let status = 502;
+        server.use(
+            http.get(`${catPath}/conversations/talk-1/messages`, () => HttpResponse.json([])),
+            http.post(`${catPath}/conversations/talk-1/messages`, () => HttpResponse.json({}, { status })),
+        );
+        const { actor } = await openPage("/chat/cat-1/talk-1");
+        const input = await screen.findByPlaceholderText<HTMLInputElement>(messages.zh.chat.placeholder);
+        await actor.type(input, "今天沒吃飯");
+        await actor.click(screen.getByRole("button", { name: messages.zh.chat.send }));
+        await screen.findByText(messages.zh.chat.errorAi);
+        await actor.type(input, "還吐了");
+        status = 429;
+        await actor.click(screen.getByRole("button", { name: messages.zh.retry.clickToRetry }));
+        await screen.findByText(messages.zh.common.aiDailyLimit);
+        expect(input.value).toBe("還吐了");
+    });
+
     test("切成英文時說明是英文", async () => {
         const { result } = renderHook(() => useChooseLanguage());
         act(() => result.current("en"));
