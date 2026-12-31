@@ -61,6 +61,7 @@ interface Scenario {
   title: string;
   start: (cat: CatRef) => string;
   owner: 'me' | 'other';
+  soleCaregiver?: boolean;
   act: (page: Page, cat: CatRef, other: HousePlayer, newName: string) => Promise<void>;
   check: (page: Page, cat: CatRef, other: HousePlayer, newName: string) => Promise<void>;
   stored: (stored: string, cat: CatRef, other: HousePlayer, newName: string) => void;
@@ -132,6 +133,7 @@ const scenarios: Scenario[] = [
   {
     title: '刪除貓咪',
     owner: 'me',
+    soleCaregiver: true,
     start: (cat) => `/cats/${cat.id}`,
     act: async (page) => {
       await page.locator('button.text-red-600.underline').click();
@@ -160,7 +162,9 @@ async function setUp(scenario: Scenario, createPlayer: () => Promise<HousePlayer
   const other = await createPlayer();
   const [owner, invited] = scenario.owner === 'me' ? [me, other] : [other, me];
   const cat = await createCat(owner, `快取-${randomUUID().slice(0, 8)}`);
-  await apiRequest(owner, 'POST', `/cats/${cat.id}/players`, { email: invited.email });
+  if (!scenario.soleCaregiver) {
+    await apiRequest(owner, 'POST', `/cats/${cat.id}/players`, { email: invited.email });
+  }
   return { me, other, cat, newName: `新名-${randomUUID().slice(0, 8)}` };
 }
 
