@@ -46,7 +46,7 @@ export async function updateCat(
 }
 
 export type ArchiveResult =
-  | { kind: "ok"; cat: Awaited<ReturnType<typeof repo.archiveCat>> & {} }
+  | { kind: "ok"; cat: Awaited<ReturnType<typeof repo.archiveCat>> }
   | { kind: "conflict"; reason: "has_other_caregivers" };
 
 export async function archiveCat(catId: string): Promise<ArchiveResult> {

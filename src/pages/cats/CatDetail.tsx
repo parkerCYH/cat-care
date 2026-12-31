@@ -61,7 +61,7 @@ export function CatDetail() {
         onError: (error) => {
           if (error.response?.status !== 409) return;
           setArchiveOpen(false);
-          void playersQuery.refetch();
+          void playersQuery.refetch().then(({ isSuccess }) => isSuccess && archiveMutation.reset());
         },
       },
     );
@@ -189,15 +189,18 @@ export function CatDetail() {
       </div>
 
       <div className="mt-8">
-        {isDeleteBlocked && <p className="text-sm text-gray-500">{m.cats.deleteBlocked}</p>}
-        {!isDeleteBlocked && playersQuery.data && (
-          <button
-            type="button"
-            onClick={() => setArchiveOpen(true)}
-            className="text-sm font-medium text-red-600 underline"
-          >
-            {m.cats.deleteThisCat}
-          </button>
+        {isDeleteBlocked ? (
+          <p className="text-sm text-gray-500">{m.cats.deleteBlocked}</p>
+        ) : (
+          playersQuery.data && (
+            <button
+              type="button"
+              onClick={() => setArchiveOpen(true)}
+              className="text-sm font-medium text-red-600 underline"
+            >
+              {m.cats.deleteThisCat}
+            </button>
+          )
         )}
       </div>
 
