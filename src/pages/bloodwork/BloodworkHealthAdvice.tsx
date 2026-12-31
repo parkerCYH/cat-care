@@ -72,6 +72,10 @@ function HealthAdviceRunner({ catId, bloodworkRecordIds }: { catId: string; bloo
     return <HealthAdviceLoading />;
   }
 
+  if (mutation.error?.response?.status === 429) {
+    return <p className="mt-4 rounded-xl bg-red-50 px-6 py-10 text-center text-sm font-medium text-red-600">{m.common.aiDailyLimit}</p>;
+  }
+
   if (mutation.isError) {
     return (
       <div className="mt-4 flex flex-col items-center gap-4 rounded-xl bg-red-50 px-6 py-10 text-center">

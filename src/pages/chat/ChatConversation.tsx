@@ -98,6 +98,10 @@ function ChatConversationView({
       setError(result.error);
       setLastFailedContent(content);
     }
+    if (!result.ok && result.error === 'daily_limit') {
+      setDraft(content);
+      setMessages((current) => current.filter((message) => message.id !== userMessageId && message.id !== assistantMessageId));
+    }
   }
 
   function handleSubmit(event: React.FormEvent) {
@@ -120,7 +124,7 @@ function ChatConversationView({
         error && (
           <div className="mx-auto mt-4 flex max-w-2xl items-center gap-3">
             <p className="text-sm font-medium text-red-600">{chatStreamErrorText(error)}</p>
-            {error !== 'not_found' && <RetryButton onRetry={handleRetry} />}
+            {error !== 'not_found' && error !== 'daily_limit' && <RetryButton onRetry={handleRetry} />}
           </div>
         )
       }

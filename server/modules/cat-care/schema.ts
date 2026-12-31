@@ -237,3 +237,17 @@ export const messages = catCareSchema.table("messages", {
   content: text("content").notNull(),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
+
+export const aiUsages = catCareSchema.table(
+  "ai_usages",
+  {
+    id: uuid("id")
+      .primaryKey()
+      .$defaultFn(() => randomUUID()),
+    playerId: uuid("player_id").notNull(),
+    feature: text("feature").notNull(),
+    day: date("day").notNull(),
+    expiresAt: timestamp("expires_at", { withTimezone: true }),
+  },
+  (table) => [index("ai_usages_player_feature_day_idx").on(table.playerId, table.feature, table.day)],
+);

@@ -1,7 +1,7 @@
 import { getMessages } from '@/i18n/language';
 import { clearSession } from '@/lib/session';
 
-export type ChatStreamError = 'not_found' | 'ai_unavailable' | 'network';
+export type ChatStreamError = 'not_found' | 'ai_unavailable' | 'daily_limit' | 'network';
 
 export async function streamChatMessage(
   catId: string,
@@ -26,6 +26,7 @@ export async function streamChatMessage(
   if (!response.ok || !response.body) {
     if (response.status === 401) await clearSession();
     if (response.status === 404) return { ok: false, error: 'not_found' };
+    if (response.status === 429) return { ok: false, error: 'daily_limit' };
     if (response.status === 502) return { ok: false, error: 'ai_unavailable' };
     return { ok: false, error: 'network' };
   }
@@ -52,6 +53,8 @@ export function chatStreamErrorText(error: ChatStreamError): string {
       return getMessages().chat.errorNotFound;
     case 'ai_unavailable':
       return getMessages().chat.errorAi;
+    case 'daily_limit':
+      return getMessages().common.aiDailyLimit;
     case 'network':
       return getMessages().chat.errorNetwork;
   }

@@ -12,7 +12,7 @@ const POLL_INTERVAL_MS = 2000;
 const RECOGNITION_TIMEOUT_MS = 90_000;
 const STATUS_REQUEST_TIMEOUT_MS = 10_000;
 
-type Phase = 'entry' | 'processing' | 'failed';
+type Phase = 'entry' | 'processing' | 'failed' | 'limited';
 
 export function BloodworkPhoto() {
   const m = useMessages();
@@ -35,7 +35,7 @@ export function BloodworkPhoto() {
           deadline: Date.now() + RECOGNITION_TIMEOUT_MS,
         });
       },
-      onError: () => setPhase('failed'),
+      onError: (error) => setPhase(error.response?.status === 429 ? 'limited' : 'failed'),
     },
   });
 
@@ -103,6 +103,19 @@ export function BloodworkPhoto() {
           </div>
           <p className="text-sm font-medium text-[#D85A30]">{m.blood.recognizing}</p>
           <p className="text-xs text-[#D85A30]">{m.blood.recognizingHint}</p>
+        </div>
+      )}
+
+      {displayPhase === 'limited' && (
+        <div className="mt-4 flex flex-col items-center gap-4 rounded-xl bg-red-50 px-6 py-10 text-center">
+          <p className="text-sm font-medium text-red-600">{m.common.aiDailyLimit}</p>
+          <button
+            type="button"
+            onClick={() => navigate('/bloodwork/new')}
+            className="rounded-full bg-gray-900 px-4 py-2 text-sm font-semibold text-white"
+          >
+            {m.blood.goManual}
+          </button>
         </div>
       )}
 

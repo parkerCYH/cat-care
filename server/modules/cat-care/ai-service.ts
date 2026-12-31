@@ -1,5 +1,6 @@
 import { waitUntil } from "@vercel/functions";
 import { assertAiConfigured, generateHealthAdvice, recognizeBloodworkPhoto, streamChatReply } from "../ai/index.js";
+import { chargeOnSuccess, reserveAiUsage } from "./ai-limit.js";
 import * as repo from "./repository.js";
 
 const STALE_JOB_MS = 330_000;
@@ -18,18 +19,21 @@ export async function startBloodworkRecognition(
   onError: (error: Error) => void,
 ) {
   assertAiConfigured();
+  const usage = await reserveAiUsage(playerId, "bloodwork_recognition");
   const jobId = await repo.createBloodworkJob(catId, playerId);
-  waitUntil(runRecognition(jobId, photo).catch(onError));
+  waitUntil(runRecognition(jobId, photo, usage).catch(onError));
   return jobId;
 }
 
-async function runRecognition(jobId: string, photo: { data: Uint8Array; mediaType: string }) {
+async function runRecognition(jobId: string, photo: { data: Uint8Array; mediaType: string }, usage: Awaited<ReturnType<typeof reserveAiUsage>>) {
   try {
     const values = await recognizeBloodworkPhoto(photo);
+    await usage.confirm();
     await repo.finishBloodworkJob(jobId, "success", (tx, job) =>
       repo.createDraftBloodworkRecord(tx, job.catId, job.requestedBy, values),
     );
   } catch (error) {
+    await usage.release();
     await repo.finishBloodworkJob(jobId, "failed");
     throw error;
   }
@@ -50,8 +54,8 @@ export async function getHealthAdvice(catId: string, playerId: string, bloodwork
   const records = await repo.findBloodworkRecordsByIds(catId, bloodworkRecordIds);
   if (records.length !== bloodworkRecordIds.length) return undefined;
 
-  const advice = await generateHealthAdvice(
-    records.map((record) => omit(record, "id", "catId", "recordedBy", "recordedAt", "status", "createdAt")),
+  const advice = await chargeOnSuccess(playerId, "health_advice", () =>
+    generateHealthAdvice(records.map((record) => omit(record, "id", "catId", "recordedBy", "recordedAt", "status", "createdAt"))),
   );
   const row = await repo.createHealthAdvice({ requestedBy: playerId, advice, bloodworkRecordIds });
   return { ...row!, bloodworkRecordIds };
@@ -96,11 +100,30 @@ async function gatherCatCareData(catId: string) {
 export async function sendMessage(
   catId: string,
   conversationId: string,
+  playerId: string,
   content: string,
   onError: (error: Error) => void,
 ) {
   if (!(await findConversation(catId, conversationId))) return undefined;
   assertAiConfigured();
+  const usage = await reserveAiUsage(playerId, "chat");
+  try {
+    const stream = await replyToMessage(catId, conversationId, content, usage, onError);
+    if (!stream) await usage.release();
+    return stream;
+  } catch (error) {
+    await usage.release();
+    throw error;
+  }
+}
+
+async function replyToMessage(
+  catId: string,
+  conversationId: string,
+  content: string,
+  usage: Awaited<ReturnType<typeof reserveAiUsage>>,
+  onError: (error: Error) => void,
+) {
   if (!(await repo.createMessage({ conversationId, role: "user", content }))) return undefined;
 
   const [catCareData, history] = await Promise.all([
@@ -124,9 +147,14 @@ export async function sendMessage(
     new Response(toStore)
       .text()
       .then(async (reply) => {
-        if (reply) await repo.createMessage({ conversationId, role: "assistant", content: reply });
+        if (!reply) return usage.release();
+        await usage.confirm();
+        await repo.createMessage({ conversationId, role: "assistant", content: reply });
       })
-      .catch(onError),
+      .catch(async (error: Error) => {
+        await usage.release();
+        onError(error);
+      }),
   );
   return toClient;
 }

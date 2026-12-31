@@ -1,7 +1,8 @@
-import { and, asc, desc, eq, gte, inArray, isNull, lt, lte } from "drizzle-orm";
+import { and, asc, desc, eq, gte, inArray, isNull, lt, lte, or, sql } from "drizzle-orm";
 import type { AnyPgColumn } from "drizzle-orm/pg-core";
 import { db } from "../../shared/db.js";
 import {
+  aiUsages,
   bloodworkJobs,
   bloodworkRecords,
   conversations,
@@ -558,4 +559,31 @@ export async function createDraftBloodworkRecord(
     .values({ ...values, catId, recordedBy, recordedAt: new Date(), status: "draft" })
     .returning({ id: bloodworkRecords.id });
   return row!.id;
+}
+
+export async function reserveAiUsage(input: { playerId: string; feature: string; day: string; limit: number; expiresAt: Date }) {
+  const { limit, ...values } = input;
+  return db.transaction(async (tx) => {
+    await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${`${values.playerId}:${values.feature}`}))`);
+    const used = await tx.$count(
+      aiUsages,
+      and(
+        eq(aiUsages.playerId, values.playerId),
+        eq(aiUsages.feature, values.feature),
+        eq(aiUsages.day, values.day),
+        or(isNull(aiUsages.expiresAt), gte(aiUsages.expiresAt, new Date())),
+      ),
+    );
+    if (used >= limit) return undefined;
+    const [row] = await tx.insert(aiUsages).values(values).returning({ id: aiUsages.id });
+    return row!.id;
+  });
+}
+
+export async function confirmAiUsage(id: string) {
+  await db.update(aiUsages).set({ expiresAt: null }).where(eq(aiUsages.id, id));
+}
+
+export async function releaseAiUsage(id: string) {
+  await db.delete(aiUsages).where(eq(aiUsages.id, id));
 }

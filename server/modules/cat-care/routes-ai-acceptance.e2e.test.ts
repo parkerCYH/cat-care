@@ -313,9 +313,11 @@ describe("AI 端點格式對照 parker-api bdc949c", () => {
     expect(Object.keys(expected)).toHaveLength(8);
   });
 
-  it.each(Object.keys(expected))("%s 的參數、請求、回應相同(403 除外)", async (key) => {
+  it.each(Object.keys(expected))("%s 的參數、請求、回應相同(403、429 除外)", async (key) => {
     const spec = (await (await app.request("/openapi.json")).json()) as Spec;
     const [method, path] = key.split(" ") as [string, string];
-    expect(normalize(spec.paths[path]?.[method.toLowerCase()], spec)).toEqual(expected[key]);
+    const actual = normalize(spec.paths[path]?.[method.toLowerCase()], spec) as { responses: Record<string, unknown> };
+    delete actual.responses["429"];
+    expect(actual).toEqual(expected[key]);
   });
 });

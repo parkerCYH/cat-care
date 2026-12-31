@@ -3,6 +3,7 @@ import type { Context } from "hono";
 import { reportError } from "../../shared/error-report.js";
 import { exceptionChain } from "../../shared/error-scrub.js";
 import { AiUnavailable } from "../ai/index.js";
+import { AiDailyLimitReached } from "./ai-limit.js";
 import * as aiService from "./ai-service.js";
 import { authorizeMember, catIdParamSchema, catRecordParamSchema, errorResponse, invalidSessionResponse, jsonResponse } from "./route-shared.js";
 
@@ -14,6 +15,7 @@ function logAiError(c: Context, error: Error) {
 }
 
 function aiUnavailable(c: Context, error: unknown) {
+  if (error instanceof AiDailyLimitReached) return c.json({ error: "ai_daily_limit" }, 429);
   if (!(error instanceof AiUnavailable)) throw error;
   logAiError(c, error);
   return c.json({ error: "ai_unavailable" }, 502);
@@ -24,7 +26,7 @@ const memberErrors = {
   404: errorResponse("Not found"),
 };
 
-const aiErrors = { ...memberErrors, 502: errorResponse("AI unavailable") };
+const aiErrors = { ...memberErrors, 429: errorResponse("AI daily limit reached"), 502: errorResponse("AI unavailable") };
 
 const healthAdviceResponseSchema = z.object({
   id: z.string().uuid(),
@@ -181,7 +183,7 @@ catCareAiRoutes.openapi(sendMessageRoute, async (c) => {
   if (!auth.ok) return c.json({ error: auth.error }, auth.status);
   const { content } = c.req.valid("json");
   try {
-    const stream = await aiService.sendMessage(catId, id, content, (error) => logAiError(c, error));
+    const stream = await aiService.sendMessage(catId, id, auth.playerId, content, (error) => logAiError(c, error));
     if (!stream) return c.json({ error: "not_found" }, 404);
     return c.body(stream, 200, { "content-type": "text/plain; charset=utf-8" });
   } catch (error) {

@@ -131,11 +131,13 @@ import type {
   PostApiV1CatCareCatsCatIdBloodworkRecordsHealthAdvice200,
   PostApiV1CatCareCatsCatIdBloodworkRecordsHealthAdvice401,
   PostApiV1CatCareCatsCatIdBloodworkRecordsHealthAdvice404,
+  PostApiV1CatCareCatsCatIdBloodworkRecordsHealthAdvice429,
   PostApiV1CatCareCatsCatIdBloodworkRecordsHealthAdvice502,
   PostApiV1CatCareCatsCatIdBloodworkRecordsHealthAdviceBody,
   PostApiV1CatCareCatsCatIdBloodworkRecordsRecognize202,
   PostApiV1CatCareCatsCatIdBloodworkRecordsRecognize401,
   PostApiV1CatCareCatsCatIdBloodworkRecordsRecognize404,
+  PostApiV1CatCareCatsCatIdBloodworkRecordsRecognize429,
   PostApiV1CatCareCatsCatIdBloodworkRecordsRecognize502,
   PostApiV1CatCareCatsCatIdBloodworkRecordsRecognizeBody,
   PostApiV1CatCareCatsCatIdBowelMovements201,
@@ -147,6 +149,7 @@ import type {
   PostApiV1CatCareCatsCatIdConversations404,
   PostApiV1CatCareCatsCatIdConversationsIdMessages401,
   PostApiV1CatCareCatsCatIdConversationsIdMessages404,
+  PostApiV1CatCareCatsCatIdConversationsIdMessages429,
   PostApiV1CatCareCatsCatIdConversationsIdMessages502,
   PostApiV1CatCareCatsCatIdConversationsIdMessagesBody,
   PostApiV1CatCareCatsCatIdFluidInjections201,
@@ -2412,7 +2415,7 @@ formData.append(`photo`, postApiV1CatCareCatsCatIdBloodworkRecordsRecognizeBody.
   
 
 
-export const getPostApiV1CatCareCatsCatIdBloodworkRecordsRecognizeMutationOptions = <TError = ErrorType<PostApiV1CatCareCatsCatIdBloodworkRecordsRecognize401 | PostApiV1CatCareCatsCatIdBloodworkRecordsRecognize404 | PostApiV1CatCareCatsCatIdBloodworkRecordsRecognize502>,
+export const getPostApiV1CatCareCatsCatIdBloodworkRecordsRecognizeMutationOptions = <TError = ErrorType<PostApiV1CatCareCatsCatIdBloodworkRecordsRecognize401 | PostApiV1CatCareCatsCatIdBloodworkRecordsRecognize404 | PostApiV1CatCareCatsCatIdBloodworkRecordsRecognize429 | PostApiV1CatCareCatsCatIdBloodworkRecordsRecognize502>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postApiV1CatCareCatsCatIdBloodworkRecordsRecognize>>, TError,{catId: string;data: PostApiV1CatCareCatsCatIdBloodworkRecordsRecognizeBody}, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof postApiV1CatCareCatsCatIdBloodworkRecordsRecognize>>, TError,{catId: string;data: PostApiV1CatCareCatsCatIdBloodworkRecordsRecognizeBody}, TContext> => {
 
@@ -2439,9 +2442,9 @@ const {mutation: mutationOptions} = options ?
 
     export type PostApiV1CatCareCatsCatIdBloodworkRecordsRecognizeMutationResult = NonNullable<Awaited<ReturnType<typeof postApiV1CatCareCatsCatIdBloodworkRecordsRecognize>>>
     export type PostApiV1CatCareCatsCatIdBloodworkRecordsRecognizeMutationBody = PostApiV1CatCareCatsCatIdBloodworkRecordsRecognizeBody
-    export type PostApiV1CatCareCatsCatIdBloodworkRecordsRecognizeMutationError = ErrorType<PostApiV1CatCareCatsCatIdBloodworkRecordsRecognize401 | PostApiV1CatCareCatsCatIdBloodworkRecordsRecognize404 | PostApiV1CatCareCatsCatIdBloodworkRecordsRecognize502>
+    export type PostApiV1CatCareCatsCatIdBloodworkRecordsRecognizeMutationError = ErrorType<PostApiV1CatCareCatsCatIdBloodworkRecordsRecognize401 | PostApiV1CatCareCatsCatIdBloodworkRecordsRecognize404 | PostApiV1CatCareCatsCatIdBloodworkRecordsRecognize429 | PostApiV1CatCareCatsCatIdBloodworkRecordsRecognize502>
 
-    export const usePostApiV1CatCareCatsCatIdBloodworkRecordsRecognize = <TError = ErrorType<PostApiV1CatCareCatsCatIdBloodworkRecordsRecognize401 | PostApiV1CatCareCatsCatIdBloodworkRecordsRecognize404 | PostApiV1CatCareCatsCatIdBloodworkRecordsRecognize502>,
+    export const usePostApiV1CatCareCatsCatIdBloodworkRecordsRecognize = <TError = ErrorType<PostApiV1CatCareCatsCatIdBloodworkRecordsRecognize401 | PostApiV1CatCareCatsCatIdBloodworkRecordsRecognize404 | PostApiV1CatCareCatsCatIdBloodworkRecordsRecognize429 | PostApiV1CatCareCatsCatIdBloodworkRecordsRecognize502>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postApiV1CatCareCatsCatIdBloodworkRecordsRecognize>>, TError,{catId: string;data: PostApiV1CatCareCatsCatIdBloodworkRecordsRecognizeBody}, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof postApiV1CatCareCatsCatIdBloodworkRecordsRecognize>>,
@@ -2471,7 +2474,7 @@ const {mutation: mutationOptions} = options ?
   
 
 
-export const getPostApiV1CatCareCatsCatIdBloodworkRecordsHealthAdviceMutationOptions = <TError = ErrorType<PostApiV1CatCareCatsCatIdBloodworkRecordsHealthAdvice401 | PostApiV1CatCareCatsCatIdBloodworkRecordsHealthAdvice404 | PostApiV1CatCareCatsCatIdBloodworkRecordsHealthAdvice502>,
+export const getPostApiV1CatCareCatsCatIdBloodworkRecordsHealthAdviceMutationOptions = <TError = ErrorType<PostApiV1CatCareCatsCatIdBloodworkRecordsHealthAdvice401 | PostApiV1CatCareCatsCatIdBloodworkRecordsHealthAdvice404 | PostApiV1CatCareCatsCatIdBloodworkRecordsHealthAdvice429 | PostApiV1CatCareCatsCatIdBloodworkRecordsHealthAdvice502>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postApiV1CatCareCatsCatIdBloodworkRecordsHealthAdvice>>, TError,{catId: string;data: PostApiV1CatCareCatsCatIdBloodworkRecordsHealthAdviceBody}, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof postApiV1CatCareCatsCatIdBloodworkRecordsHealthAdvice>>, TError,{catId: string;data: PostApiV1CatCareCatsCatIdBloodworkRecordsHealthAdviceBody}, TContext> => {
 
@@ -2498,9 +2501,9 @@ const {mutation: mutationOptions} = options ?
 
     export type PostApiV1CatCareCatsCatIdBloodworkRecordsHealthAdviceMutationResult = NonNullable<Awaited<ReturnType<typeof postApiV1CatCareCatsCatIdBloodworkRecordsHealthAdvice>>>
     export type PostApiV1CatCareCatsCatIdBloodworkRecordsHealthAdviceMutationBody = PostApiV1CatCareCatsCatIdBloodworkRecordsHealthAdviceBody
-    export type PostApiV1CatCareCatsCatIdBloodworkRecordsHealthAdviceMutationError = ErrorType<PostApiV1CatCareCatsCatIdBloodworkRecordsHealthAdvice401 | PostApiV1CatCareCatsCatIdBloodworkRecordsHealthAdvice404 | PostApiV1CatCareCatsCatIdBloodworkRecordsHealthAdvice502>
+    export type PostApiV1CatCareCatsCatIdBloodworkRecordsHealthAdviceMutationError = ErrorType<PostApiV1CatCareCatsCatIdBloodworkRecordsHealthAdvice401 | PostApiV1CatCareCatsCatIdBloodworkRecordsHealthAdvice404 | PostApiV1CatCareCatsCatIdBloodworkRecordsHealthAdvice429 | PostApiV1CatCareCatsCatIdBloodworkRecordsHealthAdvice502>
 
-    export const usePostApiV1CatCareCatsCatIdBloodworkRecordsHealthAdvice = <TError = ErrorType<PostApiV1CatCareCatsCatIdBloodworkRecordsHealthAdvice401 | PostApiV1CatCareCatsCatIdBloodworkRecordsHealthAdvice404 | PostApiV1CatCareCatsCatIdBloodworkRecordsHealthAdvice502>,
+    export const usePostApiV1CatCareCatsCatIdBloodworkRecordsHealthAdvice = <TError = ErrorType<PostApiV1CatCareCatsCatIdBloodworkRecordsHealthAdvice401 | PostApiV1CatCareCatsCatIdBloodworkRecordsHealthAdvice404 | PostApiV1CatCareCatsCatIdBloodworkRecordsHealthAdvice429 | PostApiV1CatCareCatsCatIdBloodworkRecordsHealthAdvice502>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postApiV1CatCareCatsCatIdBloodworkRecordsHealthAdvice>>, TError,{catId: string;data: PostApiV1CatCareCatsCatIdBloodworkRecordsHealthAdviceBody}, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof postApiV1CatCareCatsCatIdBloodworkRecordsHealthAdvice>>,
@@ -2859,7 +2862,7 @@ export const postApiV1CatCareCatsCatIdConversationsIdMessages = (
   
 
 
-export const getPostApiV1CatCareCatsCatIdConversationsIdMessagesMutationOptions = <TError = ErrorType<PostApiV1CatCareCatsCatIdConversationsIdMessages401 | PostApiV1CatCareCatsCatIdConversationsIdMessages404 | PostApiV1CatCareCatsCatIdConversationsIdMessages502>,
+export const getPostApiV1CatCareCatsCatIdConversationsIdMessagesMutationOptions = <TError = ErrorType<PostApiV1CatCareCatsCatIdConversationsIdMessages401 | PostApiV1CatCareCatsCatIdConversationsIdMessages404 | PostApiV1CatCareCatsCatIdConversationsIdMessages429 | PostApiV1CatCareCatsCatIdConversationsIdMessages502>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postApiV1CatCareCatsCatIdConversationsIdMessages>>, TError,{catId: string;id: string;data: PostApiV1CatCareCatsCatIdConversationsIdMessagesBody}, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof postApiV1CatCareCatsCatIdConversationsIdMessages>>, TError,{catId: string;id: string;data: PostApiV1CatCareCatsCatIdConversationsIdMessagesBody}, TContext> => {
 
@@ -2886,9 +2889,9 @@ const {mutation: mutationOptions} = options ?
 
     export type PostApiV1CatCareCatsCatIdConversationsIdMessagesMutationResult = NonNullable<Awaited<ReturnType<typeof postApiV1CatCareCatsCatIdConversationsIdMessages>>>
     export type PostApiV1CatCareCatsCatIdConversationsIdMessagesMutationBody = PostApiV1CatCareCatsCatIdConversationsIdMessagesBody
-    export type PostApiV1CatCareCatsCatIdConversationsIdMessagesMutationError = ErrorType<PostApiV1CatCareCatsCatIdConversationsIdMessages401 | PostApiV1CatCareCatsCatIdConversationsIdMessages404 | PostApiV1CatCareCatsCatIdConversationsIdMessages502>
+    export type PostApiV1CatCareCatsCatIdConversationsIdMessagesMutationError = ErrorType<PostApiV1CatCareCatsCatIdConversationsIdMessages401 | PostApiV1CatCareCatsCatIdConversationsIdMessages404 | PostApiV1CatCareCatsCatIdConversationsIdMessages429 | PostApiV1CatCareCatsCatIdConversationsIdMessages502>
 
-    export const usePostApiV1CatCareCatsCatIdConversationsIdMessages = <TError = ErrorType<PostApiV1CatCareCatsCatIdConversationsIdMessages401 | PostApiV1CatCareCatsCatIdConversationsIdMessages404 | PostApiV1CatCareCatsCatIdConversationsIdMessages502>,
+    export const usePostApiV1CatCareCatsCatIdConversationsIdMessages = <TError = ErrorType<PostApiV1CatCareCatsCatIdConversationsIdMessages401 | PostApiV1CatCareCatsCatIdConversationsIdMessages404 | PostApiV1CatCareCatsCatIdConversationsIdMessages429 | PostApiV1CatCareCatsCatIdConversationsIdMessages502>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postApiV1CatCareCatsCatIdConversationsIdMessages>>, TError,{catId: string;id: string;data: PostApiV1CatCareCatsCatIdConversationsIdMessagesBody}, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof postApiV1CatCareCatsCatIdConversationsIdMessages>>,
