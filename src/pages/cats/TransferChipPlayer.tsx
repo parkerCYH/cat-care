@@ -41,8 +41,8 @@ export function TransferChipPlayer() {
     mutation.mutate(
       { catId, data: values },
       {
-        onSuccess: async () => {
-          await syncCats();
+        onSuccess: async (updatedCat) => {
+          await syncCats((cats) => cats.map((listed) => (listed.id === catId ? updatedCat : listed)));
           navigate(`/cats/${catId}`, { replace: true });
         },
         onError: () => {

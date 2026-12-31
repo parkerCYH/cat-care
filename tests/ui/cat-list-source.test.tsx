@@ -138,10 +138,11 @@ test("編輯名字儲存後,詳情頁、清單、貓咪切換都是新名字", a
     expect(screen.getAllByText("Momo").length).toBeGreaterThan(1);
 });
 
-test("轉移晶片登記人後,詳情頁標示新的登記人", async () => {
+test.each(["成功", "失敗"])("轉移晶片登記人後清單重讀%s,詳情頁標示新的登記人", async (reload) => {
     server.use(
         http.put(`${catPath}/chip-player`, () => {
             stored = [{ ...stored[0], chipPlayerId: other.id }];
+            if (reload === "失敗") server.use(http.get(listPath, () => HttpResponse.json({}, { status: 500 })));
             return HttpResponse.json(stored[0]);
         }),
     );

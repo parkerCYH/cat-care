@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { queryClient } from '@/api/queryClient';
-import { clearCatsCache } from '@/lib/cats';
+import { clearCatsCache } from '@/lib/catsCacheName';
 import { GUEST_USER, isGuestMode } from '@/lib/guestMode';
 
 const AUTH_BASE_PATH = '/api/v1/cat-care/auth';
