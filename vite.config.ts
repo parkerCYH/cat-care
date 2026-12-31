@@ -31,6 +31,7 @@ export default defineConfig(({ mode }) => ({
         globPatterns: ['**/*.{js,css,html,svg,png,ico,woff2}'],
         globIgnores: ['**/assets/guest-*.js'],
         navigateFallbackDenylist: [/^\/api\//],
+        importScripts: ['cats-cache-sw.js'],
         runtimeCaching: [
           {
             // Cache-first with background revalidate so the cats list appears instantly
@@ -39,7 +40,26 @@ export default defineConfig(({ mode }) => ({
             urlPattern: ({ url, request }) =>
               request.method === 'GET' && url.pathname === '/api/v1/cat-care/cats',
             handler: 'StaleWhileRevalidate',
-            options: { cacheName: CATS_CACHE_NAME },
+            options: {
+              cacheName: CATS_CACHE_NAME,
+              plugins: [
+                {
+                  handlerWillStart: async ({ state }) => {
+                    if (state) {
+                      state.generation = (
+                        globalThis as { catsCacheGeneration?: number }
+                      ).catsCacheGeneration;
+                    }
+                  },
+                  cacheWillUpdate: async ({ response, state }) =>
+                    response.status === 200 &&
+                    state?.generation ===
+                      (globalThis as { catsCacheGeneration?: number }).catsCacheGeneration
+                      ? response
+                      : null,
+                },
+              ],
+            },
           },
         ],
       },
