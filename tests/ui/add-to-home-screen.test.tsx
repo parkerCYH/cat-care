@@ -73,12 +73,14 @@ test.each(places)("iPhone 的一般瀏覽器:%s看得到按鈕,按下去分享�
     expect(screen.queryByText(zh.homeScreen.steps)).toBeNull();
 });
 
-test.each([
+const hiddenCases = [
     ["Android", ANDROID, false],
     ["電腦", DESKTOP, false],
     ["iPad", IPAD, false],
     ["已經從主畫面打開", IPHONE, true],
-])("%s:介紹首頁和系統設定都看不到按鈕", async (_, userAgent, standalone) => {
+] as const;
+
+test.each(hiddenCases)("%s:介紹首頁看不到按鈕", async (_, userAgent, standalone) => {
     useAgent(userAgent);
     define("standalone", standalone);
 
@@ -90,10 +92,7 @@ test.each([
     await actor.click(screen.getByRole("button", { name: "中文" }));
 });
 
-test.each([
-    ["Android", ANDROID, false],
-    ["已經從主畫面打開", IPHONE, true],
-])("%s:系統設定看不到按鈕", async (_, userAgent, standalone) => {
+test.each(hiddenCases)("%s:系統設定看不到按鈕", async (_, userAgent, standalone) => {
     useAgent(userAgent);
     define("standalone", standalone);
 
