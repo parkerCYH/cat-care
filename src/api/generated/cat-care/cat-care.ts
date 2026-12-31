@@ -27,6 +27,7 @@ import type {
   DeleteApiV1CatCareCatsCatId200,
   DeleteApiV1CatCareCatsCatId401,
   DeleteApiV1CatCareCatsCatId404,
+  DeleteApiV1CatCareCatsCatId409,
   DeleteApiV1CatCareCatsCatIdBloodworkRecordsId401,
   DeleteApiV1CatCareCatsCatIdBloodworkRecordsId403,
   DeleteApiV1CatCareCatsCatIdBloodworkRecordsId404,
@@ -490,7 +491,7 @@ export const usePatchApiV1CatCareCatsCatId = <TError = ErrorType<PatchApiV1CatCa
       return useMutation(mutationOptions, queryClient);
     }
     /**
- * @summary Archive a cat (soft delete; caller must be a member)
+ * @summary Archive a cat (soft delete; caller must be its only member)
  */
 export const deleteApiV1CatCareCatsCatId = (
     catId: string,
@@ -505,7 +506,7 @@ export const deleteApiV1CatCareCatsCatId = (
   
 
 
-export const getDeleteApiV1CatCareCatsCatIdMutationOptions = <TError = ErrorType<DeleteApiV1CatCareCatsCatId401 | DeleteApiV1CatCareCatsCatId404>,
+export const getDeleteApiV1CatCareCatsCatIdMutationOptions = <TError = ErrorType<DeleteApiV1CatCareCatsCatId401 | DeleteApiV1CatCareCatsCatId404 | DeleteApiV1CatCareCatsCatId409>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteApiV1CatCareCatsCatId>>, TError,{catId: string}, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof deleteApiV1CatCareCatsCatId>>, TError,{catId: string}, TContext> => {
 
@@ -532,12 +533,12 @@ const {mutation: mutationOptions} = options ?
 
     export type DeleteApiV1CatCareCatsCatIdMutationResult = NonNullable<Awaited<ReturnType<typeof deleteApiV1CatCareCatsCatId>>>
     
-    export type DeleteApiV1CatCareCatsCatIdMutationError = ErrorType<DeleteApiV1CatCareCatsCatId401 | DeleteApiV1CatCareCatsCatId404>
+    export type DeleteApiV1CatCareCatsCatIdMutationError = ErrorType<DeleteApiV1CatCareCatsCatId401 | DeleteApiV1CatCareCatsCatId404 | DeleteApiV1CatCareCatsCatId409>
 
     /**
- * @summary Archive a cat (soft delete; caller must be a member)
+ * @summary Archive a cat (soft delete; caller must be its only member)
  */
-export const useDeleteApiV1CatCareCatsCatId = <TError = ErrorType<DeleteApiV1CatCareCatsCatId401 | DeleteApiV1CatCareCatsCatId404>,
+export const useDeleteApiV1CatCareCatsCatId = <TError = ErrorType<DeleteApiV1CatCareCatsCatId401 | DeleteApiV1CatCareCatsCatId404 | DeleteApiV1CatCareCatsCatId409>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteApiV1CatCareCatsCatId>>, TError,{catId: string}, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof deleteApiV1CatCareCatsCatId>>,

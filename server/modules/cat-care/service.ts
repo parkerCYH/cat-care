@@ -45,8 +45,14 @@ export async function updateCat(
   return repo.updateCat(catId, input);
 }
 
-export async function archiveCat(catId: string) {
-  return repo.archiveCat(catId);
+export type ArchiveResult =
+  | { kind: "ok"; cat: Awaited<ReturnType<typeof repo.archiveCat>> & {} }
+  | { kind: "conflict"; reason: "has_other_caregivers" };
+
+export async function archiveCat(catId: string): Promise<ArchiveResult> {
+  if ((await repo.countCatPlayers(catId)) > 1) return { kind: "conflict", reason: "has_other_caregivers" };
+
+  return { kind: "ok", cat: await repo.archiveCat(catId) };
 }
 
 export type InviteResult =

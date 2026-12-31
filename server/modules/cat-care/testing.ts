@@ -19,6 +19,10 @@ export async function addVomitRecord(catId: string, playerId: string) {
   await db.insert(vomitRecords).values({ catId, recordedBy: playerId, recordedAt: new Date(), vomitType: "hairball" });
 }
 
+export async function listVomitRows(catId: string) {
+  return db.select().from(vomitRecords).where(eq(vomitRecords.catId, catId));
+}
+
 export async function addCatMember(catId: string, playerId: string) {
   await db.insert(catPlayers).values({ catId, playerId });
 }

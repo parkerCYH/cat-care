@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import app from "../../app.js";
 import { cleanupCatCarePlayers, newCatCarePlayer, type CatResponse } from "./routes.e2e.helpers.js";
-import { listCatRows } from "./testing.js";
+import { addVomitRecord, listCatRows, listVomitRows } from "./testing.js";
 
 describe("cat-care routes", () => {
   let ownerCookie: string;
@@ -128,6 +128,64 @@ describe("cat-care routes", () => {
     const allCats = await listCatRows(cat.id);
     const gatewayCat = allCats.find((c) => c.id === cat.id);
     expect(gatewayCat?.archivedAt).toBeTruthy();
+  });
+
+  it("keeps the cat and its records in the database when the only caregiver deletes it", async () => {
+    const owner = await newCatCarePlayer();
+    const createRes = await app.request("/api/v1/cat-care/cats", {
+      method: "POST",
+      headers: { "content-type": "application/json", cookie: owner.cookie },
+      body: JSON.stringify({ name: "Solo Cat" }),
+    });
+    const cat = (await createRes.json()) as CatResponse;
+    await addVomitRecord(cat.id, owner.playerId);
+
+    const res = await app.request(`/api/v1/cat-care/cats/${cat.id}`, {
+      method: "DELETE",
+      headers: { cookie: owner.cookie },
+    });
+    expect(res.status).toBe(200);
+
+    const listRes = await app.request("/api/v1/cat-care/cats", { headers: { cookie: owner.cookie } });
+    expect(await listRes.json()).toEqual([]);
+    expect((await listCatRows(cat.id))[0]?.archivedAt).toBeTruthy();
+    expect(await listVomitRows(cat.id)).toHaveLength(1);
+  });
+
+  it("refuses to delete a cat with two caregivers until the other one leaves", async () => {
+    const holder = await newCatCarePlayer();
+    const other = await newCatCarePlayer();
+    const createRes = await app.request("/api/v1/cat-care/cats", {
+      method: "POST",
+      headers: { "content-type": "application/json", cookie: holder.cookie },
+      body: JSON.stringify({ name: "Shared Cat" }),
+    });
+    const cat = (await createRes.json()) as CatResponse;
+    const catUrl = `/api/v1/cat-care/cats/${cat.id}`;
+    const send = (method: string, path: string, email: string) =>
+      app.request(`${catUrl}${path}`, {
+        method,
+        headers: { "content-type": "application/json", cookie: holder.cookie },
+        body: JSON.stringify({ email }),
+      });
+    expect((await send("POST", "/players", other.profile.email)).status).toBe(201);
+    expect((await send("PUT", "/chip-player", holder.profile.email)).status).toBe(200);
+
+    for (const { cookie } of [holder, other]) {
+      const res = await app.request(catUrl, { method: "DELETE", headers: { cookie } });
+      expect(res.status).toBe(409);
+      expect(await res.json()).toEqual({ error: "has_other_caregivers" });
+    }
+    for (const { cookie } of [holder, other]) {
+      const listRes = await app.request("/api/v1/cat-care/cats", { headers: { cookie } });
+      const cats = (await listRes.json()) as CatResponse[];
+      expect(cats.map((c) => c.id)).toContain(cat.id);
+    }
+
+    const leaveRes = await app.request(`${catUrl}/players/me`, { method: "DELETE", headers: { cookie: other.cookie } });
+    expect(leaveRes.status).toBe(204);
+    const res = await app.request(catUrl, { method: "DELETE", headers: { cookie: holder.cookie } });
+    expect(res.status).toBe(200);
   });
 
   it("404s archiving a cat the caller is not a member of", async () => {

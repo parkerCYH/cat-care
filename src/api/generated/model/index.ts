@@ -8,6 +8,7 @@
 export * from './deleteApiV1CatCareCatsCatId200';
 export * from './deleteApiV1CatCareCatsCatId401';
 export * from './deleteApiV1CatCareCatsCatId404';
+export * from './deleteApiV1CatCareCatsCatId409';
 export * from './deleteApiV1CatCareCatsCatIdBloodworkRecordsId401';
 export * from './deleteApiV1CatCareCatsCatIdBloodworkRecordsId403';
 export * from './deleteApiV1CatCareCatsCatIdBloodworkRecordsId404';

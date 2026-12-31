@@ -147,12 +147,13 @@ const archiveCatRoute = createRoute({
   method: "delete",
   path: "/cats/{catId}",
   tags: ["cat-care"],
-  summary: "Archive a cat (soft delete; caller must be a member)",
+  summary: "Archive a cat (soft delete; caller must be its only member)",
   request: { params: catIdParamSchema },
   responses: {
     200: { description: "Archived", content: { "application/json": { schema: catSchema } } },
     401: invalidSessionResponse,
     404: catNotFoundResponse,
+    409: errorResponse("Other caregivers are still on this cat"),
   },
 });
 
@@ -161,8 +162,9 @@ catRoutes.openapi(archiveCatRoute, async (c) => {
   const auth = await authorizeMember(c, catId);
   if (!auth.ok) return c.json({ error: auth.error }, auth.status);
 
-  const cat = await service.archiveCat(catId);
-  return c.json(cat, 200);
+  const result = await service.archiveCat(catId);
+  if (result.kind === "conflict") return c.json({ error: result.reason }, 409);
+  return c.json(result.cat, 200);
 });
 
 const listCatPlayersRoute = createRoute({

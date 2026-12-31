@@ -185,11 +185,12 @@ test.each(["刪除", "退出"])("%s之後清單沒有那隻貓,直接開網址�
         return new HttpResponse(null, { status: 204 });
     };
     server.use(http.delete(catPath, remove), http.delete(`${catPath}/players/me`, remove));
+    if (action === "刪除") server.use(http.get(`${catPath}/players`, () => HttpResponse.json([player])));
     const { actor, pathname } = await openPage(`/cats/${cat.id}`);
     await screen.findByText(player.email);
 
     const trigger = action === "刪除" ? cats.deleteThisCat : cats.leave;
-    await actor.click(screen.getByRole("button", { name: trigger }));
+    await actor.click(await screen.findByRole("button", { name: trigger }));
     const confirm = action === "刪除" ? cats.confirmDelete : "確定退出";
     await actor.click(screen.getByRole("button", { name: confirm }));
 

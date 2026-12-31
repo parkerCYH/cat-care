@@ -47,6 +47,7 @@ export function CatDetail() {
   const leaveMutation = useDeleteApiV1CatCareCatsCatIdPlayersMe();
 
   const players = playersQuery.data ?? [];
+  const isDeleteBlocked = players.length > 1 || archiveMutation.error?.response?.status === 409;
 
   const handleArchiveConfirm = () => {
     archiveMutation.mutate(
@@ -56,6 +57,11 @@ export function CatDetail() {
           setArchiveOpen(false);
           await syncCats((cats) => cats.filter((listed) => listed.id !== catId));
           navigate('/cats', { replace: true });
+        },
+        onError: (error) => {
+          if (error.response?.status !== 409) return;
+          setArchiveOpen(false);
+          void playersQuery.refetch();
         },
       },
     );
@@ -183,13 +189,16 @@ export function CatDetail() {
       </div>
 
       <div className="mt-8">
-        <button
-          type="button"
-          onClick={() => setArchiveOpen(true)}
-          className="text-sm font-medium text-red-600 underline"
-        >
-          {m.cats.deleteThisCat}
-        </button>
+        {isDeleteBlocked && <p className="text-sm text-gray-500">{m.cats.deleteBlocked}</p>}
+        {!isDeleteBlocked && playersQuery.data && (
+          <button
+            type="button"
+            onClick={() => setArchiveOpen(true)}
+            className="text-sm font-medium text-red-600 underline"
+          >
+            {m.cats.deleteThisCat}
+          </button>
+        )}
       </div>
 
       {isLoginRequiredOpen && <LoginRequiredDialog onClose={closeLoginRequired} />}

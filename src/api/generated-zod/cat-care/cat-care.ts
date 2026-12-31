@@ -77,7 +77,7 @@ export const patchApiV1CatCareCatsCatIdResponse = zod.object({
 })
 
 /**
- * @summary Archive a cat (soft delete; caller must be a member)
+ * @summary Archive a cat (soft delete; caller must be its only member)
  */
 export const deleteApiV1CatCareCatsCatIdParams = zod.object({
   "catId": zod.string().uuid()
