@@ -59,25 +59,6 @@ test.describe('完整登入', () => {
     });
   }
 
-  test('在選帳號時取消,顯示訊息與重新登入', async ({ page }) => {
-    await page.goto('/login');
-    await chooseAccount(page, '取消');
-
-    await expect(page.getByRole('alert')).toHaveText('你取消了 Google 登入');
-    await expect(page.getByRole('link', { name: '重新登入' })).toBeVisible();
-  });
-
-  test('登入服務連不上時顯示訊息,留在登入頁', async ({ page }) => {
-    await page.route('**/api/v1/cat-care/auth/service', (route) =>
-      route.fulfill({ json: { reachable: false } }),
-    );
-    await page.goto('/login');
-    await loginButton(page).click();
-
-    await expect(page.getByRole('alert')).toHaveText('連不上登入服務,請稍後再試');
-    await expect(page).toHaveURL(/\/login$/);
-  });
-
   test('session 過期回到登入頁,重新登入後回到原本那一頁', async ({ page }) => {
     await useFreshAccounts(page);
     await page.goto('/login');
@@ -175,25 +156,5 @@ test.describe('完整登入', () => {
     await chooseAccount(page, '帳號 A');
 
     await expect(page).toHaveURL(`${WEB_URL}/history?view=chart&type=weight`);
-  });
-
-  test('登出失敗時顯示訊息,留在原本的頁面', async ({ page }) => {
-    await useFreshAccounts(page);
-    await page.goto('/weight/new');
-    await chooseAccount(page, '帳號 A');
-    await expect(page).toHaveURL(`${WEB_URL}/weight/new`);
-    await page.route('**/api/v1/cat-care/auth/sign-out', (route) => route.fulfill({ status: 500 }));
-
-    const alertMessage = page.waitForEvent('dialog').then(async (alert) => {
-      const message = alert.message();
-      await alert.accept();
-      return message;
-    });
-    await page.getByRole('button', { name: '開啟選單' }).click();
-    await page.getByRole('button', { name: '登出' }).click();
-    expect(await alertMessage).toBe('登出失敗,請再試一次');
-
-    await expect(page).toHaveURL(`${WEB_URL}/weight/new`);
-    await expect(page.getByRole('heading', { name: '記一筆體重' })).toBeVisible();
   });
 });

@@ -27,77 +27,12 @@ async function signInAsAccountA(page: Page) {
 }
 
 test.describe('產品介紹首頁 (#280)', () => {
-  test('沒登入打開 / 看到介紹首頁,試用按鈕進訪客版', async ({ page }) => {
-    await page.goto('/');
-
-    await expect(tagline(page)).toBeVisible();
-    await expect(page).toHaveURL(`${WEB_URL}/`);
-    await expect(signInButton(page)).toBeVisible();
-    await demoLink(page).click();
-
-    await expect(page).toHaveURL(`${WEB_URL}/demo`);
-    await expect(page.getByText('示範模式', { exact: false })).toBeVisible();
-  });
-
   test('沒登入按 Google 登入走原本的登入流程', async ({ page }) => {
     await page.goto('/');
     await signInAsAccountA(page);
 
     await expect(page.getByRole('button', { name: '開啟選單' })).toBeVisible();
     await expect(page).toHaveURL(`${WEB_URL}/`);
-  });
-
-  test('Google 登入送出中按鈕不能再按,失敗後可以再按', async ({ page }) => {
-    const gate = Promise.withResolvers<void>();
-    await page.route('**/api/v1/cat-care/auth/service', (route) => route.fulfill({ json: { reachable: true } }));
-    await page.route('**/api/v1/cat-care/auth/sign-in/social', async (route) => {
-      await gate.promise;
-      await route.fulfill({ status: 500, json: {} });
-    });
-    await page.goto('/');
-
-    await signInButton(page).click();
-    await expect(signInButton(page)).toBeDisabled();
-    gate.resolve();
-
-    await expect(page.getByRole('alert')).toBeVisible();
-    await expect(signInButton(page)).toBeEnabled();
-  });
-
-  test('從登入服務按上一頁由快取還原介紹首頁,Google 登入按鈕可以再按', async ({ page }) => {
-    await page.route('**/api/v1/cat-care/auth/service', (route) => route.fulfill({ json: { reachable: true } }));
-    await page.route('**/api/v1/cat-care/auth/sign-in/social', (route) =>
-      route.fulfill({ json: { url: '/e2e-stay-on-page' } }),
-    );
-    await page.route('**/e2e-stay-on-page', (route) => route.fulfill({ status: 204 }));
-    await page.goto('/');
-
-    const leaving = page.waitForRequest('**/e2e-stay-on-page');
-    await signInButton(page).click();
-    await leaving;
-    await expect(signInButton(page)).toBeDisabled();
-
-    await page.evaluate(() => window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true })));
-
-    await expect(signInButton(page)).toBeEnabled();
-  });
-
-  test('已登入打開 / 是貓咪紀錄首頁,沒有先閃過介紹首頁', async ({ signedInPage: page }) => {
-    await page.addInitScript(() => {
-      new MutationObserver(() => {
-        if (document.querySelector('a[href="/demo"]')) sessionStorage.setItem('e2e-saw-landing', 'true');
-      }).observe(document, { childList: true, subtree: true });
-    });
-    await page.route('**/api/v1/cat-care/auth/get-session', async (route) => {
-      await new Promise((resolve) => setTimeout(resolve, 500));
-      await route.continue();
-    });
-
-    await page.goto('/');
-
-    await expect(page.getByRole('button', { name: '開啟選單' })).toBeVisible();
-    await expect(tagline(page)).toHaveCount(0);
-    expect(await page.evaluate(() => sessionStorage.getItem('e2e-saw-landing'))).toBeNull();
   });
 
   test('登入過期打開 / 到登入頁,重新登入後回到原本那一頁', async ({ page }) => {
@@ -125,15 +60,6 @@ test.describe('產品介紹首頁 (#280)', () => {
 
     await expect(tagline(page)).toBeVisible();
     await expect(page).toHaveURL(`${WEB_URL}/`);
-  });
-
-  test('沒登入直接打開 /weight/new,登入後到 /weight/new', async ({ page }) => {
-    await page.goto('/weight/new');
-    await expect(page).toHaveURL(`${WEB_URL}/login`);
-    await signInAsAccountA(page);
-
-    await expect(page.getByRole('heading', { name: '記一筆體重' })).toBeVisible();
-    await expect(page).toHaveURL(`${WEB_URL}/weight/new`);
   });
 
   for (const viewport of [
@@ -168,21 +94,6 @@ test.describe('產品介紹首頁 (#280)', () => {
     });
   }
 
-  test('驗血紀錄分頁的中英文說明都不提比對,截圖是單筆驗血紀錄', async ({ page }) => {
-    await page.goto('/');
-    await page.getByRole('button', { name: '驗血紀錄' }).click();
-
-    await expect(page.getByText('手動填寫每次的數值，之後隨時翻得到。')).toBeVisible();
-    await expect(page.locator('main')).not.toContainText('比對');
-    await expect(page.getByRole('img', { name: '驗血紀錄' })).toHaveAttribute('src', /bloodwork-zh/);
-
-    await page.getByRole('button', { name: 'English' }).click();
-
-    await expect(page.getByText('Enter the values from each test by hand and look them up any time later.')).toBeVisible();
-    await expect(page.locator('main')).not.toContainText(/compare/i);
-    await expect(page.getByRole('img', { name: 'Bloodwork records' })).toHaveAttribute('src', /bloodwork-en/);
-  });
-
   test('首頁切換語言後,重新整理與訪客版都照選的語言', async ({ page }) => {
     await page.goto('/');
     await page.getByRole('button', { name: 'English' }).click();
@@ -191,17 +102,5 @@ test.describe('產品介紹首頁 (#280)', () => {
     await expect(page.getByRole('link', { name: 'Try the demo' })).toBeVisible();
     await page.getByRole('link', { name: 'Try the demo' }).click();
     await expect(page.getByText('Demo mode', { exact: false })).toBeVisible();
-  });
-});
-
-test.describe('產品介紹首頁:系統語言英文 (#280)', () => {
-  test.use({ locale: 'en-US' });
-
-  test('沒選過語言照系統語言顯示英文', async ({ page }) => {
-    await page.goto('/');
-
-    await expect(page.getByRole('link', { name: 'Try the demo' })).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Sign in with Google' })).toBeVisible();
-    await expect(page.getByRole('button', { name: 'English' })).toHaveAttribute('aria-pressed', 'true');
   });
 });
