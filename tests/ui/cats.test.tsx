@@ -21,6 +21,51 @@ test("貓咪編輯帶入原值", async () => {
     expect(value("#notes")).toBe("原備註");
 });
 
+test.each([
+    ["沒有碰過出生日期", ""],
+    ["填了出生日期又清空", "2020-03-15"],
+])("新增貓咪%s:只填名字送出,內容沒有出生日期,到新貓的詳情頁", async (_, typed) => {
+    const sent: unknown[] = [];
+    const created = { ...cat, id: "cat-new", name: "Nori", birthdate: null };
+    server.use(
+        http.post("*/api/v1/cat-care/cats", async ({ request }) => {
+            sent.push(await request.json());
+            server.use(http.get("*/api/v1/cat-care/cats", () => HttpResponse.json([created])));
+            return HttpResponse.json(created, { status: 201 });
+        }),
+    );
+    const { actor } = await openPage("/cats/new");
+
+    await actor.type(await screen.findByLabelText(cats.name), "Nori");
+    if (typed) {
+        const birthdate = screen.getByLabelText(cats.birthdateOptional);
+        await actor.type(birthdate, typed);
+        await actor.clear(birthdate);
+    }
+    await actor.click(screen.getByRole("button", { name: cats.create }));
+
+    expect(await screen.findByRole("heading", { name: "Nori" })).toBeTruthy();
+    expect(sent).toEqual([{ name: "Nori", notes: "" }]);
+    expect(screen.getAllByText(cats.notFilled).length).toBeGreaterThan(0);
+});
+
+test("新增貓咪有填出生日期:照常送出", async () => {
+    const sent: unknown[] = [];
+    server.use(
+        http.post("*/api/v1/cat-care/cats", async ({ request }) => {
+            sent.push(await request.json());
+            return HttpResponse.json({ ...cat, id: "cat-new" }, { status: 201 });
+        }),
+    );
+    const { actor } = await openPage("/cats/new");
+
+    await actor.type(await screen.findByLabelText(cats.name), "Nori");
+    await actor.type(screen.getByLabelText(cats.birthdateOptional), "2020-03-15");
+    await actor.click(screen.getByRole("button", { name: cats.create }));
+
+    await waitFor(() => expect(sent).toEqual([{ name: "Nori", birthdate: "2020-03-15", notes: "" }]));
+});
+
 test("貓咪詳情的退出確認框:按退出開啟,取消後關閉並可再開", async () => {
     const { actor } = await openPage(`/cats/${cat.id}`);
 

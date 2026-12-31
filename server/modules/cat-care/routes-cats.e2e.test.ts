@@ -43,6 +43,38 @@ describe("cat-care routes", () => {
     expect(getRes.status).toBe(200);
   });
 
+  const postCat = (body: object) =>
+    app.request("/api/v1/cat-care/cats", {
+      method: "POST",
+      headers: { "content-type": "application/json", cookie: ownerCookie },
+      body: JSON.stringify(body),
+    });
+
+  const catCount = async () => {
+    const res = await app.request("/api/v1/cat-care/cats", { headers: { cookie: ownerCookie } });
+    return ((await res.json()) as CatResponse[]).length;
+  };
+
+  it("creates a cat without a birthdate and stores it empty", async () => {
+    const res = await postCat({ name: "No Birthday" });
+    expect(res.status).toBe(201);
+    const { id } = (await res.json()) as CatResponse;
+
+    const getRes = await app.request(`/api/v1/cat-care/cats/${id}`, { headers: { cookie: ownerCookie } });
+    expect(((await getRes.json()) as CatResponse).birthdate).toBeNull();
+  });
+
+  it.each(["", "not-a-date", "2019/05/02", "2019-02-30"])(
+    "rejects creating a cat with birthdate %j and adds no cat",
+    async (birthdate) => {
+      const before = await catCount();
+
+      const res = await postCat({ name: "Bad Birthday", birthdate });
+      expect(res.status).toBe(400);
+      expect(await catCount()).toBe(before);
+    },
+  );
+
   it("404s a cat the caller is not a member of", async () => {
     const createRes = await app.request("/api/v1/cat-care/cats", {
       method: "POST",

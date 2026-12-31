@@ -15,7 +15,7 @@ import * as zod from 'zod';
 
 export const postApiV1CatCareCatsBody = zod.object({
   "name": zod.string().min(1),
-  "birthdate": zod.string().optional(),
+  "birthdate": zod.string().date().optional(),
   "notes": zod.string().optional()
 })
 

@@ -50,7 +50,7 @@ const createCatRoute = createRoute({
         "application/json": {
           schema: z.object({
             name: z.string().min(1),
-            birthdate: z.string().optional(),
+            birthdate: z.string().date().optional(),
             notes: z.string().optional(),
           }),
         },
