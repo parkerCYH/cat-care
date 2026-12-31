@@ -105,3 +105,28 @@ test.each(paths)("清單已經有牠,%s馬上顯示,不向後端確認", async (
     await expectShown(path);
     expect(freshReads).toBe(0);
 });
+
+test.each(paths)("確認最新清單還沒回應時,%s顯示載入中並留在原頁", async (path) => {
+    let respond = () => {};
+    const gate = new Promise<void>((resolve) => {
+        respond = resolve;
+    });
+    server.use(
+        http.get(listPath, async ({ request }) => {
+            if (!new URL(request.url).searchParams.has("fresh")) return HttpResponse.json([other]);
+            freshReads += 1;
+            await gate;
+            return HttpResponse.json(latest);
+        }),
+    );
+
+    const view = await openPage(path);
+
+    await waitFor(() => expect(freshReads).toBe(1));
+    expect(await screen.findByText(cats.loading)).toBeTruthy();
+    expect(view.pathname()).toBe(path);
+
+    respond();
+    await expectShown(path);
+    expect(view.pathname()).toBe(path);
+});
