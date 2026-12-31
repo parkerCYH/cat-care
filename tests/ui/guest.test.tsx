@@ -160,13 +160,12 @@ test("訪客改過、刪過資料後,能從系統設定恢復成原本的示範�
     await click(actor, "button", "確定");
     await click(actor, "button", "關閉");
     await waitFor(() => expect(all(catLinks)).toHaveLength(originalCount));
-    await actor.click(all(catLinks)[0]);
-    await new Promise((r) => setTimeout(r, 800));
     queryClient.removeQueries({ type: "inactive" });
     await actor.click(all(catLinks)[0]);
     await waitFor(() => expect(main().textContent).toContain("示範資料:愛喝水龍頭的水"));
     expect(main().textContent).toContain("麻糬");
 
+    await act(async () => void (await useGuestStore.persist.rehydrate()));
     await open("/history?type=weight");
     await waitFor(async () => expect((await find(weightRow)).textContent).toContain("4.2"));
     expect((await find(weightRow)).textContent).not.toContain("4.91");
