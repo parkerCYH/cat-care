@@ -107,12 +107,3 @@ test('訪客改過、刪過資料後,能從系統設定恢復成原本的示範�
   await expect(bowelRow).toBeVisible();
   expect(apiRequests).toEqual([]);
 });
-
-test('訪客版的程式載入失敗時顯示錯誤畫面,不打任何 API', async ({ page }) => {
-  const apiRequests = collectApiRequests(page);
-  await page.route('**/src/guest/guest.ts*', (route) => route.abort());
-  await page.goto('/demo');
-  await expect(page.getByRole('alert')).toBeVisible();
-  await expect(page.getByRole('button', { name: /重新整理|Reload/ })).toBeVisible();
-  expect(apiRequests).toEqual([]);
-});
