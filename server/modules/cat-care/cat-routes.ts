@@ -1,7 +1,8 @@
 import { OpenAPIHono, createRoute, z } from "@hono/zod-openapi";
 import { readPlayerId } from "../auth/index.js";
 import {
-  errorResponseSchema,
+  errorResponse,
+  invalidSessionResponse,
   catIdParamSchema,
   taipeiDateFormat,
   authorizeMember,
@@ -58,10 +59,7 @@ const createCatRoute = createRoute({
   },
   responses: {
     201: { description: "Cat created", content: { "application/json": { schema: catSchema } } },
-    401: {
-      description: "Missing or invalid session",
-      content: { "application/json": { schema: errorResponseSchema } },
-    },
+    401: invalidSessionResponse,
   },
 });
 
@@ -81,10 +79,7 @@ const listCatsRoute = createRoute({
   summary: "List cats the caller Player belongs to",
   responses: {
     200: { description: "Cats", content: { "application/json": { schema: z.array(catSchema) } } },
-    401: {
-      description: "Missing or invalid session",
-      content: { "application/json": { schema: errorResponseSchema } },
-    },
+    401: invalidSessionResponse,
   },
 });
 
@@ -104,10 +99,7 @@ const getCatRoute = createRoute({
   request: { params: catIdParamSchema },
   responses: {
     200: { description: "Cat", content: { "application/json": { schema: catSchema } } },
-    401: {
-      description: "Missing or invalid session",
-      content: { "application/json": { schema: errorResponseSchema } },
-    },
+    401: invalidSessionResponse,
     404: catNotFoundResponse,
   },
 });
@@ -136,10 +128,7 @@ const updateCatRoute = createRoute({
   },
   responses: {
     200: { description: "Updated", content: { "application/json": { schema: catSchema } } },
-    401: {
-      description: "Missing or invalid session",
-      content: { "application/json": { schema: errorResponseSchema } },
-    },
+    401: invalidSessionResponse,
     404: catNotFoundResponse,
   },
 });
@@ -162,10 +151,7 @@ const archiveCatRoute = createRoute({
   request: { params: catIdParamSchema },
   responses: {
     200: { description: "Archived", content: { "application/json": { schema: catSchema } } },
-    401: {
-      description: "Missing or invalid session",
-      content: { "application/json": { schema: errorResponseSchema } },
-    },
+    401: invalidSessionResponse,
     404: catNotFoundResponse,
   },
 });
@@ -190,10 +176,7 @@ const listCatPlayersRoute = createRoute({
       description: "Members",
       content: { "application/json": { schema: z.array(invitedPlayerSchema) } },
     },
-    401: {
-      description: "Missing or invalid session",
-      content: { "application/json": { schema: errorResponseSchema } },
-    },
+    401: invalidSessionResponse,
     404: catNotFoundResponse,
   },
 });
@@ -224,14 +207,8 @@ const invitePlayerRoute = createRoute({
   },
   responses: {
     201: { description: "Joined", content: { "application/json": { schema: invitedPlayerSchema } } },
-    401: {
-      description: "Missing or invalid session",
-      content: { "application/json": { schema: errorResponseSchema } },
-    },
-    404: {
-      description: "Cat not found, caller is not a member, or no Player exists for that email",
-      content: { "application/json": { schema: errorResponseSchema } },
-    },
+    401: invalidSessionResponse,
+    404: errorResponse("Cat not found, caller is not a member, or no Player exists for that email"),
   },
 });
 
@@ -254,18 +231,9 @@ const leaveCatRoute = createRoute({
   request: { params: catIdParamSchema },
   responses: {
     204: { description: "Left" },
-    401: {
-      description: "Missing or invalid session",
-      content: { "application/json": { schema: errorResponseSchema } },
-    },
-    404: {
-      description: "Caller is not a member of this cat",
-      content: { "application/json": { schema: errorResponseSchema } },
-    },
-    409: {
-      description: "Caller is the chip-registration custodian, or leaving would orphan the cat",
-      content: { "application/json": { schema: errorResponseSchema } },
-    },
+    401: invalidSessionResponse,
+    404: errorResponse("Caller is not a member of this cat"),
+    409: errorResponse("Caller is the chip-registration custodian, or leaving would orphan the cat"),
   },
 });
 
@@ -297,18 +265,9 @@ const setChipPlayerRoute = createRoute({
   },
   responses: {
     200: { description: "Updated", content: { "application/json": { schema: catSchema } } },
-    401: {
-      description: "Missing or invalid session",
-      content: { "application/json": { schema: errorResponseSchema } },
-    },
-    404: {
-      description: "Cat not found, caller is not a member, or no Player exists for that email",
-      content: { "application/json": { schema: errorResponseSchema } },
-    },
-    409: {
-      description: "Target Player is not yet a member of this cat",
-      content: { "application/json": { schema: errorResponseSchema } },
-    },
+    401: invalidSessionResponse,
+    404: errorResponse("Cat not found, caller is not a member, or no Player exists for that email"),
+    409: errorResponse("Target Player is not yet a member of this cat"),
   },
 });
 

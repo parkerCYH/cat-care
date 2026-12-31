@@ -18,6 +18,7 @@ export const invalidAccessTokenResponse = errorResponse("Missing or invalid acce
 export const catNotFoundResponse = errorResponse("Cat not found or caller is not a member");
 export const recordNotFoundResponse = errorResponse("Record not found for this cat, or caller is not a member");
 export const notRecorderResponse = errorResponse("Player is not the original recorder");
+export const invalidSessionResponse = errorResponse("Missing or invalid session");
 
 export const catIdParamSchema = z.object({ catId: z.string().uuid() });
 

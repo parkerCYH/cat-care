@@ -4,7 +4,7 @@ import { reportError } from "../../shared/error-report.js";
 import { exceptionChain } from "../../shared/error-scrub.js";
 import { AiUnavailable } from "../ai/index.js";
 import * as aiService from "./ai-service.js";
-import { authorizeMember, catIdParamSchema, catRecordParamSchema, errorResponse, jsonResponse } from "./route-shared.js";
+import { authorizeMember, catIdParamSchema, catRecordParamSchema, errorResponse, invalidSessionResponse, jsonResponse } from "./route-shared.js";
 
 export const catCareAiRoutes = new OpenAPIHono();
 
@@ -20,7 +20,7 @@ function aiUnavailable(c: Context, error: unknown) {
 }
 
 const memberErrors = {
-  401: errorResponse("Missing or invalid session"),
+  401: invalidSessionResponse,
   404: errorResponse("Not found"),
 };
 
