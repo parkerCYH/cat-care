@@ -9,6 +9,7 @@ import { WeightNew } from '@/pages/WeightNew';
 import { FluidInjectionNew } from '@/pages/FluidInjectionNew';
 import { BloodworkNew } from '@/pages/BloodworkNew';
 import { Login } from '@/pages/Login';
+import { Privacy } from '@/pages/Privacy';
 import { AuthCallback } from '@/pages/AuthCallback';
 import { History } from '@/pages/History';
 import { NotFound } from '@/pages/NotFound';
@@ -46,6 +47,10 @@ const routes: RouteObject[] = [
   {
     path: '/login',
     element: <Login />,
+  },
+  {
+    path: '/privacy',
+    element: <Privacy />,
   },
   {
     path: '/login/callback',

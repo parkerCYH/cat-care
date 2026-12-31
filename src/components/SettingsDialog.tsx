@@ -1,5 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useCallback, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { AddToHomeScreen } from '@/components/AddToHomeScreen';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { useChooseLanguage, useLanguage, useMessages } from '@/i18n/language';
@@ -75,6 +76,9 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
           onCancel={() => setRestoreOpen(false)}
         />
       )}
+      <Link to="/privacy" className="mt-4 flex min-h-[48px] items-center justify-center text-sm text-gray-600 underline">
+        {messages.privacy.title}
+      </Link>
       <button
         type="button"
         onClick={onClose}

@@ -1,7 +1,9 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { AddToHomeScreen } from '@/components/AddToHomeScreen';
+import { LanguageToggle } from '@/components/LanguageToggle';
 import { useMountEffect } from '@/hooks/useMountEffect';
-import { useChooseLanguage, useLanguage, useMessages } from '@/i18n/language';
+import { useLanguage, useMessages } from '@/i18n/language';
 import { GUEST_BASE_PATH } from '@/lib/guestMode';
 import { startGoogleSignIn } from '@/lib/session';
 import homeZh from '@/assets/landing/home-zh.jpg';
@@ -17,27 +19,6 @@ const SHOTS = {
   bloodwork: { zh: bloodworkZh, en: bloodworkEn },
 };
 const SHOT_KEYS = ['home', 'chart', 'bloodwork'] as const;
-
-function LanguageToggle() {
-  const language = useLanguage();
-  const chooseLanguage = useChooseLanguage();
-
-  return (
-    <div className="flex justify-end gap-1">
-      {(['zh', 'en'] as const).map((option) => (
-        <button
-          key={option}
-          type="button"
-          aria-pressed={language === option}
-          onClick={() => chooseLanguage(option)}
-          className={`rounded-full px-3 py-1 text-xs font-medium ${language === option ? 'bg-gray-900 text-white' : 'text-gray-600'}`}
-        >
-          {option === 'zh' ? '中文' : 'English'}
-        </button>
-      ))}
-    </div>
-  );
-}
 
 function EntryButtons() {
   const messages = useMessages();
@@ -79,6 +60,12 @@ function EntryButtons() {
       >
         {messages.login.googleSignIn}
       </button>
+      <p className="text-center text-xs text-gray-500">
+        {messages.privacy.consentPrefix}
+        <Link to="/privacy" className="underline">
+          {messages.privacy.title}
+        </Link>
+      </p>
     </div>
   );
 }

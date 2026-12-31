@@ -282,3 +282,15 @@ test("切換成英文,示範標示與範例說明跟著換", async () => {
     expect(screen.getByText("Submit this sample report").closest("button")).toBeTruthy();
     expect(screen.queryByText(NOTICE)).toBeNull();
 });
+
+test("訪客版系統設定有隱私權政策連結，點開後可以回到原本的頁面", async () => {
+    const actor = await open("/cats");
+    await click(actor, "button", messages.zh.layout.openMenu);
+    await click(actor, "button", messages.zh.settings.title);
+    await click(actor, "link", messages.zh.privacy.title);
+    expect(router.state.location.pathname).toBe("/demo/privacy");
+    expect(screen.getByRole("heading", { name: messages.zh.privacy.title, level: 1 })).toBeTruthy();
+
+    await click(actor, "button", messages.zh.privacy.back);
+    expect(router.state.location.pathname).toBe("/demo/cats");
+});

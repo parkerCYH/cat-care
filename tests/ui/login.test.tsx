@@ -123,7 +123,12 @@ test("沒選過語言,系統語言英文時介紹首頁顯示英文", async () =
     vi.resetModules();
     vi.stubGlobal("navigator", { language: "en-US", userAgent: navigator.userAgent });
     const { Landing } = await import("@/pages/Landing");
-    render(<Landing />);
+    const { MemoryRouter } = await import("react-router-dom");
+    render(
+        <MemoryRouter>
+            <Landing />
+        </MemoryRouter>,
+    );
 
     expect(screen.getByRole("link", { name: "Try the demo" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Sign in with Google" })).toBeTruthy();

@@ -1,5 +1,6 @@
 import { useMessages } from '@/i18n/language';
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useMountEffect } from '@/hooks/useMountEffect';
 import { startGoogleSignIn } from '@/lib/session';
 
@@ -41,6 +42,12 @@ export function Login() {
       >
         {messages.login.googleSignIn}
       </button>
+      <p className="text-center text-xs text-gray-500">
+        {messages.privacy.consentPrefix}
+        <Link to="/privacy" className="underline">
+          {messages.privacy.title}
+        </Link>
+      </p>
     </div>
   );
 }

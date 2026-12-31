@@ -6,6 +6,7 @@ import { cats } from "./cats";
 import { common } from "./common";
 import { fluid } from "./fluid";
 import { landing } from "./landing";
+import { privacy } from "./privacy";
 import { shell } from "./shell";
 import { vomit } from "./vomit";
 import { weight } from "./weight";
@@ -21,6 +22,7 @@ export const messages = {
     ...common.zh,
     ...fluid.zh,
     ...landing.zh,
+    ...privacy.zh,
     ...vomit.zh,
     ...weight.zh,
   },
@@ -34,6 +36,7 @@ export const messages = {
     ...common.en,
     ...fluid.en,
     ...landing.en,
+    ...privacy.en,
     ...vomit.en,
     ...weight.en,
   },

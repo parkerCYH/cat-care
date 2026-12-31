@@ -75,7 +75,7 @@ export default tseslint.config(
     rules: { 'local/no-chinese-outside-dictionary': 'error' },
   },
   {
-    files: ['src/components/SettingsDialog.tsx', 'src/pages/Landing.tsx'],
+    files: ['src/components/SettingsDialog.tsx', 'src/components/LanguageToggle.tsx'],
     rules: { 'local/no-chinese-outside-dictionary': ['error', ['中文']] },
   },
 );
