@@ -6,6 +6,8 @@ import { ProtectedRoute } from './ProtectedRoute';
 import { Home } from '@/pages/Home';
 import { BowelNew } from '@/pages/BowelNew';
 import { WeightNew } from '@/pages/WeightNew';
+import { VisitNew } from '@/pages/VisitNew';
+import { VisitDetail } from '@/pages/visit/VisitDetail';
 import { FluidInjectionNew } from '@/pages/FluidInjectionNew';
 import { BloodworkNew } from '@/pages/BloodworkNew';
 import { Login } from '@/pages/Login';
@@ -74,6 +76,14 @@ const routes: RouteObject[] = [
       {
         path: '/bowel/new',
         element: <BowelNew />,
+      },
+      {
+        path: '/visit/new',
+        element: <VisitNew />,
+      },
+      {
+        path: '/visit/:id',
+        element: <VisitDetail />,
       },
       {
         path: '/weight/new',

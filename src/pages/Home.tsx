@@ -5,6 +5,8 @@ import { EmptyState } from '@/components/EmptyState';
 import { RetryButton } from '@/components/RetryState/RetryButton';
 import { TimelineRow } from '@/components/TimelineRow';
 import { useCurrentCat } from '@/hooks/useCurrentCat';
+import { useVisitRecords } from '@/lib/visit';
+import { variant } from '../../mockup/settings';
 import { addDays, toDateParam, toTaipeiDateParam } from '@/lib/date';
 
 const QUICK_ACTIONS = [
@@ -66,7 +68,18 @@ function HomeContent({ catId }: { catId: string }) {
             {action.key === 'photo' || action.key === 'manual' ? m.home[action.key] : m.timeline[action.key]}
           </Link>
         ))}
+        {variant === 'a' && (
+          <Link
+            to="/visit/new"
+            className="col-span-3 flex min-h-14 items-center justify-center gap-1 rounded-xl border border-gray-900 px-2 text-sm font-semibold text-gray-900"
+          >
+            <span aria-hidden="true">🏥</span>
+            {m.visit.addButton}
+          </Link>
+        )}
       </div>
+
+      {variant === 'b' && <VisitCard catId={catId} />}
 
       <RecentRecords catId={catId} />
 
@@ -77,6 +90,31 @@ function HomeContent({ catId }: { catId: string }) {
         {m.home.allHistory}
       </Link>
     </div>
+  );
+}
+
+function VisitCard({ catId }: { catId: string }) {
+  const m = useMessages();
+  const { data } = useVisitRecords(catId);
+  const last = data?.[0];
+
+  return (
+    <section className="flex items-center gap-3 rounded-xl border border-pink-200 bg-pink-50 px-3 py-3">
+      <Link to={last ? `/visit/${last.id}` : '/visit/new'} className="min-w-0 flex-1">
+        <h2 className="text-sm font-semibold text-gray-900">🏥 {m.visit.cardTitle}</h2>
+        <p className="text-xs text-gray-600">
+          {last ? `${m.visit.lastVisit} ${last.visitDate}` : m.visit.noVisit}
+        </p>
+        {last?.nextVisitDate && (
+          <p className="text-xs text-gray-600">
+            {m.visit.nextVisit} {last.nextVisitDate}
+          </p>
+        )}
+      </Link>
+      <Link to="/visit/new" className="shrink-0 rounded-full bg-gray-900 px-4 py-2 text-sm font-semibold text-white">
+        {m.visit.addButton}
+      </Link>
+    </section>
   );
 }
 

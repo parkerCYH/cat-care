@@ -8,6 +8,7 @@ import { fluid } from "./fluid";
 import { landing } from "./landing";
 import { privacy } from "./privacy";
 import { shell } from "./shell";
+import { visit } from "./visit";
 import { vomit } from "./vomit";
 import { weight } from "./weight";
 
@@ -23,6 +24,7 @@ export const messages = {
     ...fluid.zh,
     ...landing.zh,
     ...privacy.zh,
+    ...visit.zh,
     ...vomit.zh,
     ...weight.zh,
   },
@@ -37,6 +39,7 @@ export const messages = {
     ...fluid.en,
     ...landing.en,
     ...privacy.en,
+    ...visit.en,
     ...vomit.en,
     ...weight.en,
   },

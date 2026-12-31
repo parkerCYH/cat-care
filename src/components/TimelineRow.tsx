@@ -5,11 +5,14 @@ import { formatSite, formatVolume } from '@/lib/fluidInjection';
 import { formatStoolType } from '@/lib/stoolType';
 import { TIMELINE_TYPES } from '@/lib/timeline';
 import { formatVomitType } from '@/lib/vomit';
+import type { VisitTimelineItem } from '@/lib/visit';
 import { useMessages } from '@/i18n/language';
 import { formatKg } from '@/pages/weight/weightShared';
 
-function summarize(item: TimelineItem, m: ReturnType<typeof useMessages>): string {
+function summarize(item: TimelineItem | VisitTimelineItem, m: ReturnType<typeof useMessages>): string {
   switch (item.type) {
+    case 'visit':
+      return [item.hospital, item.reason].filter(Boolean).join(' · ') || m.visit.rowFallback;
     case 'bowel':
       return formatStoolType(item.stoolType);
     case 'vomit':
@@ -23,7 +26,7 @@ function summarize(item: TimelineItem, m: ReturnType<typeof useMessages>): strin
   }
 }
 
-export function TimelineRow({ item }: { item: TimelineItem }) {
+export function TimelineRow({ item }: { item: TimelineItem | VisitTimelineItem }) {
   const m = useMessages();
   return (
     <Link
@@ -33,7 +36,9 @@ export function TimelineRow({ item }: { item: TimelineItem }) {
       <span role="img" aria-label={m.timeline[item.type]}>
         {TIMELINE_TYPES[item.type].icon}
       </span>
-      <span className="text-sm tabular-nums text-gray-500">{formatTime(item.occurredAt)}</span>
+      {item.type !== 'visit' && (
+        <span className="text-sm tabular-nums text-gray-500">{formatTime(item.occurredAt)}</span>
+      )}
       <span
         className={`min-w-0 flex-1 truncate text-sm ${
           item.type === 'bowel' && item.isAbnormal ? 'font-semibold text-red-600' : 'text-gray-900'
