@@ -2,6 +2,8 @@ import { screen, waitFor } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
 import { act } from "react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
+import { getGetApiV1CatCareCatsQueryKey } from "@/api/generated/cat-care/cat-care";
+import { queryClient } from "@/api/queryClient";
 import { messages } from "@/i18n/messages";
 import { router } from "@/routes/router";
 import { cat, catPath, user as player } from "./api";
@@ -60,23 +62,42 @@ test("從清單進詳情頁和編輯頁,不讀單一貓", async () => {
     expect(singleReads).toBe(0);
 });
 
-test("清單讀到之後再讀失敗,詳情頁照常顯示", async () => {
-    const { actor, pathname } = await openPage("/cats");
-    const link = await screen.findByRole("link", { name: cat.name });
-    let failedReads = 0;
+test.each(["詳情頁", "編輯頁"])("清單讀到之後再讀失敗,%s照常顯示", async (page) => {
+    const path = page === "編輯頁" ? `/cats/${cat.id}/edit` : `/cats/${cat.id}`;
+    const { pathname } = await openPage("/cats");
+    await screen.findByRole("link", { name: cat.name });
+    server.use(http.get(listPath, () => HttpResponse.json({}, { status: 500 })));
+
+    await act(() => router.navigate(path));
+
+    await waitFor(() =>
+        expect(queryClient.getQueryState(getGetApiV1CatCareCatsQueryKey())?.status).toBe("error"),
+    );
+    if (page === "編輯頁") expect(inputValue()).toBe(cat.name);
+    else expect(await heading(cat.name)).toBeTruthy();
+    expect(screen.queryByText(cats.catFailed)).toBeNull();
+    expect(pathname()).toBe(path);
+});
+
+test.each([`/cats/${cat.id}`, `/cats/${cat.id}/edit`])("直接開 %s、清單還在讀時顯示載入中", async (path) => {
+    let respond = () => {};
+    const gate = new Promise<void>((resolve) => {
+        respond = resolve;
+    });
     server.use(
-        http.get(listPath, () => {
-            failedReads += 1;
-            return HttpResponse.json({}, { status: 500 });
+        http.get(listPath, async () => {
+            await gate;
+            return HttpResponse.json(stored);
         }),
     );
+    const { pathname } = await openPage(path);
 
-    await actor.click(link);
+    expect(await screen.findByText(cats.loading)).toBeTruthy();
+    expect(pathname()).toBe(path);
 
-    await waitFor(() => expect(failedReads).toBeGreaterThan(0));
-    await new Promise((resolve) => setTimeout(resolve, 100));
-    expect(await heading(cat.name)).toBeTruthy();
-    expect(pathname()).toBe(`/cats/${cat.id}`);
+    respond();
+    if (path.endsWith("edit")) await waitFor(() => expect(inputValue()).toBe(cat.name));
+    else expect(await heading(cat.name)).toBeTruthy();
 });
 
 test.each([`/cats/${cat.id}`, `/cats/${cat.id}/edit`])("直接開 %s、讀清單失敗,留在原頁可重試", async (path) => {
