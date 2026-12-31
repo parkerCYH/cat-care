@@ -144,6 +144,8 @@ npx playwright test -c playwright.smoke.config.ts --workers=3
 ```
 
 It targets `SMOKE_CAT_CARE_URL` and, if `SMOKE_COMMIT` is set, checks which commit is live.
+The browser runs with the `zh-TW` locale. The test that starts a sign-in is skipped by default
+because it stores a short-lived OAuth state row in the database; set `SMOKE_SIGN_IN=1` to run it.
 
 ## Mockup mode
 

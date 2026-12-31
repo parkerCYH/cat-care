@@ -8,5 +8,6 @@ export default defineConfig({
   reporter: [['list']],
   use: {
     baseURL: process.env.SMOKE_CAT_CARE_URL ?? 'https://cat-care-hazel.vercel.app',
+    locale: 'zh-TW',
   },
 });

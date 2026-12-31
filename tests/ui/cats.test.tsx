@@ -149,3 +149,25 @@ test("邀請沒登入過的人,說明請對方先登入一次,輸入的 Email �
     expect(screen.getByLabelText<HTMLInputElement>("Email").value).toBe(email);
     expect(sent).toEqual([{ email }]);
 });
+
+test("邀請照護者成功後回詳情頁,馬上看到新成員", async () => {
+    const invited = { id: "user-2", name: "Momo Keeper", email: "momo@example.com", image: null };
+    const players = [player];
+    const sent: unknown[] = [];
+    server.use(
+        http.get(`${catPath}/players`, () => HttpResponse.json(players)),
+        http.post(`${catPath}/players`, async ({ request }) => {
+            sent.push(await request.json());
+            players.push(invited);
+            return HttpResponse.json(invited, { status: 201 });
+        }),
+    );
+    const { actor, pathname } = await openPage(`/cats/${cat.id}`);
+    await actor.click(await screen.findByRole("link", { name: cats.invite }));
+    await actor.type(await screen.findByLabelText("Email"), invited.email);
+    await actor.click(screen.getByRole("button", { name: cats.sendInvite }));
+
+    expect(await screen.findByText(invited.name)).toBeTruthy();
+    expect(pathname()).toBe(`/cats/${cat.id}`);
+    expect(sent).toEqual([{ email: invited.email }]);
+});

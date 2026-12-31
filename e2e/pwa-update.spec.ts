@@ -1,6 +1,8 @@
+import { randomUUID } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { test, expect, signInContextWith } from './support/fixtures';
+import { createCat } from './support/api';
 import { PREVIEW_URL } from './support/local-api';
 
 const SW_PATH = path.resolve(process.cwd(), 'dist-e2e/sw.js');
@@ -11,6 +13,7 @@ test.describe('PWA 更新提示', () => {
   test('preview 版本有新的 service worker 時出現更新提示', async ({ page, session }) => {
     const originalSw = fs.readFileSync(SW_PATH, 'utf8');
     try {
+      const cat = await createCat(session, `更新貓-${randomUUID().slice(0, 8)}`);
       await signInContextWith(page.context(), session);
       await page.goto(`${PREVIEW_URL}/`);
       await expect(page).not.toHaveURL(/\/login/);
@@ -48,6 +51,9 @@ test.describe('PWA 更新提示', () => {
 
       await expect(page.getByRole('button', { name: '開啟選單' })).toBeVisible();
       await expect(page.getByText('有新版本可以更新')).toHaveCount(0);
+      await expect(page).not.toHaveURL(/\/login/);
+      await page.goto(`${PREVIEW_URL}/cats`);
+      await expect(page.getByRole('link', { name: cat.name })).toBeVisible();
     } finally {
       fs.writeFileSync(SW_PATH, originalSw);
     }
