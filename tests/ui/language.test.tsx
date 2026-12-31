@@ -1,9 +1,9 @@
-import { screen, within } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
 import type { UserEvent } from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { afterEach, expect, test } from "vitest";
 import { messages } from "@/i18n/messages";
-import { catPath, user as player } from "./api";
+import { cat, catPath, user as player } from "./api";
 import { openPage } from "./render";
 import { server } from "./setup";
 
@@ -77,4 +77,60 @@ test("已登入的人沒有恢復按鈕", async () => {
     await actor.click(screen.getByRole("button", { name: zh.settings.title }));
     expect(await screen.findByRole("dialog", { name: zh.settings.title })).toBeTruthy();
     expect(screen.queryByRole("button", { name: zh.settings.restoreDemo })).toBeNull();
+});
+
+test("英文介面:邀請頁 email 格式錯誤顯示英文訊息", async () => {
+    const { actor } = await openPage(`/cats/${cat.id}/invite`);
+    await screen.findByLabelText("Email");
+    await toEnglish(actor);
+
+    await actor.type(screen.getByLabelText("Email"), "not-an-email");
+    await actor.click(screen.getByRole("button", { name: "Send invite" }));
+
+    expect(await screen.findByText("Enter a valid email address")).toBeTruthy();
+});
+
+const fluid = {
+    id: "fluid-1",
+    catId: cat.id,
+    site: "other",
+    siteOther: "back",
+    fluidType: "other",
+    fluidTypeOther: "saline",
+    volumeMl: 100,
+    notes: null,
+    injectedAt: "2026-07-01T00:00:00.000Z",
+    injectedBy: player.id,
+};
+const weight = {
+    id: "weight-1",
+    catId: cat.id,
+    weightGrams: 4200,
+    notes: "ok",
+    measuredAt: "2026-07-01T00:00:00.000Z",
+    measuredBy: player.id,
+};
+
+test.each([
+    ["/fluid-injection/new", "1.5", "Volume must be a whole number"],
+    [`/fluid-injection/${fluid.id}/edit`, "1.5", "Volume must be a whole number"],
+    ["/weight/new", "4.255", "Weight can have at most two decimal places"],
+    [`/weight/${weight.id}/edit`, "4.255", "Weight can have at most two decimal places"],
+])("英文介面:%s 數字填錯顯示自己的訊息,不跳瀏覽器內建提示", async (path, typed, message) => {
+    server.use(
+        http.get(`${catPath}/fluid-injections`, () => HttpResponse.json([fluid])),
+        http.get(`${catPath}/weight-records`, () => HttpResponse.json([weight])),
+    );
+    const { actor, pathname } = await openPage(path);
+    const field = () => document.querySelector<HTMLInputElement>('input[type="number"]')!;
+    await waitFor(() => expect(field()).toBeTruthy());
+    await toEnglish(actor);
+
+    await actor.clear(field());
+    await actor.type(field(), typed);
+    await actor.click(document.querySelector<HTMLButtonElement>('button[type="submit"]')!);
+
+    expect(await screen.findByText(message)).toBeTruthy();
+    expect(field().form!.noValidate).toBe(true);
+    expect(pathname()).toBe(path);
 });
