@@ -94,7 +94,7 @@ in an httpOnly cookie, so page scripts cannot read that cookie.
 
 ## Running locally
 
-You need Node.js 22 and Docker.
+You need Node.js 24 and Docker.
 
 ```bash
 npm install
