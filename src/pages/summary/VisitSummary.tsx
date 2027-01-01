@@ -9,7 +9,7 @@ import { RetryButton } from '@/components/RetryState/RetryButton';
 import { useCurrentCat } from '@/hooks/useCurrentCat';
 import { useMessages } from '@/i18n/language';
 import { todayInTaipei } from '@/lib/date';
-import { fill, recentBloodworks, summarize, summaryPeriod } from '@/lib/visitSummary';
+import { recentBloodworks, summarize, summaryPeriod } from '@/lib/visitSummary';
 import { SummaryBloodwork } from './SummaryBloodwork';
 import { Card } from './SummaryCard';
 import { SummaryNumbers } from './SummaryNumbers';
@@ -71,7 +71,7 @@ function SummaryOfCat({ catId }: { catId: string }) {
               className="min-h-10 min-w-0 flex-1 rounded-lg border border-gray-200 bg-white px-2"
             >
               {list.map((item) => (
-                <option key={item.id} value={item.id}>{fill(m.summary.sinceVisit, item.visitDate)}</option>
+                <option key={item.id} value={item.id}>{m.summary.sinceVisit(item.visitDate)}</option>
               ))}
               {list.length === 0 && <option value="recent">{m.summary.recent}</option>}
               <option value="custom">{m.summary.custom}</option>

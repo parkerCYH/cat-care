@@ -8,8 +8,6 @@ import { formatVomitType } from '@/lib/vomit';
 export const MAX_SUMMARY_DAYS = 366;
 const DEFAULT_DAYS = 90;
 
-export const fill = (text: string, value: string | number) => text.replace(/\{\w+\}/, String(value));
-
 export function summaryPeriod(start: string | null, today: string) {
   const earliest = fromDayNumber(toDayNumber(today) - MAX_SUMMARY_DAYS + 1);
   const wanted = start ?? fromDayNumber(toDayNumber(today) - DEFAULT_DAYS + 1);

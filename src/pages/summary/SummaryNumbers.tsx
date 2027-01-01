@@ -1,5 +1,5 @@
 import { useMessages } from '@/i18n/language';
-import { fill, linePositions, type summarize } from '@/lib/visitSummary';
+import { linePositions, type summarize } from '@/lib/visitSummary';
 import { Card } from './SummaryCard';
 
 export function SummaryNumbers({ stats }: { stats: ReturnType<typeof summarize> }) {
@@ -9,10 +9,10 @@ export function SummaryNumbers({ stats }: { stats: ReturnType<typeof summarize> 
   const now = weights.at(-1)?.kg;
   const first = weights[0]?.kg;
   const change = weights.length > 1 ? now! - first! : null;
-  const kinds = vomit.kinds.map(([kind, count]) => `${kind} ${fill(m.summary.times, count)}`);
+  const kinds = vomit.kinds.map(([kind, count]) => `${kind} ${m.summary.times(count)}`);
   const gapText = [
-    bowel.averageGap !== null && fill(m.summary.averageGap, bowel.averageGap.toFixed(1)),
-    bowel.longestGap !== null && fill(m.summary.longestGap, bowel.longestGap),
+    bowel.averageGap !== null && m.summary.averageGap(bowel.averageGap.toFixed(1)),
+    bowel.longestGap !== null && m.summary.longestGap(bowel.longestGap),
   ].filter((text): text is string => !!text);
 
   const weightCard = (
@@ -23,7 +23,7 @@ export function SummaryNumbers({ stats }: { stats: ReturnType<typeof summarize> 
             <p className="text-4xl font-bold text-gray-900">{now.toFixed(2)}<span className="text-base font-normal"> kg</span></p>
             {change !== null && (
               <p className="text-sm text-gray-600">
-                {fill(m.summary.weightFrom, first!.toFixed(2))} · <b>{change > 0 ? '+' : ''}{change.toFixed(2)} kg</b>
+                {m.summary.weightFrom(first!.toFixed(2))} · <b>{change > 0 ? '+' : ''}{change.toFixed(2)} kg</b>
               </p>
             )}
           </div>
@@ -36,11 +36,10 @@ export function SummaryNumbers({ stats }: { stats: ReturnType<typeof summarize> 
     {
       title: m.summary.bowel,
       count: bowel.count,
-      main: fill(m.summary.times, bowel.count),
-      details: [fill(m.summary.abnormal, bowel.abnormal), ...gapText],
+      details: [m.summary.abnormal(bowel.abnormal), ...gapText],
     },
-    { title: m.summary.vomit, count: vomit.count, main: fill(m.summary.times, vomit.count), details: kinds },
-    { title: m.summary.fluid, count: fluid.count, main: fill(m.summary.times, fluid.count), details: [fill(m.summary.totalMl, fluid.totalMl)] },
+    { title: m.summary.vomit, count: vomit.count, details: kinds },
+    { title: m.summary.fluid, count: fluid.count, details: [m.summary.totalMl(fluid.totalMl)] },
   ];
 
   return (
@@ -52,7 +51,7 @@ export function SummaryNumbers({ stats }: { stats: ReturnType<typeof summarize> 
             <h2 className="w-16 shrink-0 text-sm font-semibold text-gray-500">{row.title}</h2>
             {row.count ? (
               <>
-                <p className="w-14 shrink-0 text-2xl font-bold text-gray-900">{row.main}</p>
+                <p className="w-14 shrink-0 text-2xl font-bold text-gray-900">{m.summary.times(row.count)}</p>
                 <p className="text-sm text-gray-600">{row.details.join(' · ')}</p>
               </>
             ) : none}
