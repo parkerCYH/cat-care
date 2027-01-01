@@ -75,6 +75,7 @@ test("有就醫紀錄時從最近一次就醫起算,看得到獸醫的話和用�
     expect(await screen.findByText(since(10))).toBeTruthy();
     expect(await screen.findByText("多喝水")).toBeTruthy();
     expect(screen.getByText("益生菌")).toBeTruthy();
+    expect(screen.getByRole("heading", { name: `${summary.lastVisit} ${daysAgo(10)}` })).toBeTruthy();
     expect(screen.queryByText(summary.clipped)).toBeNull();
 });
 
@@ -115,6 +116,35 @@ test("改選別次就醫紀錄或自己選日期,每一項跟著變", async () =
     await waitFor(() => expect(screen.getAllByText(summary.none)).toHaveLength(4));
     expect(text()).toContain("4.20");
     expect(text()).not.toContain("共 100 mL");
+});
+
+test("改選期間後驗血跟著變", async () => {
+    const record = (id: string, days: number, bun: number) => ({ id, recordedAt: at(days), status: "confirmed", bun });
+    server.use(
+        http.get(`${catPath}/bloodwork-records`, () =>
+            HttpResponse.json([record("a", 40, 22), record("b", 5, 33)]),
+        ),
+    );
+    const { actor } = await openPage("/summary");
+    expect(await screen.findByRole("cell", { name: "33" })).toBeTruthy();
+    expect(screen.queryByRole("cell", { name: "22" })).toBeNull();
+
+    await actor.selectOptions(screen.getByRole("combobox"), "old");
+    expect(await screen.findByRole("cell", { name: "22" })).toBeTruthy();
+    expect(screen.getByRole("cell", { name: "33" })).toBeTruthy();
+
+    await actor.selectOptions(screen.getByRole("combobox"), "custom");
+    fireEvent.change(screen.getByLabelText(summary.custom, { selector: "input" }), { target: { value: daysAgo(3) } });
+    expect(await screen.findByText(since(3))).toBeTruthy();
+    await waitFor(() => expect(screen.queryByRole("cell", { name: "33" })).toBeNull());
+    expect(screen.queryByRole("cell", { name: "22" })).toBeNull();
+});
+
+test("體重只有一筆時只顯示那一筆", async () => {
+    serveItems(items.filter((item) => item.id === "w2"));
+    await openPage("/summary");
+    expect(await screen.findByText("4.20")).toBeTruthy();
+    expect(text()).not.toContain(summary.weightFrom("4.20"));
 });
 
 test("沒有紀錄的項目看得到說明", async () => {
