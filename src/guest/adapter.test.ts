@@ -139,6 +139,7 @@ describe('guest adapter', () => {
     const { data: history } = await client.get(`${url}/${record.id}/health-advice`);
     expect(history).toMatchObject([{ id: created.id, bloodworkRecordIds: [record.id] }]);
     expect(history[0].advice).not.toEqual(created.advice);
+    expect((await client.post(`${url}/health-advice`, { bloodworkRecordIds: Array(5).fill(record.id) })).status).toBeLessThan(300);
     await expect(client.post(`${url}/health-advice`, { bloodworkRecordIds: Array(6).fill(record.id) })).rejects.toMatchObject({ response: { status: 400 } });
     await expect(client.post(`${url}/health-advice`, { bloodworkRecordIds: ['missing'] })).rejects.toMatchObject({
       response: { status: 404 },
