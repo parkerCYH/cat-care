@@ -134,7 +134,7 @@ export function FluidInjectionEdit() {
         volumeMl: values.volumeMl,
         fluidType: values.fluidType as (typeof FLUID_TYPE_OPTIONS)[number],
         fluidTypeOther: values.fluidType === 'other' ? values.fluidTypeOther?.trim() : undefined,
-        notes: values.notes?.trim() || undefined,
+        notes: values.notes?.trim() || null,
       },
     });
   });

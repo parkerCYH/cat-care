@@ -221,3 +221,23 @@ test("切換貓咪後,體重紀錄頁換成那隻貓的紀錄", async () => {
     expect(await screen.findByText(/5\.2/)).toBeTruthy();
     expect(screen.queryByText(/4\.1/)).toBeNull();
 });
+
+test("體重編輯清空備註(只打空白):送出清空", async () => {
+    const sent: unknown[] = [];
+    server.use(
+        http.patch(`${catPath}/weight-records/${record.id}`, async ({ request }) => {
+            sent.push(await request.json());
+            return HttpResponse.json(record);
+        }),
+    );
+    const { actor } = await openPage(`/weight/${record.id}/edit`);
+
+    const input = await screen.findByLabelText(weight.weightKilograms);
+    await waitFor(() => expect((input as HTMLInputElement).value).toBe("4.2"));
+    const notes = document.querySelector<HTMLTextAreaElement>("#notes")!;
+    await actor.clear(notes);
+    await actor.type(notes, "   ");
+    await actor.click(screen.getByRole("button", { name: common.save }));
+
+    await waitFor(() => expect(sent).toMatchObject([{ notes: null }]));
+});

@@ -70,8 +70,8 @@ export function CatEdit() {
       catId,
       data: {
         name: values.name,
-        birthdate: values.birthdate || undefined,
-        notes: values.notes?.trim() || undefined,
+        birthdate: values.birthdate || null,
+        notes: values.notes?.trim() || null,
       },
     });
   });

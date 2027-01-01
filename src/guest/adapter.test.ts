@@ -38,6 +38,23 @@ describe('guest adapter', () => {
     expect((await client.get(url)).data).toHaveLength(before);
   });
 
+  it('clears the optional fields of a demo cat and records', async () => {
+    const { client } = setup();
+    await client.patch(CAT, { birthdate: '2020-01-01', notes: 'old' });
+    await client.patch(CAT, { birthdate: null, notes: null });
+    expect((await client.get(CAT)).data).toMatchObject({ birthdate: null, notes: null });
+
+    for (const [resource, body] of [
+      ['weight-records', { weightGrams: 4000 }],
+      ['fluid-injections', { site: 'nape', volumeMl: 80, fluidType: 'lactatedRingers' }],
+    ] as const) {
+      const url = `${CAT}/${resource}`;
+      const { data: created } = await client.post(url, { ...body, notes: 'old' });
+      await client.patch(`${url}/${created.id}`, { notes: null });
+      expect((await client.get(url)).data).toContainEqual(expect.objectContaining({ id: created.id, notes: null }));
+    }
+  });
+
   it('keeps both languages when a demo text is saved unchanged', async () => {
     const { client, useEnglish } = setup();
     const { data: cat } = await client.get(CAT);

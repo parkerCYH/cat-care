@@ -62,8 +62,8 @@ export const patchApiV1CatCareCatsCatIdParams = zod.object({
 
 export const patchApiV1CatCareCatsCatIdBody = zod.object({
   "name": zod.string().min(1).optional(),
-  "birthdate": zod.string().date().optional(),
-  "notes": zod.string().optional()
+  "birthdate": zod.string().date().nullish(),
+  "notes": zod.string().nullish()
 })
 
 export const patchApiV1CatCareCatsCatIdResponse = zod.object({
@@ -276,7 +276,7 @@ export const patchApiV1CatCareCatsCatIdWeightRecordsIdBody = zod.object({
   "measuredAt": zod.string().datetime({}).optional(),
   "weightGrams": zod.number().min(patchApiV1CatCareCatsCatIdWeightRecordsIdBodyWeightGramsMin).optional(),
   "method": zod.enum(['catScale', 'holdAndSubtract', 'other']).optional(),
-  "notes": zod.string().optional()
+  "notes": zod.string().nullish()
 })
 
 export const patchApiV1CatCareCatsCatIdWeightRecordsIdResponse = zod.object({
@@ -369,7 +369,7 @@ export const patchApiV1CatCareCatsCatIdFluidInjectionsIdBody = zod.object({
   "volumeMl": zod.number().min(patchApiV1CatCareCatsCatIdFluidInjectionsIdBodyVolumeMlMin).optional(),
   "fluidType": zod.enum(['normalSaline', 'lactatedRingers', 'other']).optional(),
   "fluidTypeOther": zod.string().min(1).optional(),
-  "notes": zod.string().optional()
+  "notes": zod.string().nullish()
 })
 
 export const patchApiV1CatCareCatsCatIdFluidInjectionsIdResponse = zod.object({

@@ -33,8 +33,8 @@ const nonFutureDateSchema = z.string().date().refine(
 
 const updateCatBodySchema = z.object({
   name: z.string().min(1).optional(),
-  birthdate: nonFutureDateSchema.optional(),
-  notes: z.string().optional(),
+  birthdate: nonFutureDateSchema.nullable().optional(),
+  notes: z.string().nullable().optional(),
 });
 
 export const catRoutes = new OpenAPIHono();

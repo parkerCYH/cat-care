@@ -103,7 +103,7 @@ const updateWeightRecordRoute = createRoute({
             measuredAt: recordTimeSchema.optional(),
             weightGrams: z.number().int().positive().optional(),
             method: methodSchema.optional(),
-            notes: z.string().optional(),
+            notes: z.string().nullable().optional(),
           }),
         },
       },

@@ -84,7 +84,7 @@ export async function findCatById(catId: string) {
 
 export async function updateCat(
   catId: string,
-  patch: { name?: string; birthdate?: string; notes?: string },
+  patch: { name?: string; birthdate?: string | null; notes?: string | null },
 ) {
   const [cat] = await db.update(cats).set(patch).where(eq(cats.id, catId)).returning();
   return cat;
@@ -199,7 +199,7 @@ export async function findWeightRecordById(id: string) {
 
 export async function updateWeightRecord(
   id: string,
-  patch: { measuredAt?: Date; weightGrams?: number; method?: Method; notes?: string },
+  patch: { measuredAt?: Date; weightGrams?: number; method?: Method; notes?: string | null },
 ) {
   const [row] = await db.update(weightRecords).set(patch).where(eq(weightRecords.id, id)).returning();
   return row;
@@ -296,7 +296,7 @@ export async function updateFluidInjection(
     volumeMl?: number;
     fluidType?: FluidType;
     fluidTypeOther?: string | null;
-    notes?: string;
+    notes?: string | null;
   },
 ) {
   const [row] = await db.update(fluidInjections).set(patch).where(eq(fluidInjections.id, id)).returning();

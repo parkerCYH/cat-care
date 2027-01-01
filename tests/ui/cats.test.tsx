@@ -171,3 +171,26 @@ test("邀請照護者成功後回詳情頁,馬上看到新成員", async () => {
     expect(pathname()).toBe(`/cats/${cat.id}`);
     expect(sent).toEqual([{ email: invited.email }]);
 });
+
+test("貓咪編輯清空出生日期與備註(只打空白):送出清空", async () => {
+    const sent: unknown[] = [];
+    const full = { ...cat, birthdate: "2020-03-15", notes: "原備註" };
+    server.use(
+        http.get("*/api/v1/cat-care/cats", () => HttpResponse.json([full])),
+        http.patch(catPath, async ({ request }) => {
+            sent.push(await request.json());
+            return HttpResponse.json(cat);
+        }),
+    );
+    const { actor } = await openPage(`/cats/${cat.id}/edit`);
+
+    const birthdate = await screen.findByLabelText(cats.birthdateOptional);
+    await waitFor(() => expect((birthdate as HTMLInputElement).value).toBe("2020-03-15"));
+    await actor.clear(birthdate);
+    const notes = document.querySelector<HTMLTextAreaElement>("#notes")!;
+    await actor.clear(notes);
+    await actor.type(notes, "   ");
+    await actor.click(screen.getByRole("button", { name: messages.zh.common.save }));
+
+    await waitFor(() => expect(sent).toEqual([{ name: cat.name, birthdate: null, notes: null }]));
+});

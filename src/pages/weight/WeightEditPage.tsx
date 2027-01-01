@@ -116,7 +116,7 @@ export function WeightEditPage() {
         measuredAt: fromDatetimeLocalValue(values.measuredAt),
         weightGrams: gramsFromKgInput(values.weightKg),
         method: values.method,
-        notes: values.notes || undefined,
+        notes: values.notes?.trim() || null,
       },
     });
   };

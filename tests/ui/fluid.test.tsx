@@ -60,3 +60,21 @@ test("點滴編輯:帶入原值,改選項後「其他」文字清空", async () 
     expect(siteText().value).toBe("");
     expect(typeText().value).toBe("");
 });
+
+test("點滴編輯清空備註:送出清空", async () => {
+    const sent: unknown[] = [];
+    server.use(
+        http.get(`${catPath}/fluid-injections`, () => HttpResponse.json([record])),
+        http.patch(`${catPath}/fluid-injections/${record.id}`, async ({ request }) => {
+            sent.push(await request.json());
+            return HttpResponse.json(record);
+        }),
+    );
+    const { actor } = await openPage(`/fluid-injection/${record.id}/edit`);
+
+    await waitFor(() => expect(siteText().value).toBe("腹側"));
+    await actor.clear(document.querySelector<HTMLTextAreaElement>("#notes")!);
+    await actor.click(button(messages.zh.common.save));
+
+    await waitFor(() => expect(sent).toMatchObject([{ notes: null }]));
+});

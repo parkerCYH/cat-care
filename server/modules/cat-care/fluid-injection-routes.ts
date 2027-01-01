@@ -63,7 +63,7 @@ const updateFluidInjectionBodySchema = z.object({
   volumeMl: z.number().int().positive().optional(),
   fluidType: fluidTypeSchema.optional(),
   fluidTypeOther: z.string().min(1).optional(),
-  notes: z.string().optional(),
+  notes: z.string().nullable().optional(),
 });
 
 export const fluidInjectionRoutes = new OpenAPIHono();

@@ -40,7 +40,7 @@ export async function getCatForPlayer(catId: string, playerId: string) {
 
 export async function updateCat(
   catId: string,
-  input: { name?: string; birthdate?: string; notes?: string },
+  input: { name?: string; birthdate?: string | null; notes?: string | null },
 ) {
   return repo.updateCat(catId, input);
 }
@@ -190,7 +190,7 @@ export async function updateWeightRecord(
   catId: string,
   recordId: string,
   playerId: string,
-  input: { measuredAt?: string; weightGrams?: number; method?: Method; notes?: string },
+  input: { measuredAt?: string; weightGrams?: number; method?: Method; notes?: string | null },
 ): Promise<EditResult<Awaited<ReturnType<typeof repo.updateWeightRecord>>>> {
   const record = await repo.findWeightRecordById(recordId);
   if (!record || record.catId !== catId) return { kind: "not_found" };
@@ -297,7 +297,7 @@ export async function updateFluidInjection(
     volumeMl?: number;
     fluidType?: FluidType;
     fluidTypeOther?: string;
-    notes?: string;
+    notes?: string | null;
   },
 ): Promise<UpdateFluidInjectionResult> {
   const record = await repo.findFluidInjectionById(recordId);

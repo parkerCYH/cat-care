@@ -20,5 +20,6 @@ export type PatchApiV1CatCareCatsCatIdFluidInjectionsIdBody = {
   fluidType?: PatchApiV1CatCareCatsCatIdFluidInjectionsIdBodyFluidType;
   /** @minLength 1 */
   fluidTypeOther?: string;
-  notes?: string;
+  /** @nullable */
+  notes?: string | null;
 };
