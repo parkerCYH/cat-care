@@ -6,6 +6,7 @@ import { EmptyState } from '@/components/EmptyState';
 import { RetryButton } from '@/components/RetryState/RetryButton';
 import { useCurrentCat } from '@/hooks/useCurrentCat';
 import { formatGroupLabel, formatTime } from '@/lib/date';
+import { ADVICE_RECORD_MAX } from '../../../server/shared/advice-limit';
 
 /**
  * `/bloodwork/table` — 票 23：驗血歷史列表，先前只能在剛建立紀錄後導向單筆詳情頁
@@ -45,6 +46,8 @@ export function BloodworkTable() {
     }
     return ordered;
   })();
+
+  const isSelectionFull = selectedIds.length >= ADVICE_RECORD_MAX;
 
   function toggleSelected(id: string) {
     setSelectedIds((current) =>
@@ -91,8 +94,9 @@ export function BloodworkTable() {
                     type="checkbox"
                     aria-label={m.blood.selectRecord}
                     checked={selectedIds.includes(record.id)}
+                    disabled={isSelectionFull && !selectedIds.includes(record.id)}
                     onChange={() => toggleSelected(record.id)}
-                    className="h-5 w-5 shrink-0 rounded border-gray-300"
+                    className="h-5 w-5 shrink-0 rounded border-gray-300 disabled:opacity-40"
                   />
                   <Link to={`/bloodwork/${record.id}`} className="flex flex-1 items-center gap-3">
                     <span className="text-sm text-gray-900">{formatTime(record.recordedAt)}</span>
@@ -116,7 +120,12 @@ export function BloodworkTable() {
 
       {selectedIds.length > 0 && (
         <div className="fixed inset-x-0 bottom-0 z-10 flex items-center justify-between gap-3 border-t border-gray-100 bg-white px-4 py-3">
-          <p className="text-sm text-gray-600">{m.blood.selected(selectedIds.length)}</p>
+          <div>
+            <p className="text-sm text-gray-600">{m.blood.selected(selectedIds.length)}</p>
+            {isSelectionFull && (
+              <p className="text-xs text-amber-700">{m.blood.selectionLimit(ADVICE_RECORD_MAX)}</p>
+            )}
+          </div>
           <button
             type="button"
             onClick={() =>

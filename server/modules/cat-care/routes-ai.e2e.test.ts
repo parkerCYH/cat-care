@@ -3,6 +3,7 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } 
 import app from "../../app.js";
 import { env } from "../../shared/env.js";
 import * as repo from "./repository.js";
+import { countAiUsage } from "./testing.js";
 import { CatResponse, cleanupCatCarePlayers, newCatCarePlayer } from "./routes.e2e.helpers.js";
 
 const sentryEvents = vi.hoisted(() => [] as unknown[]);
@@ -186,6 +187,29 @@ describe("健康建議", () => {
     const history = await app.request(`${BASE}/${catId}/bloodwork-records/${ids[0]}/health-advice`, { headers: { cookie } });
     expect(await history.json()).toMatchObject([{ advice }]);
     expect(aiBodies).toHaveLength(1);
+  });
+
+  it("健康建議可以選 5 筆,6 筆回 400 且不呼叫 AI、不算次數", async () => {
+    const id = await newRecordId(1);
+    aiText = JSON.stringify({ abnormalFindings: [], possibleCauses: [], recommendedActions: [] });
+    const usedBefore = await countAiUsage(playerId);
+    const rejected = await post("/bloodwork-records/health-advice", { bloodworkRecordIds: Array(6).fill(id) });
+    expect(rejected.status).toBe(400);
+    expect(aiBodies).toHaveLength(0);
+    expect(await countAiUsage(playerId)).toBe(usedBefore);
+    const ids = await Promise.all([1, 2, 3, 4, 5].map((value) => newRecordId(value)));
+    const accepted = await post("/bloodwork-records/health-advice", { bloodworkRecordIds: ids });
+    expect(accepted.status).toBe(200);
+    expect(await countAiUsage(playerId)).toBe(usedBefore + 1);
+  });
+
+  it("以前用 6 筆產生的健康建議讀得到", async () => {
+    const ids = await Promise.all([1, 2, 3, 4, 5, 6].map((value) => newRecordId(value)));
+    const advice = { abnormalFindings: ["舊建議"], possibleCauses: [], recommendedActions: [] };
+    await repo.createHealthAdvice({ requestedBy: playerId, advice, bloodworkRecordIds: ids });
+    const history = await app.request(`${BASE}/${catId}/bloodwork-records/${ids[5]}/health-advice`, { headers: { cookie } });
+    expect(history.status).toBe(200);
+    expect(await history.json()).toMatchObject([{ advice, bloodworkRecordIds: ids }]);
   });
 
   it("AI 失敗時執行紀錄沒有驗血數值", async () => {

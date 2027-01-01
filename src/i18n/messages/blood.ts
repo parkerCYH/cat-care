@@ -49,6 +49,7 @@ const zh = {
     pending: "待確認",
     generated: (time: string) => `${time} 產生`,
     selected: (count: number) => `已選 ${count} 筆`,
+    selectionLimit: (max: number) => `最多選 ${max} 筆`,
     errors: {
       timeRequired: "請選擇時間",
       timeInFuture: "時間不能晚於現在",
@@ -143,6 +144,7 @@ const en: typeof zh = {
     pending: "Unconfirmed",
     generated: (time: string) => `Generated ${time}`,
     selected: (count: number) => `${count} selected`,
+    selectionLimit: (max: number) => `You can select up to ${max} records`,
     errors: {
       timeRequired: "Please choose a time",
       timeInFuture: "Time cannot be later than now",

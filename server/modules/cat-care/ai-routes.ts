@@ -5,6 +5,7 @@ import { exceptionChain } from "../../shared/error-scrub.js";
 import { AiUnavailable } from "../ai/index.js";
 import { AiDailyLimitReached } from "./ai-limit.js";
 import * as aiService from "./ai-service.js";
+import { ADVICE_RECORD_MAX } from "../../shared/advice-limit.js";
 import { authorizeMember, catIdParamSchema, catRecordParamSchema, errorResponse, invalidSessionResponse, jsonResponse } from "./route-shared.js";
 import { TEXT_MAX_LENGTH } from "../../shared/text-limit.js";
 
@@ -86,7 +87,7 @@ const requestHealthAdviceRoute = createRoute({
   method: "post",
   path: "/cats/{catId}/bloodwork-records/health-advice",
   tags: ["cat-care"],
-  request: { params: catIdParamSchema, body: { content: { "application/json": { schema: z.object({ bloodworkRecordIds: z.array(z.string().uuid()).min(1) }) } } } },
+  request: { params: catIdParamSchema, body: { content: { "application/json": { schema: z.object({ bloodworkRecordIds: z.array(z.string().uuid()).min(1).max(ADVICE_RECORD_MAX) }) } } } },
   responses: { 200: jsonResponse("Health advice", healthAdviceResponseSchema), ...aiErrors },
 });
 

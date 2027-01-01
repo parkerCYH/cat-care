@@ -18,6 +18,7 @@ import { guestChatText } from '@/i18n/messages/guestChat';
 import { guestDemoText } from '@/i18n/messages/guestDemo';
 import { toTaipeiDateParam } from '@/lib/date';
 import { GUEST_USER } from '@/lib/guestMode';
+import { ADVICE_RECORD_MAX } from '../../server/shared/advice-limit';
 import { catSchema, recordSchema, visitInstant, type GuestAdvice, type GuestCat, type GuestConversation, type GuestRecord, type GuestText } from './data';
 import type { createGuestStore } from './store';
 
@@ -272,7 +273,7 @@ export function createGuestAdapter(store: GuestStore, getLanguage: () => Languag
 
   const createAdvice = (catId: string, body: Body): Reply => {
     const ids = (body.bloodworkRecordIds ?? []) as string[];
-    if (ids.length === 0) return fail(400);
+    if (ids.length === 0 || ids.length > ADVICE_RECORD_MAX) return fail(400);
     if (!ids.every((recordId) => isBloodworkOf(catId, recordId))) return fail(404);
     const advice = { id: crypto.randomUUID(), catId, bloodworkRecordIds: ids, createdAt: new Date().toISOString() };
     store.getState().saveAdvice(advice);

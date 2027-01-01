@@ -1,7 +1,7 @@
 import { eq, inArray, sql } from "drizzle-orm";
 import { vi } from "vitest";
 import { db } from "../../shared/db.js";
-import { bloodworkRecords, catPlayers, cats, healthAdvice, vomitRecords } from "./schema.js";
+import { bloodworkRecords, catPlayers, cats, healthAdvice, vomitRecords, aiUsages } from "./schema.js";
 
 export async function listCatRows(catId: string) {
   return db.select().from(cats).where(eq(cats.id, catId));
@@ -51,4 +51,9 @@ export async function createDraftBloodworkRecord(catId: string, playerId: string
     .values({ catId, recordedBy: playerId, recordedAt: recordedAt ? new Date(recordedAt) : new Date(), status: "draft", ...values })
     .returning();
   return row!;
+}
+
+export async function countAiUsage(playerId: string) {
+  const rows = await db.select().from(aiUsages).where(eq(aiUsages.playerId, playerId));
+  return rows.length;
 }
