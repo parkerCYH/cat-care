@@ -1,0 +1,89 @@
+// @vitest-environment jsdom
+import { describe, expect, it } from 'vitest';
+import { linePositions, recentBloodworks, summarize, summaryPeriod } from './visitSummary';
+
+const today = '2026-06-30';
+const at = (date: string) => `${date}T04:00:00.000Z`;
+const bowel = (date: string, isAbnormal = false) => ({ type: 'bowel', occurredAt: at(date), isAbnormal });
+const run = (items: unknown[]) => summarize(items as Parameters<typeof summarize>[0], today);
+
+describe('summaryPeriod', () => {
+  it('沒有開始日期時取最近 90 天', () => {
+    expect(summaryPeriod(null, today)).toEqual({ from: '2026-04-02', to: today, clipped: false });
+  });
+  it('剛好 366 天不裁,367 天裁成 366 天', () => {
+    expect(summaryPeriod('2025-06-30', today)).toMatchObject({ from: '2025-06-30', clipped: false });
+    expect(summaryPeriod('2025-06-29', today)).toMatchObject({ from: '2025-06-30', clipped: true });
+  });
+  it('開始日期在今天之後時取今天', () => {
+    expect(summaryPeriod('2026-07-05', today)).toMatchObject({ from: today, clipped: false });
+  });
+});
+
+describe('summarize', () => {
+  it('沒有紀錄', () => {
+    expect(run([])).toEqual({
+      weights: [],
+      bowel: { count: 0, abnormal: 0, averageGap: null, longestGap: null },
+      vomit: { count: 0, kinds: [] },
+      fluid: { count: 0, totalMl: 0 },
+    });
+  });
+  it('體重由舊到新,點滴加總,嘔吐依種類計數', () => {
+    const stats = run([
+      { type: 'weight', occurredAt: at('2026-06-20'), weightGrams: 4100 },
+      { type: 'weight', occurredAt: at('2026-06-01'), weightGrams: 4300 },
+      { type: 'fluid', occurredAt: at('2026-06-01'), volumeMl: 100 },
+      { type: 'fluid', occurredAt: at(today), volumeMl: 50 },
+      { type: 'vomit', occurredAt: at(today), vomitType: 'other', vomitTypeOther: '草' },
+      { type: 'vomit', occurredAt: at(today), vomitType: 'other', vomitTypeOther: '草' },
+    ]);
+    expect(stats.weights.map((weight) => weight.kg)).toEqual([4.3, 4.1]);
+    expect(stats.fluid).toEqual({ count: 2, totalMl: 150 });
+    expect(stats.vomit.count).toBe(2);
+    expect(stats.vomit.kinds.map(([, count]) => count)).toEqual([2]);
+  });
+  it('最久間隔算到今天,平均只算紀錄之間', () => {
+    expect(run([bowel('2026-06-20'), bowel('2026-06-22', true), bowel('2026-06-24')]).bowel).toEqual({
+      count: 3,
+      abnormal: 1,
+      averageGap: 2,
+      longestGap: 6,
+    });
+  });
+  it('只有一次排便時用到今天的天數', () => {
+    expect(run([bowel('2026-06-25')]).bowel).toMatchObject({ averageGap: null, longestGap: 5 });
+  });
+  it('今天剛排便且只有一次時不算最久間隔', () => {
+    expect(run([bowel(today)]).bowel.longestGap).toBeNull();
+  });
+  it('日期照台灣時間算', () => {
+    const late = { type: 'bowel', occurredAt: '2026-06-28T17:00:00.000Z', isAbnormal: false };
+    expect(run([late]).bowel.longestGap).toBe(1);
+  });
+});
+
+describe('recentBloodworks', () => {
+  const record = (date: string, status = 'confirmed') => ({ id: `${date}-${status}`, recordedAt: at(date), status });
+  const pick = (records: unknown[]) =>
+    recentBloodworks(records as Parameters<typeof recentBloodworks>[0], '2026-06-01', today).map((item) => item.id);
+
+  it('含期間第一天與最後一天,不含期間外與草稿', () => {
+    expect(
+      pick([record('2026-05-31'), record('2026-06-01'), record(today), record('2026-06-15', 'draft')]),
+    ).toEqual(['2026-06-01-confirmed', '2026-06-30-confirmed']);
+  });
+  it('超過兩次只取最近兩次,只有一次就一筆', () => {
+    expect(pick([record('2026-06-03'), record('2026-06-02'), record('2026-06-04')])).toEqual([
+      '2026-06-03-confirmed',
+      '2026-06-04-confirmed',
+    ]);
+    expect(pick([record('2026-06-02')])).toHaveLength(1);
+  });
+});
+
+describe('linePositions', () => {
+  it('橫向位置照日期比例', () => {
+    expect(linePositions([10, 11, 20])).toEqual([0, 0.1, 1]);
+  });
+});

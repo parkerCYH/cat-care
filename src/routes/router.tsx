@@ -16,6 +16,7 @@ import { Privacy } from '@/pages/Privacy';
 import { AuthCallback } from '@/pages/AuthCallback';
 import { History } from '@/pages/History';
 import { NotFound } from '@/pages/NotFound';
+import { VisitSummary } from '@/pages/summary/VisitSummary';
 import { BowelDetail } from '@/pages/bowel/BowelDetail';
 import { BowelEdit } from '@/pages/bowel/BowelEdit';
 import { WeightDetailPage } from '@/pages/weight/WeightDetailPage';
@@ -73,6 +74,10 @@ const routes: RouteObject[] = [
       {
         path: '/history',
         element: <History />,
+      },
+      {
+        path: '/summary',
+        element: <VisitSummary />,
       },
       {
         path: '/bowel/new',

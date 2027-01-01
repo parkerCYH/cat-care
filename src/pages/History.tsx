@@ -79,6 +79,13 @@ function HistoryViews({ catId }: { catId: string }) {
     <div className="flex flex-col gap-4 px-4 py-4">
       <h1 className="text-base font-semibold text-gray-900">{m.history.title}</h1>
 
+      <Link
+        to="/summary"
+        className="rounded-xl bg-gray-900 py-3 text-center text-sm font-semibold text-white"
+      >
+        🩺 {m.summary.button}
+      </Link>
+
       <div className="flex gap-1 rounded-xl bg-gray-100 p-1">
         {VIEWS.map((option) => (
           <button
