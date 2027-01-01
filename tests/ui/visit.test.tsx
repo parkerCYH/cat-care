@@ -2,6 +2,8 @@ import { renderHook, screen, waitFor, within } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
 import { act } from "react";
 import { afterEach, beforeEach, expect, test } from "vitest";
+import { getGetApiV1CatCareCatsCatIdVisitRecordsQueryKey } from "@/api/generated/cat-care/cat-care";
+import { queryClient } from "@/api/queryClient";
 import { useChooseLanguage } from "@/i18n/language";
 import { messages } from "@/i18n/messages";
 import { cat, catPath, failing } from "./api";
@@ -83,6 +85,24 @@ test("新增就醫紀錄:只填日期就能存", async () => {
     });
 });
 
+test("新增就醫紀錄:每個欄位打的字都送出去", async () => {
+    const { actor, pathname } = await openPage("/visit/new");
+
+    const date = await screen.findByLabelText(visit.date);
+    await actor.clear(date);
+    await actor.type(date, record.visitDate);
+    await actor.type(screen.getByLabelText(visit.hospital), record.hospital);
+    await actor.type(screen.getByLabelText(visit.reason), record.reason);
+    await actor.type(screen.getByLabelText(visit.advice), record.vetAdvice);
+    await actor.type(screen.getByLabelText(visit.medication), record.medication);
+    await actor.type(screen.getByLabelText(visit.nextVisit), record.nextVisitDate);
+    await actor.click(save());
+
+    await waitFor(() => expect(pathname()).toBe("/"));
+    const { visitDate, hospital, reason, vetAdvice, medication, nextVisitDate } = record;
+    expect(sent).toEqual([{ visitDate, hospital, reason, vetAdvice, medication, nextVisitDate }]);
+});
+
 test.each([
     ["", "", visit.errors.dateRequired],
     ["2999-01-01", "", visit.errors.dateInFuture],
@@ -136,11 +156,28 @@ test("刪除就醫紀錄:確認後才刪", async () => {
 });
 
 test("歷史頁看得到就醫紀錄,可以篩選,點了進詳情頁", async () => {
+    server.use(
+        http.get(`${catPath}/timeline`, () =>
+            HttpResponse.json({
+                items: [
+                    { type: "visit", id: record.id, occurredAt: "2026-03-02T04:00:00.000Z", hospital: record.hospital, reason: record.reason },
+                    { type: "weight", id: "weight-1", occurredAt: "2026-03-02T03:00:00.000Z", weightGrams: 4000, method: null },
+                ],
+                previousDate: null,
+            }),
+        ),
+    );
     const { actor, pathname } = await openPage("/history");
+    const visitRow = { name: /安心動物醫院 · 回診/ };
+    const weightRow = { name: /4\.0+ ?kg|4 ?kg/ };
 
-    await actor.click(await screen.findByRole("button", { name: messages.zh.timeline.visit }));
-    const row = await screen.findByRole("link", { name: /安心動物醫院 · 回診/ });
-    await actor.click(row);
+    expect(await screen.findByRole("link", visitRow)).toBeTruthy();
+    expect(screen.getByRole("link", weightRow)).toBeTruthy();
+    await actor.click(screen.getByRole("button", { name: messages.zh.timeline.weight }));
+    expect(screen.queryByRole("link", visitRow)).toBeNull();
+    await actor.click(screen.getByRole("button", { name: messages.zh.timeline.visit }));
+    expect(screen.queryByRole("link", weightRow)).toBeNull();
+    await actor.click(screen.getByRole("link", visitRow));
 
     await waitFor(() => expect(pathname()).toBe(`/visit/${record.id}`));
     expect(await screen.findByText("阿美")).toBeTruthy();
@@ -166,6 +203,14 @@ test.each([
     expect(screen.queryByText(new RegExp(visit.nextVisit))).toBeNull();
 });
 
+test("首頁卡片:回診日是今天照樣顯示", async () => {
+    const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Taipei" }).format(new Date());
+    serve([{ ...record, nextVisitDate: today }]);
+    await openPage("/");
+
+    expect(await screen.findByText(`${visit.nextVisit} ${today}`)).toBeTruthy();
+});
+
 test("首頁卡片:沒有紀錄", async () => {
     serve([]);
     await openPage("/");
@@ -178,6 +223,8 @@ test("首頁卡片:載入失敗仍可按記就醫,不寫成沒有紀錄", async 
     const { actor, pathname } = await openPage("/");
 
     const add = await screen.findByRole("link", { name: visit.addButton });
+    const key = getGetApiV1CatCareCatsCatIdVisitRecordsQueryKey(cat.id);
+    await waitFor(() => expect(queryClient.getQueryState(key)?.status).toBe("error"));
     expect(screen.queryByText(visit.noVisit)).toBeNull();
     await actor.click(add);
 

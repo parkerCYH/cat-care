@@ -77,6 +77,29 @@ describe("visit records", () => {
     expect((await call(owner.cookie, "GET", `/cats/${catId}/timeline?${range}`)).status).toBe(404);
   });
 
+  it("rejects every write from strangers, leavers and on deleted cats, leaving the record unchanged", async () => {
+    const { owner, catId, visits } = await ownerWithCat();
+    const leaver = await newCatCarePlayer();
+    const stranger = await newCatCarePlayer();
+    await call(owner.cookie, "POST", `/cats/${catId}/players`, { email: leaver.profile.email });
+    const { id } = await createVisit(owner.cookie, visits, { visitDate: taipeiDate(-1), reason: "kept" });
+    await call(leaver.cookie, "DELETE", `/cats/${catId}/players/me`);
+
+    const writes = async (cookie: string) => [
+      (await call(cookie, "POST", visits, { visitDate: taipeiDate(-1) })).status,
+      (await call(cookie, "PATCH", `${visits}/${id}`, { reason: "changed" })).status,
+      (await call(cookie, "DELETE", `${visits}/${id}`)).status,
+    ];
+    expect(await writes(stranger.cookie)).toEqual([404, 404, 404]);
+    expect(await writes(leaver.cookie)).toEqual([404, 404, 404]);
+    expect((await call(leaver.cookie, "GET", visits)).status).toBe(404);
+    const list = (await (await call(owner.cookie, "GET", visits)).json()) as { reason: string }[];
+    expect(list.map((record) => record.reason)).toEqual(["kept"]);
+
+    expect((await call(owner.cookie, "DELETE", `/cats/${catId}`)).status).toBeLessThan(300);
+    expect(await writes(owner.cookie)).toEqual([404, 404, 404]);
+  });
+
   it("merges visits into the timeline in time order", async () => {
     const { owner, catId, visits } = await ownerWithCat();
     await createVisit(owner.cookie, visits, { visitDate: taipeiDate(-20), hospital: "Old" });
