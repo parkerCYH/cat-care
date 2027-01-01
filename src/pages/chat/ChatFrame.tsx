@@ -22,11 +22,12 @@ export function ChatFrame({
 }) {
   const m = useMessages();
   const navigate = useNavigate();
-  const scrolledMessagesRef = useRef<DisplayMessage[] | null>(null);
+  const scrolledRef = useRef<{ messages: DisplayMessage[]; isStreaming: boolean } | null>(null);
 
   function bottomRef(node: HTMLDivElement | null) {
-    if (!node || scrolledMessagesRef.current === messages) return;
-    scrolledMessagesRef.current = messages;
+    const scrolled = scrolledRef.current;
+    if (!node || (scrolled?.messages === messages && scrolled.isStreaming === isStreaming)) return;
+    scrolledRef.current = { messages, isStreaming };
     node.scrollIntoView({ block: 'end' });
   }
 

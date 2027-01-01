@@ -1,6 +1,6 @@
 import { act, cleanup, screen, within } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
-import { expect, test } from "vitest";
+import { expect, test, vi } from "vitest";
 import { messages } from "@/i18n/messages";
 import { catPath, user as player } from "./api";
 import { openPage } from "./render";
@@ -59,6 +59,29 @@ test("回覆還在出現時沒有這句,回覆完整後才有", async () => {
 
     await act(async () => stream.close());
     expect(await screen.findByText(DISCLAIMER)).toBeTruthy();
+});
+
+test("回覆結束、這句出現後再捲到最底一次", async () => {
+    let stream!: ReadableStreamDefaultController<Uint8Array>;
+    server.use(
+        http.get(conversation, () => HttpResponse.json([])),
+        http.post(conversation, () => new HttpResponse(new ReadableStream({ start: (c) => void (stream = c) }))),
+    );
+    const disclaimerShownAtScroll: boolean[] = [];
+    const scroll = vi.spyOn(Element.prototype, "scrollIntoView").mockImplementation(() => {
+        disclaimerShownAtScroll.push(screen.queryByText(DISCLAIMER) !== null);
+    });
+    const { actor } = await openPage("/chat/cat-1/talk-1");
+    await actor.type(await screen.findByPlaceholderText(chat.placeholder), "問題");
+    await actor.click(screen.getByRole("button", { name: chat.send }));
+    await act(async () => stream.enqueue(new TextEncoder().encode("完整回覆")));
+    expect(await screen.findByText("完整回覆")).toBeTruthy();
+    expect(disclaimerShownAtScroll.at(-1)).toBe(false);
+
+    await act(async () => stream.close());
+    expect(await screen.findByText(DISCLAIMER)).toBeTruthy();
+    expect(disclaimerShownAtScroll.at(-1)).toBe(true);
+    scroll.mockRestore();
 });
 
 test("健康建議的結果下面有這句", async () => {
