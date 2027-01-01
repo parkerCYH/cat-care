@@ -15,6 +15,7 @@
     "test:e2e": "playwright test",
     "dev:api": "tsx watch --env-file-if-exists=.env server/dev.ts",
     "test:api": "vitest run --config vitest.api.config.ts",
+    "test:build": "vitest run --config vitest.build.config.ts",
     "test:full-login": "vitest run --config vitest.full-login.config.ts",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "tsx scripts/migrate.ts",

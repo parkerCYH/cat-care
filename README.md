@@ -125,6 +125,7 @@ npm run lint
 npm run build         # type check and production build
 npm run verify        # lint, build and the tests that need no database
 npm run test:api      # API tests, needs the local database
+npm run test:build    # tests that run a real build, no database
 npm run test:e2e      # Playwright, needs the local database
 ```
 
@@ -132,8 +133,14 @@ The end-to-end suite starts its own frontend, API and stand-in login service, an
 model with a stub. Each test creates its own account. It expects a Playwright Chromium to be
 installed already (`npx playwright install chromium`).
 
+`test:build` runs the two tests that build the app in a temporary copy, and `test:api` leaves them
+out. `scripts/mockup-build-guard.test.ts` checks that a production build contains nothing from the
+mockup, and `scripts/version-json.test.ts` checks that a build writes `version.json`. Run it locally
+when you change the build configuration, anything under `mockup/`, or how `version.json` is
+generated.
+
 GitHub Actions runs two jobs in parallel on pushes and pull requests to `main`: one runs `verify`,
-the migrations and the API tests, the other runs the whole Playwright suite. When the Playwright job
+the build tests, the migrations and the API tests, the other runs the whole Playwright suite. When the Playwright job
 fails, its report, screenshots and traces can be downloaded from the run as the `playwright-results`
 artifact.
 
