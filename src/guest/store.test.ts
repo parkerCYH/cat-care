@@ -30,6 +30,30 @@ describe('guest store', () => {
     expect(ids).toEqual(seedIds.filter((id) => id !== 'demo-bowel-1'));
   });
 
+  it('reads visits stored without a bloodwork link', () => {
+    const storage = memoryStorage();
+    createGuestStore(storage).getState().removeRecord('demo-bowel-1');
+    const stored = storage().getItem(GUEST_STORAGE_KEY) ?? '';
+    storage().setItem(GUEST_STORAGE_KEY, stored.replaceAll(',"bloodworkRecordId":null', ''));
+    expect(storage().getItem(GUEST_STORAGE_KEY)).not.toContain('bloodworkRecordId');
+    const { records } = createGuestStore(storage).getState();
+    expect(records.find((record) => record.type === 'visit')).toMatchObject({ bloodworkRecordId: null });
+  });
+
+  it('only unlinks visits when a linked report is removed', () => {
+    const store = createGuestStore(memoryStorage());
+    const visit = store.getState().records.find((record) => record.type === 'visit')!;
+    store.getState().saveRecord({ ...visit, bloodworkRecordId: 'demo-bloodwork-1' });
+    const before = store.getState().records;
+    store.getState().removeRecord('demo-bowel-1');
+    expect(store.getState().records).toEqual(before.filter((record) => record.id !== 'demo-bowel-1'));
+    store.getState().removeRecord('demo-bloodwork-1');
+    expect(store.getState().records.find((record) => record.id === visit.id)).toEqual({
+      ...visit,
+      bloodworkRecordId: null,
+    });
+  });
+
   it('keeps an unconfirmed sample draft after reload', () => {
     const storage = memoryStorage();
     const draft = {
