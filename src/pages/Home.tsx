@@ -5,6 +5,7 @@ import { EmptyState } from '@/components/EmptyState';
 import { RetryButton } from '@/components/RetryState/RetryButton';
 import { TimelineRow } from '@/components/TimelineRow';
 import { useCurrentCat } from '@/hooks/useCurrentCat';
+import { VisitCard } from '@/pages/visit/VisitCard';
 import { addDays, toDateParam, toTaipeiDateParam } from '@/lib/date';
 
 const QUICK_ACTIONS = [
@@ -67,6 +68,8 @@ function HomeContent({ catId }: { catId: string }) {
           </Link>
         ))}
       </div>
+
+      <VisitCard catId={catId} />
 
       <RecentRecords catId={catId} />
 

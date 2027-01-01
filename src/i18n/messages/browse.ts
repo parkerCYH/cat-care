@@ -1,5 +1,5 @@
 const zh = {
-  timeline: { bowel: "排便", vomit: "嘔吐", fluid: "點滴", weight: "體重", bloodwork: "驗血" },
+  timeline: { visit: "就醫", bowel: "排便", vomit: "嘔吐", fluid: "點滴", weight: "體重", bloodwork: "驗血" },
   home: {
     photo: "驗血拍照",
     manual: "驗血手動",
@@ -56,7 +56,7 @@ const zh = {
 };
 
 const en: typeof zh = {
-  timeline: { bowel: "Stool", vomit: "Vomit", fluid: "Fluids", weight: "Weight", bloodwork: "Blood" },
+  timeline: { visit: "Vet", bowel: "Stool", vomit: "Vomit", fluid: "Fluids", weight: "Weight", bloodwork: "Blood" },
   home: {
     photo: "Blood photo",
     manual: "Blood manual",

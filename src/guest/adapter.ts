@@ -18,7 +18,7 @@ import { guestChatText } from '@/i18n/messages/guestChat';
 import { guestDemoText } from '@/i18n/messages/guestDemo';
 import { toTaipeiDateParam } from '@/lib/date';
 import { GUEST_USER } from '@/lib/guestMode';
-import { catSchema, recordSchema, type GuestAdvice, type GuestCat, type GuestConversation, type GuestRecord, type GuestText } from './data';
+import { catSchema, recordSchema, visitInstant, type GuestAdvice, type GuestCat, type GuestConversation, type GuestRecord, type GuestText } from './data';
 import type { createGuestStore } from './store';
 
 type GuestStore = ReturnType<typeof createGuestStore>;
@@ -31,6 +31,7 @@ const RECORD_ROUTES = {
   'vomit-records': { type: 'vomit', at: 'recordedAt' },
   'fluid-injections': { type: 'fluid', at: 'injectedAt' },
   'bloodwork-records': { type: 'bloodwork', at: 'recordedAt' },
+  'visit-records': { type: 'visit', at: 'visitDate' },
 } as const;
 
 type RecordRoute = (typeof RECORD_ROUTES)[keyof typeof RECORD_ROUTES];
@@ -41,9 +42,10 @@ const RECORD_DEFAULTS = {
   vomit: { vomitTypeOther: null, notes: null },
   fluid: { siteOther: null, fluidTypeOther: null, notes: null },
   bloodwork: { status: 'confirmed' },
+  visit: { hospital: null, reason: null, vetAdvice: null, medication: null, nextVisitDate: null },
 } as const;
 
-const TEXT_FIELDS = ['name', 'notes', 'vomitTypeOther', 'siteOther', 'fluidTypeOther'];
+const TEXT_FIELDS = ['name', 'notes', 'vomitTypeOther', 'siteOther', 'fluidTypeOther', 'hospital', 'reason', 'vetAdvice', 'medication'];
 
 interface Reply {
   status: number;
@@ -115,6 +117,18 @@ export function createGuestAdapter(store: GuestStore, getLanguage: () => Languag
           fluidTypeOther: localize(record.fluidTypeOther),
           notes: localize(record.notes),
         } satisfies GetApiV1CatCareCatsCatIdFluidInjections200Item;
+      case 'visit':
+        return {
+          ...common,
+          visitDate: toTaipeiDateParam(record.at),
+          hospital: localize(record.hospital),
+          reason: localize(record.reason),
+          vetAdvice: localize(record.vetAdvice),
+          medication: localize(record.medication),
+          nextVisitDate: record.nextVisitDate,
+          recordedBy: GUEST_USER.id,
+          recordedByName: localizeText(guestDemoText.userName),
+        };
       case 'bloodwork':
         return {
           ...record.values,
@@ -141,6 +155,8 @@ export function createGuestAdapter(store: GuestStore, getLanguage: () => Languag
           siteOther: localize(record.siteOther),
           volumeMl: record.volumeMl,
         };
+      case 'visit':
+        return { ...base, type: record.type, hospital: localize(record.hospital), reason: localize(record.reason) };
       case 'bloodwork':
         return { ...base, type: record.type, status: record.status };
     }
@@ -201,7 +217,10 @@ export function createGuestAdapter(store: GuestStore, getLanguage: () => Languag
         id: current?.id ?? crypto.randomUUID(),
         catId,
         type: route.type,
-        at: (at as string | undefined) ?? current?.at ?? new Date().toISOString(),
+        at:
+          (route.type === 'visit' && at ? visitInstant(at as string) : (at as string | undefined)) ??
+          current?.at ??
+          new Date().toISOString(),
       };
       let candidate: object;
       if (route.type === 'bloodwork') {

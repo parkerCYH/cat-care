@@ -1,0 +1,187 @@
+import { renderHook, screen, waitFor, within } from "@testing-library/react";
+import { http, HttpResponse } from "msw";
+import { act } from "react";
+import { afterEach, beforeEach, expect, test } from "vitest";
+import { useChooseLanguage } from "@/i18n/language";
+import { messages } from "@/i18n/messages";
+import { cat, catPath, failing } from "./api";
+import { openPage } from "./render";
+import { server } from "./setup";
+
+const { common, visit } = messages.zh;
+
+const record = {
+    id: "visit-1",
+    catId: cat.id,
+    visitDate: "2026-03-02",
+    hospital: "安心動物醫院",
+    reason: "回診",
+    vetAdvice: "多喝水",
+    medication: "益生菌",
+    nextVisitDate: "2999-01-01",
+    recordedBy: "user-2",
+    recordedByName: "阿美",
+    createdAt: "2026-03-02T05:00:00.000Z",
+};
+
+let sent: unknown[] = [];
+
+function serve(records: unknown[]) {
+    server.use(http.get(`${catPath}/visit-records`, () => HttpResponse.json(records)));
+}
+
+beforeEach(() => {
+    sent = [];
+    serve([record]);
+    server.use(
+        http.get(`${catPath}/timeline`, () =>
+            HttpResponse.json({
+                items: [
+                    { type: "visit", id: record.id, occurredAt: "2026-03-02T04:00:00.000Z", hospital: record.hospital, reason: record.reason },
+                ],
+                previousDate: null,
+            }),
+        ),
+        http.post(`${catPath}/visit-records`, async ({ request }) => {
+            sent.push(await request.json());
+            return HttpResponse.json(record, { status: 201 });
+        }),
+        http.patch(`${catPath}/visit-records/${record.id}`, async ({ request }) => {
+            sent.push(await request.json());
+            return HttpResponse.json(record);
+        }),
+        http.delete(`${catPath}/visit-records/${record.id}`, () => {
+            sent.push("deleted");
+            return HttpResponse.json({});
+        }),
+    );
+});
+
+function chooseLanguage(language: "zh" | "en") {
+    const { result } = renderHook(() => useChooseLanguage());
+    act(() => result.current(language));
+}
+
+afterEach(() => chooseLanguage("zh"));
+
+const save = () => screen.getByRole("button", { name: common.save });
+
+test("新增就醫紀錄:只填日期就能存", async () => {
+    const { actor, pathname } = await openPage("/visit/new");
+
+    await waitFor(() => expect(screen.getByLabelText(visit.date)).toBeTruthy());
+    await actor.click(save());
+
+    await waitFor(() => expect(pathname()).toBe("/"));
+    expect(Object.keys(sent[0] as object)).toEqual(["visitDate"]);
+});
+
+test.each([
+    ["", "", visit.errors.dateRequired],
+    ["2999-01-01", "", visit.errors.dateInFuture],
+    ["2026-03-02", "2026-03-01", visit.errors.nextBeforeDate],
+])("欄位錯誤:看診日 %s、回診日 %s", async (date, next, message) => {
+    const { actor, pathname } = await openPage("/visit/new");
+
+    const input = await screen.findByLabelText(visit.date);
+    await actor.clear(input);
+    if (date) await actor.type(input, date);
+    if (next) await actor.type(screen.getByLabelText(visit.nextVisit), next);
+    await actor.click(save());
+
+    expect(await screen.findByText(message)).toBeTruthy();
+    expect(pathname()).toBe("/visit/new");
+    expect(sent).toEqual([]);
+});
+
+test("新增失敗:顯示訊息、留在原頁", async () => {
+    server.use(failing("post", `${catPath}/visit-records`));
+    const { actor, pathname } = await openPage("/visit/new");
+
+    await screen.findByLabelText(visit.date);
+    await actor.click(save());
+
+    expect(await screen.findByText(common.saveFailed)).toBeTruthy();
+    expect(pathname()).toBe("/visit/new");
+});
+
+test("詳情頁看得到是誰記的,別人記的也能改,清空欄位送 null", async () => {
+    const { actor, pathname } = await openPage(`/visit/${record.id}`);
+
+    expect(await screen.findByText("阿美")).toBeTruthy();
+    await actor.click(screen.getByRole("link", { name: common.edit }));
+    await actor.clear(await screen.findByLabelText(visit.medication));
+    await actor.click(save());
+
+    await waitFor(() => expect(pathname()).toBe(`/visit/${record.id}`));
+    expect(sent[0]).toMatchObject({ visitDate: record.visitDate, medication: null, hospital: record.hospital });
+});
+
+test("刪除就醫紀錄:確認後才刪", async () => {
+    const { actor, pathname } = await openPage(`/visit/${record.id}`);
+
+    await actor.click(await screen.findByRole("button", { name: common.delete }));
+    expect(sent).toEqual([]);
+    await actor.click(within(screen.getByRole("dialog")).getByRole("button", { name: common.delete }));
+
+    await waitFor(() => expect(pathname()).toBe("/history"));
+    expect(sent).toEqual(["deleted"]);
+});
+
+test("歷史頁看得到就醫紀錄,可以篩選,點了進詳情頁", async () => {
+    const { actor, pathname } = await openPage("/history");
+
+    await actor.click(await screen.findByRole("button", { name: messages.zh.timeline.visit }));
+    const row = await screen.findByRole("link", { name: /安心動物醫院 · 回診/ });
+    await actor.click(row);
+
+    await waitFor(() => expect(pathname()).toBe(`/visit/${record.id}`));
+    expect(await screen.findByText("阿美")).toBeTruthy();
+});
+
+test("首頁卡片:取最近一筆和它的回診日", async () => {
+    serve([record, { ...record, id: "visit-0", visitDate: "2026-01-01", nextVisitDate: "2999-02-02" }]);
+    await openPage("/");
+
+    expect(await screen.findByText(`${visit.lastVisit} 2026-03-02`)).toBeTruthy();
+    expect(screen.getByText(`${visit.nextVisit} 2999-01-01`)).toBeTruthy();
+    expect(screen.queryByText(/2999-02-02/)).toBeNull();
+});
+
+test.each([
+    ["回診日已過", "2000-01-01"],
+    ["沒填回診日", null],
+])("首頁卡片:%s就不顯示那一行", async (_, nextVisitDate) => {
+    serve([{ ...record, nextVisitDate }]);
+    await openPage("/");
+
+    expect(await screen.findByText(`${visit.lastVisit} 2026-03-02`)).toBeTruthy();
+    expect(screen.queryByText(new RegExp(visit.nextVisit))).toBeNull();
+});
+
+test("首頁卡片:沒有紀錄", async () => {
+    serve([]);
+    await openPage("/");
+
+    expect(await screen.findByText(visit.noVisit)).toBeTruthy();
+});
+
+test("首頁卡片:載入失敗仍可按記就醫,不寫成沒有紀錄", async () => {
+    server.use(failing("get", `${catPath}/visit-records`));
+    const { actor, pathname } = await openPage("/");
+
+    const add = await screen.findByRole("link", { name: visit.addButton });
+    expect(screen.queryByText(visit.noVisit)).toBeNull();
+    await actor.click(add);
+
+    await waitFor(() => expect(pathname()).toBe("/visit/new"));
+});
+
+test("切換成英文,文字換成英文", async () => {
+    chooseLanguage("en");
+    await openPage(`/visit/${record.id}`);
+
+    expect(await screen.findByText(messages.en.visit.advice)).toBeTruthy();
+    expect(screen.getByText(messages.en.visit.recordedBy)).toBeTruthy();
+});
+

@@ -10,6 +10,7 @@ import { GUEST_USER } from "@/lib/guestMode";
 import { useGuestStore } from "@/guest/store";
 import { messages } from "@/i18n/messages";
 import { router } from "@/routes/router";
+import { openPage } from "./render";
 import { server } from "./setup";
 
 vi.hoisted(() => window.history.replaceState(null, "", "/demo"));
@@ -293,4 +294,24 @@ test("訪客版系統設定有隱私權政策連結，點開後可以回到原�
 
     await click(actor, "button", messages.zh.privacy.back);
     expect(router.state.location.pathname).toBe("/demo/cats");
+});
+
+test("訪客版可以看、新增、改、刪,不打 /api/", async () => {
+    const { actor, pathname } = await openPage("/history?type=visit");
+
+    await actor.click(await screen.findByRole("link", { name: /示範動物醫院/ }));
+    await actor.click(await screen.findByRole("link", { name: messages.zh.common.edit }));
+    await actor.type(await screen.findByLabelText(messages.zh.visit.medication), "訪客藥");
+    await actor.click(save());
+    expect(await screen.findByText("訪客藥")).toBeTruthy();
+
+    await actor.click(screen.getByRole("button", { name: messages.zh.common.delete }));
+    await actor.click(within(screen.getByRole("dialog")).getByRole("button", { name: messages.zh.common.delete }));
+    await waitFor(() => expect(pathname()).toBe("/history"));
+
+    await act(() => router.navigate("/demo/visit/new"));
+    await actor.type(await screen.findByLabelText(messages.zh.visit.hospital), "新的醫院");
+    await actor.click(save());
+    expect(await screen.findByText(new RegExp(messages.zh.visit.lastVisit))).toBeTruthy();
+
 });

@@ -9,6 +9,7 @@ import {
 } from '../api/generated/model';
 import { GUEST_QUESTION_IDS } from '../i18n/messages/guestChat';
 import { guestDemoText } from '../i18n/messages/guestDemo';
+import { toTaipeiDateParam } from '../lib/date';
 
 export const GUEST_DATA_VERSION = 1;
 
@@ -47,6 +48,15 @@ export const recordSchema = z.discriminatedUnion('type', [
     fluidType: z.nativeEnum(FluidType),
     fluidTypeOther: text.nullable(),
     notes,
+  }),
+  z.object({
+    ...base,
+    type: z.literal('visit'),
+    hospital: text.nullable(),
+    reason: text.nullable(),
+    vetAdvice: text.nullable(),
+    medication: text.nullable(),
+    nextVisitDate: z.string().nullable(),
   }),
   z.object({
     ...base,
@@ -91,6 +101,10 @@ export type GuestRecord = z.infer<typeof recordSchema>;
 export type GuestAdvice = z.infer<typeof adviceSchema>;
 export type GuestConversation = z.infer<typeof conversationSchema>;
 export type GuestData = z.infer<typeof guestDataSchema>;
+
+export function visitInstant(visitDate: string): string {
+  return new Date(`${visitDate}T12:00:00+08:00`).toISOString();
+}
 
 export function createSeedData(now = Date.now()): GuestData {
   const daysAgo = (days: number) => new Date(now - days * 86_400_000).toISOString();
@@ -160,6 +174,17 @@ export function createSeedData(now = Date.now()): GuestData {
         fluidType: 'lactatedRingers',
         fluidTypeOther: null,
         notes: guestDemoText.fluidNote,
+      },
+      {
+        id: 'demo-visit-1',
+        catId,
+        at: visitInstant(toTaipeiDateParam(daysAgo(10))),
+        type: 'visit',
+        hospital: guestDemoText.visitHospital,
+        reason: guestDemoText.visitReason,
+        vetAdvice: guestDemoText.visitAdvice,
+        medication: null,
+        nextVisitDate: toTaipeiDateParam(daysAgo(-20)),
       },
       {
         id: 'demo-bloodwork-1',

@@ -95,7 +95,7 @@ function HistoryViews({ catId }: { catId: string }) {
         ))}
       </div>
 
-      <div className="flex gap-1">
+      <div className="flex flex-wrap gap-1">
         {FILTERS.map((option) => (
           <button
             key={option ?? 'all'}

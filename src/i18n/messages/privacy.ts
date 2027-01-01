@@ -1,5 +1,5 @@
 export const PRIVACY_EMAIL = "parker.cheng.dev@gmail.com";
-const EFFECTIVE_DATE = "2026-12-31";
+const EFFECTIVE_DATE = "2027-01-01";
 
 const zh = {
   privacy: {
@@ -15,7 +15,7 @@ const zh = {
         items: [
           "Google 帳號的名字、Email、大頭貼網址。",
           "登入紀錄，包括 IP 和瀏覽器資訊。",
-          "貓的名字、出生日期、備註，和排便、體重、點滴、嘔吐、驗血數值。",
+          "貓的名字、出生日期、備註，和排便、體重、點滴、嘔吐、驗血數值，以及就醫紀錄。",
           "AI 聊天內容和健康建議。",
           "AI 使用次數：哪個使用者、哪一天、用了哪一種 AI 功能，用來算每天的次數。",
           "登入經由 Parker 的帳號服務，那裡也存你的帳號與登入紀錄（包括 IP）。刪除帳號時一起刪。",
@@ -46,7 +46,7 @@ const zh = {
           "用 AI 功能時，資料會經過 Vercel AI Gateway 送給 Google 的 Gemini。不用 AI 功能就不會送。",
           "驗血拍照辨識：送照片。",
           "健康建議：只送你選到的驗血數值。",
-          "聊天：送這隻貓的名字、出生日期、備註、全部紀錄和對話內容。",
+          "聊天：送這隻貓的名字、出生日期、備註、就醫紀錄以外的全部紀錄和對話內容。",
         ],
       },
       {
@@ -100,7 +100,7 @@ const en: typeof zh = {
         items: [
           "The name, email and profile picture address of your Google account.",
           "Sign-in records, including IP address and browser information.",
-          "Your cat's name, birthdate and notes, plus bowel movement, weight, fluid injection, vomiting and bloodwork values.",
+          "Your cat's name, birthdate and notes, plus bowel movement, weight, fluid injection, vomiting and bloodwork values, and vet visit records.",
           "AI chat messages and health advice.",
           "AI usage counts: which user used which AI feature on which day, to enforce the daily limit.",
           "Sign-in goes through Parker's account service, which also stores your account and sign-in records (including IP address). They are deleted when your account is deleted.",
@@ -131,7 +131,7 @@ const en: typeof zh = {
           "When you use an AI feature, data goes through Vercel AI Gateway to Google's Gemini. Nothing is sent if you do not use AI features.",
           "Bloodwork photo recognition: the photo is sent.",
           "Health advice: only the bloodwork values you select are sent.",
-          "Chat: the cat's name, birthdate, notes, all of its records and the conversation are sent.",
+          "Chat: the cat's name, birthdate, notes, all of its records except vet visits, and the conversation are sent.",
         ],
       },
       {
