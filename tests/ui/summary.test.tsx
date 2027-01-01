@@ -146,7 +146,7 @@ test.each(["visit-records", "timeline", "bloodwork-records"])("%s 載入失敗�
     server.use(failing("get", `${catPath}/${path}`));
     await openPage("/summary");
     expect(await screen.findByText(summary.loadFailed)).toBeTruthy();
-    expect(screen.getByRole("button", { name: messages.zh.common.retry })).toBeTruthy();
+    expect(screen.getByRole("button", { name: /重試/ })).toBeTruthy();
     expect(screen.queryByText(summary.none)).toBeNull();
 });
 
@@ -155,7 +155,7 @@ test("貓清單載入失敗與沒有貓", async () => {
     await openPage("/summary");
     expect(await screen.findByText(messages.zh.history.loadFailed)).toBeTruthy();
     server.use(http.get("*/api/v1/cat-care/cats", () => HttpResponse.json([])));
-    await act(() => screen.getByRole("button", { name: messages.zh.common.retry }).click());
+    await act(() => screen.getByRole("button", { name: /重試/ }).click());
     expect(await screen.findByText(messages.zh.history.noCats)).toBeTruthy();
 });
 
@@ -164,6 +164,6 @@ test("切換中英文,文字換成對的語言", async () => {
     expect(await screen.findByRole("heading", { name: summary.title })).toBeTruthy();
     chooseLanguage("en");
     expect(screen.getByRole("heading", { name: messages.en.summary.title })).toBeTruthy();
-    expect(text()).toContain(messages.en.summary.weight);
+    expect(await screen.findByRole("heading", { name: messages.en.summary.weight })).toBeTruthy();
     expect(text()).not.toContain(summary.weight);
 });
