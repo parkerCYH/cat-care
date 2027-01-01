@@ -277,7 +277,8 @@ test.each([
     serve([{ ...record, bloodworkRecordId: "blood-new" }]);
     const { actor } = await openPage(`/visit/${record.id}/edit`);
 
-    await waitFor(() => expect(picker().value).toBe("blood-new"));
+    await waitFor(() => expect(picker().disabled).toBe(false));
+    expect(picker().value).toBe("blood-new");
     await actor.selectOptions(picker(), choice);
     await actor.click(save());
 
@@ -299,4 +300,42 @@ test("驗血連結的文字跟著語言", async () => {
     await openPage("/visit/new");
 
     expect(await screen.findByRole("combobox", { name: new RegExp(messages.en.visit.bloodworkLink) })).toBeTruthy();
+});
+
+test("驗血清單讀取中:選單停用,不顯示成不連結", async () => {
+    server.use(http.get(`${catPath}/bloodwork-records`, () => new Promise<never>(() => {})));
+    serve([{ ...record, bloodworkRecordId: "blood-new" }]);
+    await openPage(`/visit/${record.id}/edit`);
+
+    await waitFor(() => expect(picker().disabled).toBe(true));
+    expect(picker().value).toBe("blood-new");
+    expect(within(picker()).getByRole("option").textContent).toBe(visit.bloodworkLoading);
+});
+
+test("編輯頁驗血清單讀取失敗:選單停用,重試後回到原本連的那筆", async () => {
+    server.use(failing("get", `${catPath}/bloodwork-records`));
+    serve([{ ...record, bloodworkRecordId: "blood-new" }]);
+    const { actor } = await openPage(`/visit/${record.id}/edit`);
+
+    const retry = await screen.findByRole("button", { name: messages.zh.retry.clickToRetry });
+    expect(picker().disabled).toBe(true);
+    expect(within(picker()).getByRole("option").textContent).toBe(visit.bloodworkLoadFailed);
+
+    serveBloodworks();
+    await actor.click(retry);
+
+    await waitFor(() => expect(picker().disabled).toBe(false));
+    expect(picker().value).toBe("blood-new");
+});
+
+test("詳情頁驗血清單讀取失敗:顯示失敗,重試後出現連結", async () => {
+    server.use(failing("get", `${catPath}/bloodwork-records`));
+    serve([{ ...record, bloodworkRecordId: "blood-new" }]);
+    const { actor } = await openPage(`/visit/${record.id}`);
+
+    expect(await screen.findByText(visit.bloodworkLoadFailed)).toBeTruthy();
+    serveBloodworks();
+    await actor.click(screen.getByRole("button", { name: messages.zh.retry.clickToRetry }));
+
+    expect(await screen.findByRole("link", { name: /2026-02-10/ })).toBeTruthy();
 });

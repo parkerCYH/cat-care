@@ -126,7 +126,7 @@ export function createGuestAdapter(store: GuestStore, getLanguage: () => Languag
           vetAdvice: localize(record.vetAdvice),
           medication: localize(record.medication),
           nextVisitDate: record.nextVisitDate,
-          bloodworkRecordId: record.bloodworkRecordId ?? null,
+          bloodworkRecordId: record.bloodworkRecordId,
           recordedBy: GUEST_USER.id,
           recordedByName: localizeText(guestDemoText.userName),
         };
