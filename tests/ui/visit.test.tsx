@@ -339,3 +339,14 @@ test("詳情頁驗血清單讀取失敗:顯示失敗,重試後出現連結", asy
 
     expect(await screen.findByRole("link", { name: /2026-02-10/ })).toBeTruthy();
 });
+
+test("清單讀完是空的:選單只有不連結,照樣可以存", async () => {
+    const { actor, pathname } = await openPage("/visit/new");
+
+    await waitFor(() => expect(picker().disabled).toBe(false));
+    expect(within(picker()).getAllByRole("option").map((option) => option.textContent)).toEqual([visit.noBloodworkLink]);
+    await actor.click(save());
+
+    await waitFor(() => expect(pathname()).toBe("/"));
+    expect(sent[0]).toMatchObject({ bloodworkRecordId: null });
+});
