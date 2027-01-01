@@ -251,3 +251,20 @@ export const aiUsages = catCareSchema.table(
   },
   (table) => [index("ai_usages_player_feature_day_idx").on(table.playerId, table.feature, table.day)],
 );
+
+export const visitRecords = catCareSchema.table("visit_records", {
+  id: uuid("id")
+    .primaryKey()
+    .$defaultFn(() => randomUUID()),
+  catId: uuid("cat_id")
+    .notNull()
+    .references(() => cats.id, { onDelete: "cascade" }),
+  recordedBy: uuid("recorded_by").notNull(),
+  visitDate: date("visit_date").notNull(),
+  hospital: text("hospital"),
+  reason: text("reason"),
+  vetAdvice: text("vet_advice"),
+  medication: text("medication"),
+  nextVisitDate: date("next_visit_date"),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+}, (table) => [index("visit_records_cat_id_visit_date_idx").on(table.catId, table.visitDate)]);

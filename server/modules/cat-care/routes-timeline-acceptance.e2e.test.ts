@@ -144,6 +144,7 @@ describe("cat-care timeline acceptance", () => {
     const base = ["id", "occurredAt", "type"];
     expect(Object.fromEntries(variants)).toEqual({
       bowel: [...base, "stoolType", "isAbnormal"].sort(),
+      visit: [...base, "hospital", "reason"].sort(),
       vomit: [...base, "vomitType", "vomitTypeOther"].sort(),
       fluid: [...base, "site", "siteOther", "volumeMl"].sort(),
       weight: [...base, "weightGrams", "method"].sort(),

@@ -15,6 +15,7 @@ import {
   fluidInjections,
   vomitRecords,
   weightRecords,
+  visitRecords,
 } from "./schema.js";
 import type { HealthAdviceContent, MessageRole, BloodworkStatus, BloodworkValues, FluidSite, FluidType, Method, StoolType, VomitType } from "./schema.js";
 
@@ -586,4 +587,54 @@ export async function confirmAiUsage(id: string) {
 
 export async function releaseAiUsage(id: string) {
   await db.delete(aiUsages).where(eq(aiUsages.id, id));
+}
+
+export async function createVisitRecord(input: typeof visitRecords.$inferInsert) {
+  const [row] = await db.insert(visitRecords).values(input).returning();
+  return row!;
+}
+
+export async function listVisitRecords(catId: string) {
+  return db
+    .select()
+    .from(visitRecords)
+    .where(eq(visitRecords.catId, catId))
+    .orderBy(desc(visitRecords.visitDate), desc(visitRecords.createdAt));
+}
+
+export async function findVisitRecordById(id: string) {
+  const [row] = await db.select().from(visitRecords).where(eq(visitRecords.id, id)).limit(1);
+  return row;
+}
+
+export async function updateVisitRecord(id: string, values: Partial<typeof visitRecords.$inferInsert>) {
+  const [row] = await db.update(visitRecords).set(values).where(eq(visitRecords.id, id)).returning();
+  return row;
+}
+
+export async function deleteVisitRecord(id: string) {
+  await db.delete(visitRecords).where(eq(visitRecords.id, id));
+}
+
+export async function listTimelineVisits(catId: string, fromDate: string, toDate: string) {
+  return db
+    .select({
+      id: visitRecords.id,
+      visitDate: visitRecords.visitDate,
+      hospital: visitRecords.hospital,
+      reason: visitRecords.reason,
+    })
+    .from(visitRecords)
+    .where(and(eq(visitRecords.catId, catId), gte(visitRecords.visitDate, fromDate), lte(visitRecords.visitDate, toDate)))
+    .orderBy(desc(visitRecords.createdAt));
+}
+
+export async function findLatestVisitDateBefore(catId: string, beforeDate: string) {
+  const [row] = await db
+    .select({ visitDate: visitRecords.visitDate })
+    .from(visitRecords)
+    .where(and(eq(visitRecords.catId, catId), lt(visitRecords.visitDate, beforeDate)))
+    .orderBy(desc(visitRecords.visitDate))
+    .limit(1);
+  return row?.visitDate ?? null;
 }

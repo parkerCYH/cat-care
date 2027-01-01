@@ -6,6 +6,7 @@ import { weightRecordRoutes } from "./weight-record-routes.js";
 import { fluidInjectionRoutes } from "./fluid-injection-routes.js";
 import { vomitRecordRoutes } from "./vomit-record-routes.js";
 import { bloodworkRecordRoutes } from "./bloodwork-record-routes.js";
+import { visitRecordRoutes } from "./visit-record-routes.js";
 import { timelineRoutes } from "./timeline-routes.js";
 
 export const catCareRoutes = new OpenAPIHono();
@@ -16,5 +17,6 @@ catCareRoutes.route("/", weightRecordRoutes);
 catCareRoutes.route("/", fluidInjectionRoutes);
 catCareRoutes.route("/", vomitRecordRoutes);
 catCareRoutes.route("/", bloodworkRecordRoutes);
+catCareRoutes.route("/", visitRecordRoutes);
 catCareRoutes.route("/", timelineRoutes);
 catCareRoutes.route("/", catCareAiRoutes);

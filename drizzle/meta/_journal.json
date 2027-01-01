@@ -15,6 +15,13 @@
       "when": 1798734565681,
       "tag": "0001_ai_usages",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798788474574,
+      "tag": "0002_keen_quentin_quire",
+      "breakpoints": true
     }
   ]
 }

@@ -7,7 +7,7 @@ import {
   fluidSiteSchema,
   vomitTypeSchema,
   bloodworkStatusSchema,
-  authorizeMember,
+  authorizeActiveCatMember,
   invalidAccessTokenResponse,
   catNotFoundResponse,
 } from "./route-shared.js";
@@ -52,6 +52,14 @@ const timelineItemSchema = z.discriminatedUnion("type", [
   z
     .object({ ...timelineBaseShape, type: z.literal("bloodwork"), status: bloodworkStatusSchema })
     .openapi("TimelineBloodworkItem"),
+  z
+    .object({
+      ...timelineBaseShape,
+      type: z.literal("visit"),
+      hospital: z.string().nullable(),
+      reason: z.string().nullable(),
+    })
+    .openapi("TimelineVisitItem"),
 ]);
 
 const TIMELINE_MAX_DAYS = 366;
@@ -90,7 +98,7 @@ const getTimelineRoute = createRoute({
 
 timelineRoutes.openapi(getTimelineRoute, async (c) => {
   const { catId } = c.req.valid("param");
-  const auth = await authorizeMember(c, catId);
+  const auth = await authorizeActiveCatMember(c, catId);
   if (!auth.ok) return c.json({ error: auth.error }, auth.status);
 
   const { items, previousTime } = await service.getTimeline(catId, c.req.valid("query"));

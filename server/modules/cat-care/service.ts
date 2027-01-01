@@ -467,13 +467,66 @@ export async function deleteBloodworkRecord(
   return { kind: "ok" };
 }
 
+const visitTime = (visitDate: string) => new Date(`${visitDate}T12:00:00+08:00`);
+
+export interface VisitRecordInput {
+  visitDate: string;
+  hospital?: string | null;
+  reason?: string | null;
+  vetAdvice?: string | null;
+  medication?: string | null;
+  nextVisitDate?: string | null;
+}
+
+async function withRecorderName<T extends { recordedBy: string }>(record: T) {
+  const profile = await findPlayerById(record.recordedBy);
+  return { ...record, recordedByName: profile?.name ?? null };
+}
+
+const isNextVisitTooEarly = (visitDate: string, nextVisitDate?: string | null) =>
+  Boolean(nextVisitDate) && nextVisitDate! < visitDate;
+
+export async function listVisitRecords(catId: string) {
+  const records = await repo.listVisitRecords(catId);
+  return Promise.all(records.map(withRecorderName));
+}
+
+export async function recordVisit(catId: string, playerId: string, input: VisitRecordInput) {
+  if (isNextVisitTooEarly(input.visitDate, input.nextVisitDate)) return { kind: "next_visit_too_early" as const };
+  const record = await repo.createVisitRecord({ ...input, catId, recordedBy: playerId });
+  return { kind: "ok" as const, record: await withRecorderName(record) };
+}
+
+export async function updateVisitRecord(catId: string, recordId: string, input: Partial<VisitRecordInput>) {
+  const record = await repo.findVisitRecordById(recordId);
+  if (!record || record.catId !== catId) return { kind: "not_found" as const };
+  const merged = { ...record, ...input };
+  if (isNextVisitTooEarly(merged.visitDate, merged.nextVisitDate)) return { kind: "next_visit_too_early" as const };
+  const updated = Object.keys(input).length > 0 ? await repo.updateVisitRecord(recordId, input) : record;
+  if (!updated) return { kind: "not_found" as const };
+  return { kind: "ok" as const, record: await withRecorderName(updated) };
+}
+
+export async function deleteVisitRecord(catId: string, recordId: string): Promise<DeleteResult> {
+  const record = await repo.findVisitRecordById(recordId);
+  if (!record || record.catId !== catId) return { kind: "not_found" };
+  await repo.deleteVisitRecord(recordId);
+  return { kind: "ok" };
+}
+
 export async function getTimeline(catId: string, range: { from: string; to: string }) {
   const from = taipeiDayStart(range.from);
   const to = taipeiDayEnd(range.to);
-  const [[bowel, vomit, fluid, weight, bloodwork], previousTime] = await Promise.all([
+  const [[bowel, vomit, fluid, weight, bloodwork], previousRecordTime, visits, previousVisitDate] = await Promise.all([
     repo.listTimelineRecords(catId, from, to),
     repo.findLatestRecordTimeBefore(catId, from),
+    repo.listTimelineVisits(catId, range.from, range.to),
+    repo.findLatestVisitDateBefore(catId, range.from),
   ]);
+  const previousTimes = [previousRecordTime, previousVisitDate ? visitTime(previousVisitDate) : null]
+    .filter((time): time is Date => time !== null)
+    .map((time) => time.getTime());
+  const previousTime = previousTimes.length > 0 ? new Date(Math.max(...previousTimes)) : null;
 
   const items = [
     ...bowel.map((row) => ({ ...row, type: "bowel" as const })),
@@ -481,6 +534,7 @@ export async function getTimeline(catId: string, range: { from: string; to: stri
     ...fluid.map((row) => ({ ...row, type: "fluid" as const })),
     ...weight.map((row) => ({ ...row, type: "weight" as const })),
     ...bloodwork.map((row) => ({ ...row, type: "bloodwork" as const })),
+    ...visits.map(({ visitDate, ...row }) => ({ ...row, occurredAt: visitTime(visitDate), type: "visit" as const })),
   ]
     .sort((a, b) => b.occurredAt.getTime() - a.occurredAt.getTime())
     .map((item) => ({ ...item, occurredAt: item.occurredAt.toISOString() }));

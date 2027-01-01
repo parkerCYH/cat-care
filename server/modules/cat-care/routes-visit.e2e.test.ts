@@ -1,0 +1,99 @@
+import { afterAll, describe, expect, it } from "vitest";
+import app from "../../app.js";
+import { cleanupCatCarePlayers, newCatCarePlayer, type CatResponse } from "./routes.e2e.helpers.js";
+
+afterAll(cleanupCatCarePlayers);
+
+const taipeiDate = (offsetDays: number) =>
+  new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Taipei" }).format(Date.now() + offsetDays * 86_400_000);
+
+const call = (cookie: string, method: string, path: string, body?: unknown) =>
+  app.request(`/api/v1/cat-care${path}`, {
+    method,
+    headers: { cookie, "content-type": "application/json" },
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
+
+async function ownerWithCat() {
+  const owner = await newCatCarePlayer();
+  const cat = (await (await call(owner.cookie, "POST", "/cats", { name: "Mimi" })).json()) as CatResponse;
+  return { owner, catId: cat.id, visits: `/cats/${cat.id}/visit-records` };
+}
+
+const createVisit = async (cookie: string, path: string, body: unknown) =>
+  (await (await call(cookie, "POST", path, body)).json()) as { id: string };
+
+describe("visit records", () => {
+  it("creates with only a date and reads every field back", async () => {
+    const { owner, visits } = await ownerWithCat();
+    const dateOnly = await call(owner.cookie, "POST", visits, { visitDate: taipeiDate(-3) });
+    expect(dateOnly.status).toBe(201);
+    const full = {
+      visitDate: taipeiDate(-1),
+      hospital: "Happy Vet",
+      reason: "checkup",
+      vetAdvice: "less dry food",
+      medication: "none",
+      nextVisitDate: taipeiDate(30),
+    };
+    expect((await call(owner.cookie, "POST", visits, full)).status).toBe(201);
+    const list = (await (await call(owner.cookie, "GET", visits)).json()) as Record<string, unknown>[];
+    expect(list[0]).toMatchObject({ ...full, recordedByName: owner.profile.name });
+    expect(list[1]).toMatchObject({ visitDate: taipeiDate(-3), hospital: null, nextVisitDate: null });
+  });
+
+  it("rejects a future visit date and a next visit before the visit", async () => {
+    const { owner, visits } = await ownerWithCat();
+    expect((await call(owner.cookie, "POST", visits, { visitDate: taipeiDate(1) })).status).toBe(400);
+    const early = { visitDate: taipeiDate(-1), nextVisitDate: taipeiDate(-2) };
+    expect((await call(owner.cookie, "POST", visits, early)).status).toBe(400);
+    const { id } = await createVisit(owner.cookie, visits, { visitDate: taipeiDate(-5), nextVisitDate: taipeiDate(-4) });
+    expect((await call(owner.cookie, "PATCH", `${visits}/${id}`, { visitDate: taipeiDate(-1) })).status).toBe(400);
+    expect((await call(owner.cookie, "PATCH", `${visits}/${id}`, { nextVisitDate: null })).status).toBe(200);
+  });
+
+  it("lets another caregiver edit and delete, and blocks strangers, leavers and deleted cats", async () => {
+    const { owner, catId, visits } = await ownerWithCat();
+    const other = await newCatCarePlayer();
+    const stranger = await newCatCarePlayer();
+    await call(owner.cookie, "POST", `/cats/${catId}/players`, { email: other.profile.email });
+    const { id } = await createVisit(owner.cookie, visits, { visitDate: taipeiDate(-1) });
+    const edited = await call(other.cookie, "PATCH", `${visits}/${id}`, { reason: "vomiting" });
+    expect(edited.status).toBe(200);
+    expect((await call(stranger.cookie, "GET", visits)).status).toBe(404);
+    expect((await call(stranger.cookie, "DELETE", `${visits}/${id}`)).status).toBe(404);
+    expect((await call(other.cookie, "DELETE", `${visits}/${id}`)).status).toBe(204);
+
+    const kept = await createVisit(other.cookie, visits, { visitDate: taipeiDate(-1) });
+    await call(other.cookie, "DELETE", `/cats/${catId}/players/me`);
+    expect((await call(other.cookie, "GET", visits)).status).toBe(404);
+    expect((await call(other.cookie, "PATCH", `${visits}/${kept.id}`, { reason: "x" })).status).toBe(404);
+    const list = (await (await call(owner.cookie, "GET", visits)).json()) as { recordedByName: string }[];
+    expect(list[0]!.recordedByName).toBe(other.profile.name);
+
+    expect((await call(owner.cookie, "DELETE", `/cats/${catId}`)).status).toBeLessThan(300);
+    expect((await call(owner.cookie, "GET", visits)).status).toBe(404);
+    const range = `from=${taipeiDate(-7)}&to=${taipeiDate(0)}`;
+    expect((await call(owner.cookie, "GET", `/cats/${catId}/timeline?${range}`)).status).toBe(404);
+  });
+
+  it("merges visits into the timeline in time order", async () => {
+    const { owner, catId, visits } = await ownerWithCat();
+    await createVisit(owner.cookie, visits, { visitDate: taipeiDate(-20), hospital: "Old" });
+    await createVisit(owner.cookie, visits, { visitDate: taipeiDate(-2), hospital: "Happy Vet" });
+    for (const [offset, time] of [[-2, "13:00"], [-2, "11:00"]] as const) {
+      await call(owner.cookie, "POST", `/cats/${catId}/weight-records`, {
+        measuredAt: new Date(`${taipeiDate(offset)}T${time}:00+08:00`).toISOString(),
+        weightGrams: 4000,
+      });
+    }
+    const range = `from=${taipeiDate(-7)}&to=${taipeiDate(0)}`;
+    const body = (await (await call(owner.cookie, "GET", `/cats/${catId}/timeline?${range}`)).json()) as {
+      items: { type: string; hospital?: string }[];
+      previousDate: string;
+    };
+    expect(body.items.map((item) => item.type)).toEqual(["weight", "visit", "weight"]);
+    expect(body.items[1]!.hospital).toBe("Happy Vet");
+    expect(body.previousDate).toBe(taipeiDate(-20));
+  });
+});
