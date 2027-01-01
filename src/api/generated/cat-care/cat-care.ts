@@ -40,6 +40,8 @@ import type {
   DeleteApiV1CatCareCatsCatIdPlayersMe401,
   DeleteApiV1CatCareCatsCatIdPlayersMe404,
   DeleteApiV1CatCareCatsCatIdPlayersMe409,
+  DeleteApiV1CatCareCatsCatIdVisitRecordsId401,
+  DeleteApiV1CatCareCatsCatIdVisitRecordsId404,
   DeleteApiV1CatCareCatsCatIdVomitRecordsId401,
   DeleteApiV1CatCareCatsCatIdVomitRecordsId403,
   DeleteApiV1CatCareCatsCatIdVomitRecordsId404,
@@ -82,6 +84,8 @@ import type {
   GetApiV1CatCareCatsCatIdTimeline401,
   GetApiV1CatCareCatsCatIdTimeline404,
   GetApiV1CatCareCatsCatIdTimelineParams,
+  GetApiV1CatCareCatsCatIdVisitRecords401,
+  GetApiV1CatCareCatsCatIdVisitRecords404,
   GetApiV1CatCareCatsCatIdVomitRecords200Item,
   GetApiV1CatCareCatsCatIdVomitRecords401,
   GetApiV1CatCareCatsCatIdVomitRecords404,
@@ -110,6 +114,10 @@ import type {
   PatchApiV1CatCareCatsCatIdFluidInjectionsId403,
   PatchApiV1CatCareCatsCatIdFluidInjectionsId404,
   PatchApiV1CatCareCatsCatIdFluidInjectionsIdBody,
+  PatchApiV1CatCareCatsCatIdVisitRecordsId400,
+  PatchApiV1CatCareCatsCatIdVisitRecordsId401,
+  PatchApiV1CatCareCatsCatIdVisitRecordsId404,
+  PatchApiV1CatCareCatsCatIdVisitRecordsIdBody,
   PatchApiV1CatCareCatsCatIdVomitRecordsId200,
   PatchApiV1CatCareCatsCatIdVomitRecordsId400,
   PatchApiV1CatCareCatsCatIdVomitRecordsId401,
@@ -160,6 +168,10 @@ import type {
   PostApiV1CatCareCatsCatIdPlayers401,
   PostApiV1CatCareCatsCatIdPlayers404,
   PostApiV1CatCareCatsCatIdPlayersBody,
+  PostApiV1CatCareCatsCatIdVisitRecords400,
+  PostApiV1CatCareCatsCatIdVisitRecords401,
+  PostApiV1CatCareCatsCatIdVisitRecords404,
+  PostApiV1CatCareCatsCatIdVisitRecordsBody,
   PostApiV1CatCareCatsCatIdVomitRecords201,
   PostApiV1CatCareCatsCatIdVomitRecords401,
   PostApiV1CatCareCatsCatIdVomitRecords404,
@@ -172,7 +184,8 @@ import type {
   PutApiV1CatCareCatsCatIdChipPlayer401,
   PutApiV1CatCareCatsCatIdChipPlayer404,
   PutApiV1CatCareCatsCatIdChipPlayer409,
-  PutApiV1CatCareCatsCatIdChipPlayerBody
+  PutApiV1CatCareCatsCatIdChipPlayerBody,
+  VisitRecord
 } from '.././model';
 
 import { customInstance } from '../../mutator';
@@ -2293,6 +2306,290 @@ export const useDeleteApiV1CatCareCatsCatIdBloodworkRecordsId = <TError = ErrorT
       > => {
 
       const mutationOptions = getDeleteApiV1CatCareCatsCatIdBloodworkRecordsIdMutationOptions(options);
+
+      return useMutation(mutationOptions, queryClient);
+    }
+    /**
+ * @summary Record a vet visit for a cat
+ */
+export const postApiV1CatCareCatsCatIdVisitRecords = (
+    catId: string,
+    postApiV1CatCareCatsCatIdVisitRecordsBody: PostApiV1CatCareCatsCatIdVisitRecordsBody,
+ signal?: AbortSignal
+) => {
+      
+      
+      return customInstance<VisitRecord>(
+      {url: `/api/v1/cat-care/cats/${catId}/visit-records`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: postApiV1CatCareCatsCatIdVisitRecordsBody, signal
+    },
+      );
+    }
+  
+
+
+export const getPostApiV1CatCareCatsCatIdVisitRecordsMutationOptions = <TError = ErrorType<PostApiV1CatCareCatsCatIdVisitRecords400 | PostApiV1CatCareCatsCatIdVisitRecords401 | PostApiV1CatCareCatsCatIdVisitRecords404>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postApiV1CatCareCatsCatIdVisitRecords>>, TError,{catId: string;data: PostApiV1CatCareCatsCatIdVisitRecordsBody}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof postApiV1CatCareCatsCatIdVisitRecords>>, TError,{catId: string;data: PostApiV1CatCareCatsCatIdVisitRecordsBody}, TContext> => {
+
+const mutationKey = ['postApiV1CatCareCatsCatIdVisitRecords'];
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+      
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof postApiV1CatCareCatsCatIdVisitRecords>>, {catId: string;data: PostApiV1CatCareCatsCatIdVisitRecordsBody}> = (props) => {
+          const {catId,data} = props ?? {};
+
+          return  postApiV1CatCareCatsCatIdVisitRecords(catId,data,)
+        }
+
+        
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PostApiV1CatCareCatsCatIdVisitRecordsMutationResult = NonNullable<Awaited<ReturnType<typeof postApiV1CatCareCatsCatIdVisitRecords>>>
+    export type PostApiV1CatCareCatsCatIdVisitRecordsMutationBody = PostApiV1CatCareCatsCatIdVisitRecordsBody
+    export type PostApiV1CatCareCatsCatIdVisitRecordsMutationError = ErrorType<PostApiV1CatCareCatsCatIdVisitRecords400 | PostApiV1CatCareCatsCatIdVisitRecords401 | PostApiV1CatCareCatsCatIdVisitRecords404>
+
+    /**
+ * @summary Record a vet visit for a cat
+ */
+export const usePostApiV1CatCareCatsCatIdVisitRecords = <TError = ErrorType<PostApiV1CatCareCatsCatIdVisitRecords400 | PostApiV1CatCareCatsCatIdVisitRecords401 | PostApiV1CatCareCatsCatIdVisitRecords404>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postApiV1CatCareCatsCatIdVisitRecords>>, TError,{catId: string;data: PostApiV1CatCareCatsCatIdVisitRecordsBody}, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof postApiV1CatCareCatsCatIdVisitRecords>>,
+        TError,
+        {catId: string;data: PostApiV1CatCareCatsCatIdVisitRecordsBody},
+        TContext
+      > => {
+
+      const mutationOptions = getPostApiV1CatCareCatsCatIdVisitRecordsMutationOptions(options);
+
+      return useMutation(mutationOptions, queryClient);
+    }
+    /**
+ * @summary List all vet visits of a cat, newest visit date first
+ */
+export const getApiV1CatCareCatsCatIdVisitRecords = (
+    catId: string,
+ signal?: AbortSignal
+) => {
+      
+      
+      return customInstance<VisitRecord[]>(
+      {url: `/api/v1/cat-care/cats/${catId}/visit-records`, method: 'GET', signal
+    },
+      );
+    }
+  
+
+
+
+export const getGetApiV1CatCareCatsCatIdVisitRecordsQueryKey = (catId?: string,) => {
+    return [
+    `/api/v1/cat-care/cats/${catId}/visit-records`
+    ] as const;
+    }
+
+    
+export const getGetApiV1CatCareCatsCatIdVisitRecordsQueryOptions = <TData = Awaited<ReturnType<typeof getApiV1CatCareCatsCatIdVisitRecords>>, TError = ErrorType<GetApiV1CatCareCatsCatIdVisitRecords401 | GetApiV1CatCareCatsCatIdVisitRecords404>>(catId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV1CatCareCatsCatIdVisitRecords>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetApiV1CatCareCatsCatIdVisitRecordsQueryKey(catId);
+
+  
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getApiV1CatCareCatsCatIdVisitRecords>>> = ({ signal }) => getApiV1CatCareCatsCatIdVisitRecords(catId, signal);
+
+      
+
+      
+
+   return  { queryKey, queryFn, enabled: !!(catId), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getApiV1CatCareCatsCatIdVisitRecords>>, TError, TData> & { queryKey: DataTag<QueryKey, TData> }
+}
+
+export type GetApiV1CatCareCatsCatIdVisitRecordsQueryResult = NonNullable<Awaited<ReturnType<typeof getApiV1CatCareCatsCatIdVisitRecords>>>
+export type GetApiV1CatCareCatsCatIdVisitRecordsQueryError = ErrorType<GetApiV1CatCareCatsCatIdVisitRecords401 | GetApiV1CatCareCatsCatIdVisitRecords404>
+
+
+export function useGetApiV1CatCareCatsCatIdVisitRecords<TData = Awaited<ReturnType<typeof getApiV1CatCareCatsCatIdVisitRecords>>, TError = ErrorType<GetApiV1CatCareCatsCatIdVisitRecords401 | GetApiV1CatCareCatsCatIdVisitRecords404>>(
+ catId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV1CatCareCatsCatIdVisitRecords>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getApiV1CatCareCatsCatIdVisitRecords>>,
+          TError,
+          Awaited<ReturnType<typeof getApiV1CatCareCatsCatIdVisitRecords>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> }
+export function useGetApiV1CatCareCatsCatIdVisitRecords<TData = Awaited<ReturnType<typeof getApiV1CatCareCatsCatIdVisitRecords>>, TError = ErrorType<GetApiV1CatCareCatsCatIdVisitRecords401 | GetApiV1CatCareCatsCatIdVisitRecords404>>(
+ catId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV1CatCareCatsCatIdVisitRecords>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getApiV1CatCareCatsCatIdVisitRecords>>,
+          TError,
+          Awaited<ReturnType<typeof getApiV1CatCareCatsCatIdVisitRecords>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> }
+export function useGetApiV1CatCareCatsCatIdVisitRecords<TData = Awaited<ReturnType<typeof getApiV1CatCareCatsCatIdVisitRecords>>, TError = ErrorType<GetApiV1CatCareCatsCatIdVisitRecords401 | GetApiV1CatCareCatsCatIdVisitRecords404>>(
+ catId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV1CatCareCatsCatIdVisitRecords>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> }
+/**
+ * @summary List all vet visits of a cat, newest visit date first
+ */
+
+export function useGetApiV1CatCareCatsCatIdVisitRecords<TData = Awaited<ReturnType<typeof getApiV1CatCareCatsCatIdVisitRecords>>, TError = ErrorType<GetApiV1CatCareCatsCatIdVisitRecords401 | GetApiV1CatCareCatsCatIdVisitRecords404>>(
+ catId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV1CatCareCatsCatIdVisitRecords>>, TError, TData>>, }
+ , queryClient?: QueryClient 
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> } {
+
+  const queryOptions = getGetApiV1CatCareCatsCatIdVisitRecordsQueryOptions(catId,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> };
+
+  query.queryKey = queryOptions.queryKey ;
+
+  return query;
+}
+
+
+
+
+/**
+ * @summary Edit a vet visit (any caregiver of the cat may edit)
+ */
+export const patchApiV1CatCareCatsCatIdVisitRecordsId = (
+    catId: string,
+    id: string,
+    patchApiV1CatCareCatsCatIdVisitRecordsIdBody: PatchApiV1CatCareCatsCatIdVisitRecordsIdBody,
+ ) => {
+      
+      
+      return customInstance<VisitRecord>(
+      {url: `/api/v1/cat-care/cats/${catId}/visit-records/${id}`, method: 'PATCH',
+      headers: {'Content-Type': 'application/json', },
+      data: patchApiV1CatCareCatsCatIdVisitRecordsIdBody
+    },
+      );
+    }
+  
+
+
+export const getPatchApiV1CatCareCatsCatIdVisitRecordsIdMutationOptions = <TError = ErrorType<PatchApiV1CatCareCatsCatIdVisitRecordsId400 | PatchApiV1CatCareCatsCatIdVisitRecordsId401 | PatchApiV1CatCareCatsCatIdVisitRecordsId404>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof patchApiV1CatCareCatsCatIdVisitRecordsId>>, TError,{catId: string;id: string;data: PatchApiV1CatCareCatsCatIdVisitRecordsIdBody}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof patchApiV1CatCareCatsCatIdVisitRecordsId>>, TError,{catId: string;id: string;data: PatchApiV1CatCareCatsCatIdVisitRecordsIdBody}, TContext> => {
+
+const mutationKey = ['patchApiV1CatCareCatsCatIdVisitRecordsId'];
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+      
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof patchApiV1CatCareCatsCatIdVisitRecordsId>>, {catId: string;id: string;data: PatchApiV1CatCareCatsCatIdVisitRecordsIdBody}> = (props) => {
+          const {catId,id,data} = props ?? {};
+
+          return  patchApiV1CatCareCatsCatIdVisitRecordsId(catId,id,data,)
+        }
+
+        
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PatchApiV1CatCareCatsCatIdVisitRecordsIdMutationResult = NonNullable<Awaited<ReturnType<typeof patchApiV1CatCareCatsCatIdVisitRecordsId>>>
+    export type PatchApiV1CatCareCatsCatIdVisitRecordsIdMutationBody = PatchApiV1CatCareCatsCatIdVisitRecordsIdBody
+    export type PatchApiV1CatCareCatsCatIdVisitRecordsIdMutationError = ErrorType<PatchApiV1CatCareCatsCatIdVisitRecordsId400 | PatchApiV1CatCareCatsCatIdVisitRecordsId401 | PatchApiV1CatCareCatsCatIdVisitRecordsId404>
+
+    /**
+ * @summary Edit a vet visit (any caregiver of the cat may edit)
+ */
+export const usePatchApiV1CatCareCatsCatIdVisitRecordsId = <TError = ErrorType<PatchApiV1CatCareCatsCatIdVisitRecordsId400 | PatchApiV1CatCareCatsCatIdVisitRecordsId401 | PatchApiV1CatCareCatsCatIdVisitRecordsId404>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof patchApiV1CatCareCatsCatIdVisitRecordsId>>, TError,{catId: string;id: string;data: PatchApiV1CatCareCatsCatIdVisitRecordsIdBody}, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof patchApiV1CatCareCatsCatIdVisitRecordsId>>,
+        TError,
+        {catId: string;id: string;data: PatchApiV1CatCareCatsCatIdVisitRecordsIdBody},
+        TContext
+      > => {
+
+      const mutationOptions = getPatchApiV1CatCareCatsCatIdVisitRecordsIdMutationOptions(options);
+
+      return useMutation(mutationOptions, queryClient);
+    }
+    /**
+ * @summary Hard-delete a vet visit (any caregiver of the cat may delete)
+ */
+export const deleteApiV1CatCareCatsCatIdVisitRecordsId = (
+    catId: string,
+    id: string,
+ ) => {
+      
+      
+      return customInstance<void>(
+      {url: `/api/v1/cat-care/cats/${catId}/visit-records/${id}`, method: 'DELETE'
+    },
+      );
+    }
+  
+
+
+export const getDeleteApiV1CatCareCatsCatIdVisitRecordsIdMutationOptions = <TError = ErrorType<DeleteApiV1CatCareCatsCatIdVisitRecordsId401 | DeleteApiV1CatCareCatsCatIdVisitRecordsId404>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteApiV1CatCareCatsCatIdVisitRecordsId>>, TError,{catId: string;id: string}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof deleteApiV1CatCareCatsCatIdVisitRecordsId>>, TError,{catId: string;id: string}, TContext> => {
+
+const mutationKey = ['deleteApiV1CatCareCatsCatIdVisitRecordsId'];
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+      
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteApiV1CatCareCatsCatIdVisitRecordsId>>, {catId: string;id: string}> = (props) => {
+          const {catId,id} = props ?? {};
+
+          return  deleteApiV1CatCareCatsCatIdVisitRecordsId(catId,id,)
+        }
+
+        
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeleteApiV1CatCareCatsCatIdVisitRecordsIdMutationResult = NonNullable<Awaited<ReturnType<typeof deleteApiV1CatCareCatsCatIdVisitRecordsId>>>
+    
+    export type DeleteApiV1CatCareCatsCatIdVisitRecordsIdMutationError = ErrorType<DeleteApiV1CatCareCatsCatIdVisitRecordsId401 | DeleteApiV1CatCareCatsCatIdVisitRecordsId404>
+
+    /**
+ * @summary Hard-delete a vet visit (any caregiver of the cat may delete)
+ */
+export const useDeleteApiV1CatCareCatsCatIdVisitRecordsId = <TError = ErrorType<DeleteApiV1CatCareCatsCatIdVisitRecordsId401 | DeleteApiV1CatCareCatsCatIdVisitRecordsId404>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteApiV1CatCareCatsCatIdVisitRecordsId>>, TError,{catId: string;id: string}, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof deleteApiV1CatCareCatsCatIdVisitRecordsId>>,
+        TError,
+        {catId: string;id: string},
+        TContext
+      > => {
+
+      const mutationOptions = getDeleteApiV1CatCareCatsCatIdVisitRecordsIdMutationOptions(options);
 
       return useMutation(mutationOptions, queryClient);
     }

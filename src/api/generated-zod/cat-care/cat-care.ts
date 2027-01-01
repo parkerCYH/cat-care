@@ -672,6 +672,83 @@ export const deleteApiV1CatCareCatsCatIdBloodworkRecordsIdParams = zod.object({
 })
 
 /**
+ * @summary Record a vet visit for a cat
+ */
+export const postApiV1CatCareCatsCatIdVisitRecordsParams = zod.object({
+  "catId": zod.string().uuid()
+})
+
+export const postApiV1CatCareCatsCatIdVisitRecordsBody = zod.object({
+  "visitDate": zod.string().date(),
+  "hospital": zod.string().nullish(),
+  "reason": zod.string().nullish(),
+  "vetAdvice": zod.string().nullish(),
+  "medication": zod.string().nullish(),
+  "nextVisitDate": zod.string().date().nullish()
+})
+
+/**
+ * @summary List all vet visits of a cat, newest visit date first
+ */
+export const getApiV1CatCareCatsCatIdVisitRecordsParams = zod.object({
+  "catId": zod.string().uuid()
+})
+
+export const getApiV1CatCareCatsCatIdVisitRecordsResponseItem = zod.object({
+  "id": zod.string().uuid(),
+  "catId": zod.string().uuid(),
+  "visitDate": zod.string().date(),
+  "hospital": zod.string().nullable(),
+  "reason": zod.string().nullable(),
+  "vetAdvice": zod.string().nullable(),
+  "medication": zod.string().nullable(),
+  "nextVisitDate": zod.string().date().nullable(),
+  "recordedBy": zod.string().uuid(),
+  "recordedByName": zod.string().nullable(),
+  "createdAt": zod.string()
+})
+export const getApiV1CatCareCatsCatIdVisitRecordsResponse = zod.array(getApiV1CatCareCatsCatIdVisitRecordsResponseItem)
+
+/**
+ * @summary Edit a vet visit (any caregiver of the cat may edit)
+ */
+export const patchApiV1CatCareCatsCatIdVisitRecordsIdParams = zod.object({
+  "catId": zod.string().uuid(),
+  "id": zod.string().uuid()
+})
+
+export const patchApiV1CatCareCatsCatIdVisitRecordsIdBody = zod.object({
+  "visitDate": zod.string().date().optional(),
+  "hospital": zod.string().nullish(),
+  "reason": zod.string().nullish(),
+  "vetAdvice": zod.string().nullish(),
+  "medication": zod.string().nullish(),
+  "nextVisitDate": zod.string().date().nullish()
+})
+
+export const patchApiV1CatCareCatsCatIdVisitRecordsIdResponse = zod.object({
+  "id": zod.string().uuid(),
+  "catId": zod.string().uuid(),
+  "visitDate": zod.string().date(),
+  "hospital": zod.string().nullable(),
+  "reason": zod.string().nullable(),
+  "vetAdvice": zod.string().nullable(),
+  "medication": zod.string().nullable(),
+  "nextVisitDate": zod.string().date().nullable(),
+  "recordedBy": zod.string().uuid(),
+  "recordedByName": zod.string().nullable(),
+  "createdAt": zod.string()
+})
+
+/**
+ * @summary Hard-delete a vet visit (any caregiver of the cat may delete)
+ */
+export const deleteApiV1CatCareCatsCatIdVisitRecordsIdParams = zod.object({
+  "catId": zod.string().uuid(),
+  "id": zod.string().uuid()
+})
+
+/**
  * @summary List all care records of a cat between ?from= and ?to= (Taipei dates, inclusive), newest first
  */
 export const getApiV1CatCareCatsCatIdTimelineParams = zod.object({
@@ -714,6 +791,12 @@ export const getApiV1CatCareCatsCatIdTimelineResponse = zod.object({
   "occurredAt": zod.string().datetime({}),
   "type": zod.enum(['bloodwork']),
   "status": zod.enum(['draft', 'confirmed'])
+}),zod.object({
+  "id": zod.string().uuid(),
+  "occurredAt": zod.string().datetime({}),
+  "type": zod.enum(['visit']),
+  "hospital": zod.string().nullable(),
+  "reason": zod.string().nullable()
 })])),
   "previousDate": zod.string().date().nullable()
 })
