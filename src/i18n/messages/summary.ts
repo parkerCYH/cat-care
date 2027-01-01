@@ -43,7 +43,7 @@ const en: typeof zh = {
     loadFailed: "Could not load the summary",
     weight: "Weight",
     weightFrom: (kg) => `Started at ${kg} kg`,
-    bowel: "Bowel movements",
+    bowel: "Stool",
     vomit: "Vomiting",
     fluid: "Fluids",
     blood: "Bloodwork",
