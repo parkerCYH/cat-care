@@ -1,3 +1,4 @@
+import { toTaipeiDateParam } from '@/lib/date';
 import { useNavigate } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import {
@@ -8,7 +9,11 @@ import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { useConfirmBackNavigation } from '@/hooks/useConfirmBackNavigation';
 import { useCurrentCat } from '@/hooks/useCurrentCat';
 import { useMessages } from '@/i18n/language';
-import { emptyVisitValues, VisitForm, type VisitFormValues } from './VisitForm';
+import { VisitForm, type VisitFormValues } from './VisitForm';
+
+function emptyVisitValues(): VisitFormValues {
+  return { visitDate: toTaipeiDateParam(new Date().toISOString()), hospital: '', reason: '', vetAdvice: '', medication: '', nextVisitDate: '' };
+}
 
 export function VisitNew() {
   const navigate = useNavigate();

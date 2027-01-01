@@ -9,7 +9,6 @@ import {
 } from '../api/generated/model';
 import { GUEST_QUESTION_IDS } from '../i18n/messages/guestChat';
 import { guestDemoText } from '../i18n/messages/guestDemo';
-import { toTaipeiDateParam } from '../lib/date';
 
 export const GUEST_DATA_VERSION = 1;
 
@@ -106,6 +105,10 @@ export function visitInstant(visitDate: string): string {
   return new Date(`${visitDate}T12:00:00+08:00`).toISOString();
 }
 
+function taipeiDateOf(instant: string): string {
+  return new Date(Date.parse(instant) + 8 * 3_600_000).toISOString().slice(0, 10);
+}
+
 export function createSeedData(now = Date.now()): GuestData {
   const daysAgo = (days: number) => new Date(now - days * 86_400_000).toISOString();
   const catId = 'demo-cat';
@@ -178,13 +181,13 @@ export function createSeedData(now = Date.now()): GuestData {
       {
         id: 'demo-visit-1',
         catId,
-        at: visitInstant(toTaipeiDateParam(daysAgo(10))),
+        at: visitInstant(taipeiDateOf(daysAgo(10))),
         type: 'visit',
         hospital: guestDemoText.visitHospital,
         reason: guestDemoText.visitReason,
         vetAdvice: guestDemoText.visitAdvice,
         medication: null,
-        nextVisitDate: toTaipeiDateParam(daysAgo(-20)),
+        nextVisitDate: taipeiDateOf(daysAgo(-20)),
       },
       {
         id: 'demo-bloodwork-1',

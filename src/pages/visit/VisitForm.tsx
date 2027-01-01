@@ -36,10 +36,6 @@ const formSchema = z
 
 export type VisitFormValues = z.infer<typeof formSchema>;
 
-export function emptyVisitValues(): VisitFormValues {
-  return { visitDate: todayInTaipei(), hospital: '', reason: '', vetAdvice: '', medication: '', nextVisitDate: '' };
-}
-
 interface VisitFormProps {
   initialValues: VisitFormValues;
   isPending: boolean;
