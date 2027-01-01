@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, onTestFinished, vi } from "vitest";
 import app from "../../app.js";
 import { cleanupCatCarePlayers, newCatCarePlayer, type CatResponse } from "./routes.e2e.helpers.js";
 import { addVomitRecord, listCatRows, listVomitRows } from "./testing.js";
@@ -278,7 +278,13 @@ describe("cat-care routes", () => {
     expect(res.status).toBe(404);
   });
 
-  it("rejects an empty name and a future birthdate when updating a cat (ticket 07)", async () => {
+  it.each([
+    { now: "2026-12-31T16:30:00Z", tomorrow: "2027-01-02" },
+    { now: "2026-06-15T04:00:00Z", tomorrow: "2026-06-16" },
+  ])("at $now rejects an empty name and a future birthdate when updating a cat (ticket 07)", async ({ now, tomorrow }) => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date(now));
+    onTestFinished(() => void vi.useRealTimers());
     const createRes = await app.request("/api/v1/cat-care/cats", {
       method: "POST",
       headers: {
@@ -299,14 +305,13 @@ describe("cat-care routes", () => {
     });
     expect(emptyNameRes.status).toBe(400);
 
-    const futureYear = new Date().getUTCFullYear() + 1;
     const futureBirthdateRes = await app.request(`/api/v1/cat-care/cats/${cat.id}`, {
       method: "PATCH",
       headers: {
         "content-type": "application/json",
         cookie: ownerCookie,
       },
-      body: JSON.stringify({ birthdate: `${futureYear}-01-01` }),
+      body: JSON.stringify({ birthdate: tomorrow }),
     });
     expect(futureBirthdateRes.status).toBe(400);
   });

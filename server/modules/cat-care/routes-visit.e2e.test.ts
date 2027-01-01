@@ -1,4 +1,4 @@
-import { afterAll, describe, expect, it } from "vitest";
+import { afterAll, describe, expect, it, onTestFinished, vi } from "vitest";
 import app from "../../app.js";
 import { createBloodworkRecord } from "./repository.js";
 import { cleanupCatCarePlayers, newCatCarePlayer, type CatResponse } from "./routes.e2e.helpers.js";
@@ -99,6 +99,21 @@ describe("visit records", () => {
 
     expect((await call(owner.cookie, "DELETE", `/cats/${catId}`)).status).toBeLessThan(300);
     expect(await writes(owner.cookie)).toEqual([404, 404, 404]);
+  });
+
+  it("shows a visit recorded for today in the morning in that day's timeline", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-12-31T23:00:00Z"));
+    onTestFinished(() => void vi.useRealTimers());
+    const { owner, catId, visits } = await ownerWithCat();
+    const today = "2027-01-01";
+    const created = await call(owner.cookie, "POST", visits, { visitDate: today, hospital: "Morning Vet" });
+    expect(created.status).toBe(201);
+    const { id } = (await created.json()) as { id: string };
+
+    const res = await call(owner.cookie, "GET", `/cats/${catId}/timeline?from=${today}&to=${today}`);
+    const { items } = (await res.json()) as { items: { id: string; type: string }[] };
+    expect(items).toEqual([expect.objectContaining({ id, type: "visit" })]);
   });
 
   it("merges visits into the timeline in time order", async () => {
