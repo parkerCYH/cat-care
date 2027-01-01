@@ -1,14 +1,10 @@
 import type { ReactNode } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import {
-  getApiV1CatCareCatsCatIdVisitRecords,
-  useGetApiV1CatCareCatsCatIdVisitRecords,
-} from '@/api/generated/cat-care/cat-care';
+import { useGetApiV1CatCareCatsCatIdVisitRecords } from '@/api/generated/cat-care/cat-care';
+import type { VisitRecord } from '@/api/generated/model';
 import { RetryButton } from '@/components/RetryState/RetryButton';
 import { useCurrentCat } from '@/hooks/useCurrentCat';
 import { useMessages } from '@/i18n/language';
-
-export type VisitRecord = Awaited<ReturnType<typeof getApiV1CatCareCatsCatIdVisitRecords>>[number];
 
 export function VisitRecordGate({ children }: { children: (record: VisitRecord, catId: string) => ReactNode }) {
   const { id } = useParams<{ id: string }>();

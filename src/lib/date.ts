@@ -94,3 +94,7 @@ export function toDayNumber(dateParam: string): number {
 export function fromDayNumber(day: number): string {
   return new Date(day * DAY_MS).toISOString().slice(0, 10);
 }
+
+export function todayInTaipei(): string {
+  return toTaipeiDateParam(new Date().toISOString());
+}

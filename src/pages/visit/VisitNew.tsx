@@ -1,4 +1,3 @@
-import { toTaipeiDateParam } from '@/lib/date';
 import { useNavigate } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import {
@@ -9,11 +8,7 @@ import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { useConfirmBackNavigation } from '@/hooks/useConfirmBackNavigation';
 import { useCurrentCat } from '@/hooks/useCurrentCat';
 import { useMessages } from '@/i18n/language';
-import { VisitForm, type VisitFormValues } from './VisitForm';
-
-function emptyVisitValues(): VisitFormValues {
-  return { visitDate: toTaipeiDateParam(new Date().toISOString()), hospital: '', reason: '', vetAdvice: '', medication: '', nextVisitDate: '' };
-}
+import { VisitForm } from './VisitForm';
 
 export function VisitNew() {
   const navigate = useNavigate();
@@ -30,29 +25,13 @@ export function VisitNew() {
     },
   });
 
-  function onSubmit({ visitDate, hospital, reason, vetAdvice, medication, nextVisitDate }: VisitFormValues) {
-    if (!catId) return;
-    mutation.mutate({
-      catId,
-      data: {
-        visitDate,
-        hospital: hospital || undefined,
-        reason: reason || undefined,
-        vetAdvice: vetAdvice || undefined,
-        medication: medication || undefined,
-        nextVisitDate: nextVisitDate || undefined,
-      },
-    });
-  }
-
   return (
     <div className="px-4 py-6">
       <h1 className="mb-5 text-lg font-semibold text-gray-900">{visit.newTitle}</h1>
       <VisitForm
-        initialValues={emptyVisitValues()}
         isPending={mutation.isPending}
         isError={mutation.isError}
-        onSubmit={onSubmit}
+        onSubmit={(data) => catId && mutation.mutate({ catId, data })}
       />
       <ConfirmDialog
         open={pendingLeave}

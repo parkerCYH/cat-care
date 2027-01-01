@@ -1,13 +1,13 @@
 import { Link } from 'react-router-dom';
 import { useGetApiV1CatCareCatsCatIdVisitRecords } from '@/api/generated/cat-care/cat-care';
 import { useMessages } from '@/i18n/language';
-import { toTaipeiDateParam } from '@/lib/date';
+import { todayInTaipei } from '@/lib/date';
 
 export function VisitCard({ catId }: { catId: string }) {
   const m = useMessages();
   const { data } = useGetApiV1CatCareCatsCatIdVisitRecords(catId);
   const last = data?.[0];
-  const today = toTaipeiDateParam(new Date().toISOString());
+  const today = todayInTaipei();
   const upcoming = last?.nextVisitDate && last.nextVisitDate >= today ? last.nextVisitDate : null;
 
   return (

@@ -8,7 +8,8 @@ import {
 import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { RetryButton } from '@/components/RetryState/RetryButton';
 import { useMessages } from '@/i18n/language';
-import { VisitRecordGate, type VisitRecord } from './VisitRecordGate';
+import { VisitRecordGate } from './VisitRecordGate';
+import type { VisitRecord } from '@/api/generated/model';
 
 export function VisitDetail() {
   return <VisitRecordGate>{(record, catId) => <VisitSummary record={record} catId={catId} />}</VisitRecordGate>;

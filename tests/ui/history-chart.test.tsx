@@ -65,3 +65,20 @@ test("期間停在半天位置時,中間兩個日期仍落在三分之一、三�
     expect(tickDays({ span: 30, end: 100.5 })).toEqual([70, 80, 90, 100]);
     expect(tickDays({ span: 90, end: 200.25 })).toEqual([110, 140, 170, 200]);
 });
+
+test("線圖最後一列的點在日期刻度文字上方,選取日直線蓋得到", async () => {
+    await openPage(`/history?view=chart&catId=${cat.id}`);
+    const chart = await screen.findByRole("img", { name: history.weightChart });
+
+    const rows = [...chart.querySelectorAll('line[stroke="#f3f4f6"]')];
+    const lastRowY = Number(rows.at(-1)!.getAttribute("y1"));
+    const tick = screen.getAllByTestId("chart-tick")[0]!;
+    const tickTop = Number(tick.getAttribute("y")) - Number(tick.getAttribute("font-size"));
+    const selected = chart.querySelector('line[stroke="#9ca3af"]')!;
+
+    expect(lastRowY + 3.5).toBeLessThan(tickTop);
+    expect(Number(selected.getAttribute("y2"))).toBeGreaterThanOrEqual(lastRowY);
+    expect(Number(chart.getAttribute("viewBox")!.split(" ")[3])).toBeGreaterThan(
+        Number(tick.getAttribute("y")),
+    );
+});

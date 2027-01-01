@@ -478,9 +478,17 @@ export interface VisitRecordInput {
   nextVisitDate?: string | null;
 }
 
+async function withRecorderNames<T extends { recordedBy: string }>(records: T[]) {
+  const recorderIds = [...new Set(records.map((record) => record.recordedBy))];
+  const names = new Map(
+    await Promise.all(recorderIds.map(async (id) => [id, (await findPlayerById(id))?.name ?? null] as const)),
+  );
+  return records.map((record) => ({ ...record, recordedByName: names.get(record.recordedBy) ?? null }));
+}
+
 async function withRecorderName<T extends { recordedBy: string }>(record: T) {
-  const profile = await findPlayerById(record.recordedBy);
-  return { ...record, recordedByName: profile?.name ?? null };
+  const [named] = await withRecorderNames([record]);
+  return named!;
 }
 
 const isNextVisitTooEarly = (visitDate: string, nextVisitDate?: string | null) =>
@@ -488,7 +496,7 @@ const isNextVisitTooEarly = (visitDate: string, nextVisitDate?: string | null) =
 
 export async function listVisitRecords(catId: string) {
   const records = await repo.listVisitRecords(catId);
-  return Promise.all(records.map(withRecorderName));
+  return withRecorderNames(records);
 }
 
 export async function recordVisit(catId: string, playerId: string, input: VisitRecordInput) {

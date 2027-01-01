@@ -51,16 +51,18 @@ export const historyQuerySchema = z.object({
   to: z.string().date().optional(),
 });
 
-export async function authorizeMember(c: Context, catId: string) {
+async function authorizeCatAccess(
+  c: Context,
+  catId: string,
+  canAccess: (catId: string, playerId: string) => Promise<unknown>,
+) {
   const playerId = await readPlayerId(c);
   if (!playerId) return { ok: false as const, status: 401 as const, error: "unauthorized" };
-  if (!(await service.isCatMember(catId, playerId))) return { ok: false as const, status: 404 as const, error: "not_found" };
+  if (!(await canAccess(catId, playerId))) return { ok: false as const, status: 404 as const, error: "not_found" };
   return { ok: true as const, playerId };
 }
 
-export async function authorizeActiveCatMember(c: Context, catId: string) {
-  const playerId = await readPlayerId(c);
-  if (!playerId) return { ok: false as const, status: 401 as const, error: "unauthorized" };
-  if (!(await service.getCatForPlayer(catId, playerId))) return { ok: false as const, status: 404 as const, error: "not_found" };
-  return { ok: true as const, playerId };
-}
+export const authorizeMember = (c: Context, catId: string) => authorizeCatAccess(c, catId, service.isCatMember);
+
+export const authorizeActiveCatMember = (c: Context, catId: string) =>
+  authorizeCatAccess(c, catId, service.getCatForPlayer);

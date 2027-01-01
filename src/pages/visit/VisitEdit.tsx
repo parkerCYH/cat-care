@@ -4,9 +4,10 @@ import {
   getGetApiV1CatCareCatsCatIdVisitRecordsQueryKey,
   usePatchApiV1CatCareCatsCatIdVisitRecordsId,
 } from '@/api/generated/cat-care/cat-care';
+import type { VisitRecord } from '@/api/generated/model';
 import { useMessages } from '@/i18n/language';
-import { VisitForm, type VisitFormValues } from './VisitForm';
-import { VisitRecordGate, type VisitRecord } from './VisitRecordGate';
+import { VisitForm } from './VisitForm';
+import { VisitRecordGate } from './VisitRecordGate';
 
 export function VisitEdit() {
   return <VisitRecordGate>{(record, catId) => <EditVisit record={record} catId={catId} />}</VisitRecordGate>;
@@ -25,36 +26,14 @@ function EditVisit({ record, catId }: { record: VisitRecord; catId: string }) {
     },
   });
 
-  function onSubmit({ visitDate, hospital, reason, vetAdvice, medication, nextVisitDate }: VisitFormValues) {
-    mutation.mutate({
-      catId,
-      id: record.id,
-      data: {
-        visitDate,
-        hospital: hospital || null,
-        reason: reason || null,
-        vetAdvice: vetAdvice || null,
-        medication: medication || null,
-        nextVisitDate: nextVisitDate || null,
-      },
-    });
-  }
-
   return (
     <div className="px-4 py-6">
       <h1 className="mb-5 text-lg font-semibold text-gray-900">{visit.editTitle}</h1>
       <VisitForm
-        initialValues={{
-          visitDate: record.visitDate,
-          hospital: record.hospital ?? '',
-          reason: record.reason ?? '',
-          vetAdvice: record.vetAdvice ?? '',
-          medication: record.medication ?? '',
-          nextVisitDate: record.nextVisitDate ?? '',
-        }}
+        record={record}
         isPending={mutation.isPending}
         isError={mutation.isError}
-        onSubmit={onSubmit}
+        onSubmit={(data) => mutation.mutate({ catId, id: record.id, data })}
       />
     </div>
   );

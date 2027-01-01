@@ -8,6 +8,10 @@ import { DOT_TYPES, PLOT, tickDays, WIDTH, type Range } from './chartScale';
 const LINE = { top: 20, bottom: 200 };
 const DOT_ROW_TOP = 222;
 const DOT_ROW_GAP = 18;
+const LAST_DOT_ROW_Y = DOT_ROW_TOP + (DOT_TYPES.length - 1) * DOT_ROW_GAP;
+const HEIGHT = LAST_DOT_ROW_Y + 24;
+const TICK_Y = LAST_DOT_ROW_Y + 22;
+const SELECTED_LINE_BOTTOM = LAST_DOT_ROW_Y + 10;
 
 export interface DatedItem {
   item: TimelineItem;
@@ -78,13 +82,13 @@ export function ChartSvg({
     <svg
       role="img"
       aria-label={m.history.weightChart}
-      viewBox={`0 0 ${WIDTH} 300`}
+      viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
       className="w-full touch-pan-y select-none"
       {...svgProps}
     >
       <defs>
         <clipPath id="history-chart-clip">
-          <rect x={PLOT.left - 4} y="0" width={PLOT.right - PLOT.left + 8} height="300" />
+          <rect x={PLOT.left - 4} y="0" width={PLOT.right - PLOT.left + 8} height={HEIGHT} />
         </clipPath>
       </defs>
       {lineWeights.length > 0 &&
@@ -111,7 +115,7 @@ export function ChartSvg({
           key={index}
           data-testid="chart-tick"
           x={PLOT.left + ((PLOT.right - PLOT.left) * index) / (days.length - 1)}
-          y="298"
+          y={TICK_Y}
           fontSize="10"
           fill="#6b7280"
           textAnchor={index === 0 ? 'start' : index === days.length - 1 ? 'end' : 'middle'}
@@ -134,7 +138,7 @@ export function ChartSvg({
           x1={dayX(toDayNumber(selected))}
           x2={dayX(toDayNumber(selected))}
           y1="12"
-          y2="286"
+          y2={SELECTED_LINE_BOTTOM}
           stroke="#9ca3af"
           strokeWidth="1.5"
         />

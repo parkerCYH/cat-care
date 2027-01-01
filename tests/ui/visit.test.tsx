@@ -73,7 +73,14 @@ test("新增就醫紀錄:只填日期就能存", async () => {
     await actor.click(save());
 
     await waitFor(() => expect(pathname()).toBe("/"));
-    expect(Object.keys(sent[0] as object)).toEqual(["visitDate"]);
+    expect(sent[0]).toEqual({
+        visitDate: expect.any(String),
+        hospital: null,
+        reason: null,
+        vetAdvice: null,
+        medication: null,
+        nextVisitDate: null,
+    });
 });
 
 test.each([
