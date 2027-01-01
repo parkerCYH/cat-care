@@ -9,6 +9,7 @@ import {
   getGetApiV1CatCareCatsCatIdBloodworkRecordsQueryKey,
   useDeleteApiV1CatCareCatsCatIdBloodworkRecordsId,
   useGetApiV1CatCareCatsCatIdBloodworkRecords,
+  getGetApiV1CatCareCatsCatIdVisitRecordsQueryKey,
   useGetApiV1CatCareCatsCatIdBloodworkRecordsIdHealthAdvice,
   usePatchApiV1CatCareCatsCatIdBloodworkRecordsId,
 } from '@/api/generated/cat-care/cat-care';
@@ -103,6 +104,7 @@ export function BloodworkDetail() {
           queryClient.invalidateQueries({
             queryKey: getGetApiV1CatCareCatsCatIdBloodworkRecordsQueryKey(catId),
           });
+          queryClient.invalidateQueries({ queryKey: getGetApiV1CatCareCatsCatIdVisitRecordsQueryKey(catId) });
         }
         navigate('/history?type=bloodwork', { replace: true });
       },

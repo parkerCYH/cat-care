@@ -315,3 +315,19 @@ test("訪客版可以看、新增、改、刪,不打 /api/", async () => {
     expect(await screen.findByText(new RegExp(messages.zh.visit.lastVisit))).toBeTruthy();
 
 });
+
+test("訪客版就醫紀錄可以連示範的驗血紀錄,不打 /api/", async () => {
+    const { actor, pathname } = await openPage("/history?type=visit");
+
+    await actor.click(await screen.findByRole("link", { name: /示範動物醫院/ }));
+    await actor.click(await screen.findByRole("link", { name: messages.zh.common.edit }));
+    const picker = (await screen.findByRole("combobox", {
+        name: new RegExp(messages.zh.visit.bloodworkLink),
+    })) as HTMLSelectElement;
+    await waitFor(() => expect(within(picker).getAllByRole("option").length).toBeGreaterThan(1));
+    await actor.selectOptions(picker, "demo-bloodwork-1");
+    await actor.click(screen.getByRole("button", { name: messages.zh.common.save }));
+    await actor.click(await screen.findByRole("link", { name: new RegExp(messages.zh.visit.bloodworkLink) }));
+
+    await waitFor(() => expect(pathname()).toBe("/demo/bloodwork/demo-bloodwork-1"));
+});

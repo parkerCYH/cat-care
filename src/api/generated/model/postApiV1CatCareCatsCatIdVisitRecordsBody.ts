@@ -17,4 +17,6 @@ export type PostApiV1CatCareCatsCatIdVisitRecordsBody = {
   medication?: string | null;
   /** @nullable */
   nextVisitDate?: string | null;
+  /** @nullable */
+  bloodworkRecordId?: string | null;
 };

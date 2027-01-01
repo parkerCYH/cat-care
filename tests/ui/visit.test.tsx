@@ -23,6 +23,7 @@ const record = {
     nextVisitDate: "2999-01-01",
     recordedBy: "user-2",
     recordedByName: "阿美",
+    bloodworkRecordId: null as string | null,
     createdAt: "2026-03-02T05:00:00.000Z",
 };
 
@@ -82,6 +83,7 @@ test("新增就醫紀錄:只填日期就能存", async () => {
         vetAdvice: null,
         medication: null,
         nextVisitDate: null,
+        bloodworkRecordId: null,
     });
 });
 
@@ -100,7 +102,7 @@ test("新增就醫紀錄:每個欄位打的字都送出去", async () => {
 
     await waitFor(() => expect(pathname()).toBe("/"));
     const { visitDate, hospital, reason, vetAdvice, medication, nextVisitDate } = record;
-    expect(sent).toEqual([{ visitDate, hospital, reason, vetAdvice, medication, nextVisitDate }]);
+    expect(sent).toEqual([{ visitDate, hospital, reason, vetAdvice, medication, nextVisitDate, bloodworkRecordId: null }]);
 });
 
 test.each([
@@ -239,3 +241,62 @@ test("切換成英文,文字換成英文", async () => {
     expect(screen.getByText(messages.en.visit.recordedBy)).toBeTruthy();
 });
 
+
+const bloodworks = [
+    { id: "blood-old", catId: cat.id, status: "confirmed", recordedAt: "2026-01-05T04:00:00.000Z", recordedBy: "user-1" },
+    { id: "blood-draft", catId: cat.id, status: "draft", recordedAt: "2026-03-01T04:00:00.000Z", recordedBy: "user-1" },
+    { id: "blood-new", catId: cat.id, status: "confirmed", recordedAt: "2026-02-10T04:00:00.000Z", recordedBy: "user-1" },
+];
+
+const serveBloodworks = () => server.use(http.get(`${catPath}/bloodwork-records`, () => HttpResponse.json(bloodworks)));
+
+const picker = () => screen.getByRole("combobox", { name: new RegExp(visit.bloodworkLink) }) as HTMLSelectElement;
+
+test("驗血選單:只有已確認的紀錄、日期從新到舊,選了就送出", async () => {
+    serveBloodworks();
+    const { actor, pathname } = await openPage("/visit/new");
+
+    await waitFor(() => expect(within(picker()).getAllByRole("option")).toHaveLength(3));
+    expect(within(picker()).getAllByRole("option").map((option) => option.textContent)).toEqual([
+        visit.noBloodworkLink,
+        "2026-02-10",
+        "2026-01-05",
+    ]);
+    await actor.selectOptions(picker(), "blood-old");
+    await actor.click(save());
+
+    await waitFor(() => expect(pathname()).toBe("/"));
+    expect(sent[0]).toMatchObject({ bloodworkRecordId: "blood-old" });
+});
+
+test.each([
+    ["改連別筆", "blood-old", "blood-old"],
+    ["拿掉連結", "", null],
+])("編輯頁%s", async (_, choice, expected) => {
+    serveBloodworks();
+    serve([{ ...record, bloodworkRecordId: "blood-new" }]);
+    const { actor } = await openPage(`/visit/${record.id}/edit`);
+
+    await waitFor(() => expect(picker().value).toBe("blood-new"));
+    await actor.selectOptions(picker(), choice);
+    await actor.click(save());
+
+    await waitFor(() => expect(sent[0]).toMatchObject({ bloodworkRecordId: expected }));
+});
+
+test("詳情頁看得到連到的驗血日期,點了進那筆驗血紀錄", async () => {
+    serveBloodworks();
+    serve([{ ...record, bloodworkRecordId: "blood-new" }]);
+    const { actor, pathname } = await openPage(`/visit/${record.id}`);
+
+    await actor.click(await screen.findByRole("link", { name: /2026-02-10/ }));
+
+    await waitFor(() => expect(pathname()).toBe("/bloodwork/blood-new"));
+});
+
+test("驗血連結的文字跟著語言", async () => {
+    chooseLanguage("en");
+    await openPage("/visit/new");
+
+    expect(await screen.findByRole("combobox", { name: new RegExp(messages.en.visit.bloodworkLink) })).toBeTruthy();
+});

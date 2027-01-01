@@ -476,6 +476,13 @@ export interface VisitRecordInput {
   vetAdvice?: string | null;
   medication?: string | null;
   nextVisitDate?: string | null;
+  bloodworkRecordId?: string | null;
+}
+
+async function isLinkableBloodwork(catId: string, bloodworkRecordId: string | null | undefined) {
+  if (!bloodworkRecordId) return true;
+  const bloodwork = await repo.findBloodworkRecordById(bloodworkRecordId);
+  return bloodwork?.catId === catId && bloodwork.status === "confirmed";
 }
 
 async function withRecorderNames<T extends { recordedBy: string }>(records: T[]) {
@@ -501,6 +508,7 @@ export async function listVisitRecords(catId: string) {
 
 export async function recordVisit(catId: string, playerId: string, input: VisitRecordInput) {
   if (isNextVisitTooEarly(input.visitDate, input.nextVisitDate)) return { kind: "next_visit_too_early" as const };
+  if (!(await isLinkableBloodwork(catId, input.bloodworkRecordId))) return { kind: "bloodwork_not_linkable" as const };
   const record = await repo.createVisitRecord({ ...input, catId, recordedBy: playerId });
   return { kind: "ok" as const, record: await withRecorderName(record) };
 }
@@ -510,6 +518,7 @@ export async function updateVisitRecord(catId: string, recordId: string, input: 
   if (!record || record.catId !== catId) return { kind: "not_found" as const };
   const merged = { ...record, ...input };
   if (isNextVisitTooEarly(merged.visitDate, merged.nextVisitDate)) return { kind: "next_visit_too_early" as const };
+  if (!(await isLinkableBloodwork(catId, input.bloodworkRecordId))) return { kind: "bloodwork_not_linkable" as const };
   const updated = Object.keys(input).length > 0 ? await repo.updateVisitRecord(recordId, input) : record;
   if (!updated) return { kind: "not_found" as const };
   return { kind: "ok" as const, record: await withRecorderName(updated) };

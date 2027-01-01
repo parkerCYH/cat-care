@@ -25,6 +25,7 @@ const visitBodyShape = {
   vetAdvice: visitTextSchema,
   medication: visitTextSchema,
   nextVisitDate: z.string().date().nullable().optional(),
+  bloodworkRecordId: z.string().uuid().nullable().optional(),
 };
 
 const visitRecordSchema = z
@@ -37,6 +38,7 @@ const visitRecordSchema = z
     vetAdvice: z.string().nullable(),
     medication: z.string().nullable(),
     nextVisitDate: z.string().date().nullable(),
+    bloodworkRecordId: z.string().uuid().nullable(),
     recordedBy: z.string().uuid(),
     recordedByName: z.string().nullable(),
     createdAt: z.string(),
@@ -48,7 +50,7 @@ const toResponse = <T extends { createdAt: Date }>(record: T) => ({
   createdAt: record.createdAt.toISOString(),
 });
 
-const invalidDatesResponse = errorResponse("Invalid visit date or next visit date");
+const invalidVisitResponse = errorResponse("Invalid visit date, next visit date or bloodwork record");
 
 export const visitRecordRoutes = new OpenAPIHono();
 
@@ -63,7 +65,7 @@ const createVisitRecordRoute = createRoute({
   },
   responses: {
     201: jsonResponse("Recorded", visitRecordSchema),
-    400: invalidDatesResponse,
+    400: invalidVisitResponse,
     401: invalidAccessTokenResponse,
     404: catNotFoundResponse,
   },
@@ -75,7 +77,7 @@ visitRecordRoutes.openapi(createVisitRecordRoute, async (c) => {
   if (!auth.ok) return c.json({ error: auth.error }, auth.status);
 
   const result = await service.recordVisit(catId, auth.playerId, c.req.valid("json"));
-  if (result.kind === "next_visit_too_early") return c.json({ error: result.kind }, 400);
+  if (result.kind !== "ok") return c.json({ error: result.kind }, 400);
   return c.json(toResponse(result.record), 201);
 });
 
@@ -116,7 +118,7 @@ const updateVisitRecordRoute = createRoute({
   },
   responses: {
     200: jsonResponse("Updated", visitRecordSchema),
-    400: invalidDatesResponse,
+    400: invalidVisitResponse,
     401: invalidAccessTokenResponse,
     404: recordNotFoundResponse,
   },
@@ -129,7 +131,7 @@ visitRecordRoutes.openapi(updateVisitRecordRoute, async (c) => {
 
   const result = await service.updateVisitRecord(catId, id, c.req.valid("json"));
   if (result.kind === "not_found") return c.json({ error: result.kind }, 404);
-  if (result.kind === "next_visit_too_early") return c.json({ error: result.kind }, 400);
+  if (result.kind !== "ok") return c.json({ error: result.kind }, 400);
   return c.json(toResponse(result.record), 200);
 });
 

@@ -1,5 +1,6 @@
 import { afterAll, describe, expect, it } from "vitest";
 import app from "../../app.js";
+import { createBloodworkRecord } from "./repository.js";
 import { cleanupCatCarePlayers, newCatCarePlayer, type CatResponse } from "./routes.e2e.helpers.js";
 
 afterAll(cleanupCatCarePlayers);
@@ -118,5 +119,56 @@ describe("visit records", () => {
     expect(body.items.map((item) => item.type)).toEqual(["weight", "visit", "weight"]);
     expect(body.items[1]!.hospital).toBe("Happy Vet");
     expect(body.previousDate).toBe(taipeiDate(-20));
+  });
+});
+
+describe("visit record bloodwork link", () => {
+  const createBloodwork = async (cookie: string, catId: string) =>
+    (await (
+      await call(cookie, "POST", `/cats/${catId}/bloodwork-records`, { recordedAt: new Date().toISOString(), glu: 90 })
+    ).json()) as { id: string };
+
+  const linkedId = async (cookie: string, visits: string) =>
+    ((await (await call(cookie, "GET", visits)).json()) as { bloodworkRecordId: string | null }[])[0]!
+      .bloodworkRecordId;
+
+  it("links, relinks and unlinks a confirmed report", async () => {
+    const { owner, catId, visits } = await ownerWithCat();
+    const first = await createBloodwork(owner.cookie, catId);
+    const second = await createBloodwork(owner.cookie, catId);
+    const { id } = await createVisit(owner.cookie, visits, { visitDate: taipeiDate(-1), bloodworkRecordId: first.id });
+    expect(await linkedId(owner.cookie, visits)).toBe(first.id);
+    await call(owner.cookie, "PATCH", `${visits}/${id}`, { bloodworkRecordId: second.id });
+    expect(await linkedId(owner.cookie, visits)).toBe(second.id);
+    await call(owner.cookie, "PATCH", `${visits}/${id}`, { bloodworkRecordId: null });
+    expect(await linkedId(owner.cookie, visits)).toBeNull();
+  });
+
+  it("rejects another cat's report and a draft", async () => {
+    const { owner, catId, visits } = await ownerWithCat();
+    const otherCat = (await (await call(owner.cookie, "POST", "/cats", { name: "Nana" })).json()) as CatResponse;
+    const foreign = await createBloodwork(owner.cookie, otherCat.id);
+    const draft = await createBloodworkRecord({
+      catId,
+      recordedBy: owner.playerId,
+      recordedAt: new Date(),
+      status: "draft",
+    });
+    const { id } = await createVisit(owner.cookie, visits, { visitDate: taipeiDate(-1) });
+    for (const bloodworkRecordId of [foreign.id, draft.id]) {
+      const body = { visitDate: taipeiDate(-1), bloodworkRecordId };
+      expect((await call(owner.cookie, "POST", visits, body)).status).toBe(400);
+      expect((await call(owner.cookie, "PATCH", `${visits}/${id}`, { bloodworkRecordId })).status).toBe(400);
+    }
+    expect(await linkedId(owner.cookie, visits)).toBeNull();
+  });
+
+  it("keeps the visit without a link when the report is deleted", async () => {
+    const { owner, catId, visits } = await ownerWithCat();
+    const report = await createBloodwork(owner.cookie, catId);
+    await createVisit(owner.cookie, visits, { visitDate: taipeiDate(-1), bloodworkRecordId: report.id });
+    const removed = await call(owner.cookie, "DELETE", `/cats/${catId}/bloodwork-records/${report.id}`);
+    expect(removed.status).toBeLessThan(300);
+    expect(await linkedId(owner.cookie, visits)).toBeNull();
   });
 });

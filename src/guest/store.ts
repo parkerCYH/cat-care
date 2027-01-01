@@ -35,7 +35,15 @@ export function createGuestStore(storage: () => StateStorage) {
           })),
         saveRecord: (record) => set((state) => ({ records: upsert(state.records, record) })),
         removeRecord: (recordId) =>
-          set((state) => ({ records: state.records.filter((record) => record.id !== recordId) })),
+          set((state) => ({
+            records: state.records
+              .filter((record) => record.id !== recordId)
+              .map((record) =>
+                record.type === 'visit' && record.bloodworkRecordId === recordId
+                  ? { ...record, bloodworkRecordId: null }
+                  : record,
+              ),
+          })),
         saveAdvice: (advice) => set((state) => ({ advices: [advice, ...state.advices] })),
         saveConversation: (conversation) =>
           set((state) => ({ conversations: upsert(state.conversations, conversation) })),

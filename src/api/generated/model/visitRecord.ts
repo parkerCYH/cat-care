@@ -19,6 +19,8 @@ export interface VisitRecord {
   medication: string | null;
   /** @nullable */
   nextVisitDate: string | null;
+  /** @nullable */
+  bloodworkRecordId: string | null;
   recordedBy: string;
   /** @nullable */
   recordedByName: string | null;

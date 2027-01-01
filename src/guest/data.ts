@@ -56,6 +56,7 @@ export const recordSchema = z.discriminatedUnion('type', [
     vetAdvice: text.nullable(),
     medication: text.nullable(),
     nextVisitDate: z.string().nullable(),
+    bloodworkRecordId: z.string().nullable().default(null),
   }),
   z.object({
     ...base,
@@ -188,6 +189,7 @@ export function createSeedData(now = Date.now()): GuestData {
         vetAdvice: guestDemoText.visitAdvice,
         medication: null,
         nextVisitDate: taipeiDateOf(daysAgo(-20)),
+        bloodworkRecordId: null,
       },
       {
         id: 'demo-bloodwork-1',

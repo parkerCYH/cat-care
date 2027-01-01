@@ -684,7 +684,8 @@ export const postApiV1CatCareCatsCatIdVisitRecordsBody = zod.object({
   "reason": zod.string().nullish(),
   "vetAdvice": zod.string().nullish(),
   "medication": zod.string().nullish(),
-  "nextVisitDate": zod.string().date().nullish()
+  "nextVisitDate": zod.string().date().nullish(),
+  "bloodworkRecordId": zod.string().uuid().nullish()
 })
 
 /**
@@ -703,6 +704,7 @@ export const getApiV1CatCareCatsCatIdVisitRecordsResponseItem = zod.object({
   "vetAdvice": zod.string().nullable(),
   "medication": zod.string().nullable(),
   "nextVisitDate": zod.string().date().nullable(),
+  "bloodworkRecordId": zod.string().uuid().nullable(),
   "recordedBy": zod.string().uuid(),
   "recordedByName": zod.string().nullable(),
   "createdAt": zod.string()
@@ -723,7 +725,8 @@ export const patchApiV1CatCareCatsCatIdVisitRecordsIdBody = zod.object({
   "reason": zod.string().nullish(),
   "vetAdvice": zod.string().nullish(),
   "medication": zod.string().nullish(),
-  "nextVisitDate": zod.string().date().nullish()
+  "nextVisitDate": zod.string().date().nullish(),
+  "bloodworkRecordId": zod.string().uuid().nullish()
 })
 
 export const patchApiV1CatCareCatsCatIdVisitRecordsIdResponse = zod.object({
@@ -735,6 +738,7 @@ export const patchApiV1CatCareCatsCatIdVisitRecordsIdResponse = zod.object({
   "vetAdvice": zod.string().nullable(),
   "medication": zod.string().nullable(),
   "nextVisitDate": zod.string().date().nullable(),
+  "bloodworkRecordId": zod.string().uuid().nullable(),
   "recordedBy": zod.string().uuid(),
   "recordedByName": zod.string().nullable(),
   "createdAt": zod.string()

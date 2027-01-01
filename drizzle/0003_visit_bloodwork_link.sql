@@ -1,0 +1,2 @@
+ALTER TABLE "cat_care"."visit_records" ADD COLUMN "bloodwork_record_id" uuid;--> statement-breakpoint
+ALTER TABLE "cat_care"."visit_records" ADD CONSTRAINT "visit_records_bloodwork_record_id_bloodwork_records_id_fk" FOREIGN KEY ("bloodwork_record_id") REFERENCES "cat_care"."bloodwork_records"("id") ON DELETE set null ON UPDATE no action;

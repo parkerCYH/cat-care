@@ -8,6 +8,7 @@ import {
 import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { RetryButton } from '@/components/RetryState/RetryButton';
 import { useMessages } from '@/i18n/language';
+import { LinkedBloodwork } from './BloodworkLink';
 import { VisitRecordGate } from './VisitRecordGate';
 import type { VisitRecord } from '@/api/generated/model';
 
@@ -54,6 +55,7 @@ function VisitSummary({ record, catId }: { record: VisitRecord; catId: string })
           </div>
         ))}
       </dl>
+      <LinkedBloodwork bloodworkRecordId={record.bloodworkRecordId} />
       <div className="flex gap-3">
         <Link
           to={`/visit/${record.id}/edit`}

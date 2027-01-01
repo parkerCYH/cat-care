@@ -266,5 +266,6 @@ export const visitRecords = catCareSchema.table("visit_records", {
   vetAdvice: text("vet_advice"),
   medication: text("medication"),
   nextVisitDate: date("next_visit_date"),
+  bloodworkRecordId: uuid("bloodwork_record_id").references(() => bloodworkRecords.id, { onDelete: "set null" }),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 }, (table) => [index("visit_records_cat_id_visit_date_idx").on(table.catId, table.visitDate)]);

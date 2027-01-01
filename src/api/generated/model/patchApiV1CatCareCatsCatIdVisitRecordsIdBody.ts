@@ -17,4 +17,6 @@ export type PatchApiV1CatCareCatsCatIdVisitRecordsIdBody = {
   medication?: string | null;
   /** @nullable */
   nextVisitDate?: string | null;
+  /** @nullable */
+  bloodworkRecordId?: string | null;
 };

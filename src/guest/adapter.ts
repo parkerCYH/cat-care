@@ -42,7 +42,7 @@ const RECORD_DEFAULTS = {
   vomit: { vomitTypeOther: null, notes: null },
   fluid: { siteOther: null, fluidTypeOther: null, notes: null },
   bloodwork: { status: 'confirmed' },
-  visit: { hospital: null, reason: null, vetAdvice: null, medication: null, nextVisitDate: null },
+  visit: { hospital: null, reason: null, vetAdvice: null, medication: null, nextVisitDate: null, bloodworkRecordId: null },
 } as const;
 
 const TEXT_FIELDS = ['name', 'notes', 'vomitTypeOther', 'siteOther', 'fluidTypeOther', 'hospital', 'reason', 'vetAdvice', 'medication'];
@@ -126,6 +126,7 @@ export function createGuestAdapter(store: GuestStore, getLanguage: () => Languag
           vetAdvice: localize(record.vetAdvice),
           medication: localize(record.medication),
           nextVisitDate: record.nextVisitDate,
+          bloodworkRecordId: record.bloodworkRecordId ?? null,
           recordedBy: GUEST_USER.id,
           recordedByName: localizeText(guestDemoText.userName),
         };
