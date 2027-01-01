@@ -68,7 +68,7 @@ test.describe('首頁', () => {
     await expect(page.getByRole('heading', { name: /^今天 / })).toBeVisible();
     await expect(page.getByRole('heading', { name: /^昨天 / })).toBeVisible();
     await expect(page.getByText('103 ml')).toHaveCount(0);
-    expect(calls).toEqual(['timeline']);
+    expect([...calls].sort()).toEqual(['timeline', 'visit-records']);
   });
 
   test('新增一筆後回首頁看得到;點一列進詳情;看全部歷史進歷史頁', async ({
