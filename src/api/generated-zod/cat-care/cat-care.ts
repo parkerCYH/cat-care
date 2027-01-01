@@ -841,11 +841,12 @@ export const postApiV1CatCareCatsCatIdBloodworkRecordsHealthAdviceParams = zod.o
   "catId": zod.string().uuid()
 })
 
+export const postApiV1CatCareCatsCatIdBloodworkRecordsHealthAdviceBodyBloodworkRecordIdsMax = 5;
 
 
 
 export const postApiV1CatCareCatsCatIdBloodworkRecordsHealthAdviceBody = zod.object({
-  "bloodworkRecordIds": zod.array(zod.string().uuid()).min(1)
+  "bloodworkRecordIds": zod.array(zod.string().uuid()).min(1).max(postApiV1CatCareCatsCatIdBloodworkRecordsHealthAdviceBodyBloodworkRecordIdsMax)
 })
 
 export const postApiV1CatCareCatsCatIdBloodworkRecordsHealthAdviceResponse = zod.object({

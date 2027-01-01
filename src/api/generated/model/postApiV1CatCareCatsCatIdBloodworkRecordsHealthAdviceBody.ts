@@ -6,6 +6,9 @@
  */
 
 export type PostApiV1CatCareCatsCatIdBloodworkRecordsHealthAdviceBody = {
-  /** @minItems 1 */
+  /**
+   * @minItems 1
+   * @maxItems 5
+   */
   bloodworkRecordIds: string[];
 };
