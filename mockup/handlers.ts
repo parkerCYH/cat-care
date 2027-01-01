@@ -4,6 +4,7 @@ import { showMissing } from './overlay';
 import { scenario } from './settings';
 
 const BASE = '/api/v1/cat-care';
+const dataset = { empty: scenario === 'empty', partial: scenario === 'partial' };
 
 async function respond(build: () => Promise<Response>) {
   if (scenario === 'loading') await delay('infinite');
@@ -16,13 +17,16 @@ export const handlers = [
   http.get(`${BASE}/cats`, async ({ request }) => HttpResponse.json(await readDemo(request.url))),
   http.get(`${BASE}/cats/:catId/timeline`, ({ request }) =>
     respond(async () =>
-      HttpResponse.json(await readDemo(request.url, { empty: scenario === 'empty' })),
+      HttpResponse.json(await readDemo(request.url, dataset)),
     ),
   ),
   http.get(`${BASE}/cats/:catId/visit-records`, ({ request }) =>
     respond(async () =>
-      HttpResponse.json(await readDemo(request.url, { empty: scenario === 'empty' })),
+      HttpResponse.json(await readDemo(request.url, dataset)),
     ),
+  ),
+  http.get(`${BASE}/cats/:catId/bloodwork-records`, ({ request }) =>
+    respond(async () => HttpResponse.json(await readDemo(request.url, dataset))),
   ),
   http.all('/api/*', ({ request }) => {
     const { pathname } = new URL(request.url);

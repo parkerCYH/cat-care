@@ -8,6 +8,7 @@ import { fluid } from "./fluid";
 import { landing } from "./landing";
 import { privacy } from "./privacy";
 import { shell } from "./shell";
+import { summary } from "./summary";
 import { visit } from "./visit";
 import { vomit } from "./vomit";
 import { weight } from "./weight";
@@ -15,6 +16,7 @@ import { weight } from "./weight";
 export const messages = {
   zh: {
     ...shell.zh,
+    ...summary.zh,
     ...auth.zh,
     ...blood.zh,
     ...bowel.zh,
@@ -30,6 +32,7 @@ export const messages = {
   },
   en: {
     ...shell.en,
+    ...summary.en,
     ...auth.en,
     ...blood.en,
     ...bowel.en,
