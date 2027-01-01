@@ -174,7 +174,8 @@ URL parameters (kept in the tab's sessionStorage, so they survive page changes):
 | `scenario` | `loading` | Records never finish loading |
 | `variant` | `a` (default), `b` | Alternative layouts of the same page, used on `mockup/<ticket number>` branches |
 
-The APIs with fake data are sign-in state, the cat list and the timeline. Any other request gets
+The APIs with fake data are sign-in state, the cat list, the timeline and
+the vet visit record list. Any other request gets
 a 501, the screen shows which one it was at the top, and nothing is forwarded to a real backend.
 
 The cats and records are the guest mode demo data (`src/guest/data.ts`), served through the guest

@@ -19,6 +19,11 @@ export const handlers = [
       HttpResponse.json(await readDemo(request.url, { empty: scenario === 'empty' })),
     ),
   ),
+  http.get(`${BASE}/cats/:catId/visit-records`, ({ request }) =>
+    respond(async () =>
+      HttpResponse.json(await readDemo(request.url, { empty: scenario === 'empty' })),
+    ),
+  ),
   http.all('/api/*', ({ request }) => {
     const { pathname } = new URL(request.url);
     showMissing(`${request.method} ${pathname}`);
