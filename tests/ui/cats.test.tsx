@@ -1,6 +1,8 @@
-import { screen, waitFor, within } from "@testing-library/react";
+import { renderHook, screen, waitFor, within } from "@testing-library/react";
+import { act } from "react";
+import { useChooseLanguage } from "@/i18n/language";
 import { http, HttpResponse } from "msw";
-import { expect, test } from "vitest";
+import { expect, onTestFinished, test, vi } from "vitest";
 import { messages } from "@/i18n/messages";
 import { cat, catPath, user as player } from "./api";
 import { openPage } from "./render";
@@ -64,6 +66,40 @@ test("新增貓咪有填出生日期:照常送出", async () => {
     await actor.click(screen.getByRole("button", { name: cats.create }));
 
     await waitFor(() => expect(sent).toEqual([{ name: "Nori", birthdate: "2020-03-15", notes: "" }]));
+});
+
+test.each(["zh", "en"] as const)("新增貓咪填台灣明天的出生日期(%s):顯示錯誤文字,不送出;改成今天可以送出", async (language) => {
+    const text = messages[language].cats;
+    const { result } = renderHook(() => useChooseLanguage());
+    act(() => result.current(language));
+    onTestFinished(() => {
+        vi.useRealTimers();
+        act(() => result.current("zh"));
+    });
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-12-20T16:00:00Z"));
+    const sent: unknown[] = [];
+    server.use(
+        http.post("*/api/v1/cat-care/cats", async ({ request }) => {
+            sent.push(await request.json());
+            return HttpResponse.json({ ...cat, id: "cat-new" }, { status: 201 });
+        }),
+    );
+    const { actor } = await openPage("/cats/new");
+
+    await actor.type(await screen.findByLabelText(text.name), "Nori");
+    const birthdate = screen.getByLabelText(text.birthdateOptional);
+    await actor.type(birthdate, "2026-12-22");
+    await actor.click(screen.getByRole("button", { name: text.create }));
+
+    expect(await screen.findByText(text.errors.birthdateFuture)).toBeTruthy();
+    expect(sent).toEqual([]);
+
+    await actor.clear(birthdate);
+    await actor.type(birthdate, "2026-12-21");
+    await actor.click(screen.getByRole("button", { name: text.create }));
+
+    await waitFor(() => expect(sent).toEqual([{ name: "Nori", birthdate: "2026-12-21", notes: "" }]));
 });
 
 test("貓咪詳情的退出確認框:按退出開啟,取消後關閉並可再開", async () => {

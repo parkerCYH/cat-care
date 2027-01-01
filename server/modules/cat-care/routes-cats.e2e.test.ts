@@ -65,6 +65,26 @@ describe("cat-care routes", () => {
     expect(((await getRes.json()) as CatResponse).birthdate).toBeNull();
   });
 
+  it.each([
+    { now: "2026-12-20T16:00:00Z", today: "2026-12-21", tomorrow: "2026-12-22" },
+    { now: "2026-12-21T15:59:00Z", today: "2026-12-21", tomorrow: "2026-12-22" },
+  ])("at $now creates a cat born $today and rejects creating one born $tomorrow", async ({ now, today, tomorrow }) => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date(now));
+    try {
+      const before = await catCount();
+      const rejected = await postCat({ name: "Tomorrow Cat", birthdate: tomorrow });
+      expect(rejected.status).toBe(400);
+      expect(await catCount()).toBe(before);
+
+      const created = await postCat({ name: "Today Cat", birthdate: today });
+      expect(created.status).toBe(201);
+      expect(((await created.json()) as CatResponse).birthdate).toBe(today);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it.each(["", "not-a-date", "2019/05/02", "2019-02-30"])(
     "rejects creating a cat with birthdate %j and adds no cat",
     async (birthdate) => {

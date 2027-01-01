@@ -6,6 +6,12 @@ import { useNavigate } from 'react-router-dom';
 import { usePostApiV1CatCareCats } from '@/api/generated/cat-care/cat-care';
 import { postApiV1CatCareCatsBody } from '@/api/generated-zod/cat-care/cat-care';
 import type { PostApiV1CatCareCatsBody } from '@/api/generated/model';
+import { todayInTaipei } from '@/lib/date';
+import type { CatFormError } from '@/i18n/messages/cats';
+
+const formSchema = postApiV1CatCareCatsBody.extend({
+  birthdate: postApiV1CatCareCatsBody.shape.birthdate.refine((value) => !value || value <= todayInTaipei()),
+});
 
 /**
  * `/cats/new` — independent page, back-navigation only (issue #4 pattern: any screen
@@ -22,7 +28,7 @@ export function CatNew() {
     handleSubmit,
     formState: { errors },
   } = useForm<PostApiV1CatCareCatsBody>({
-    resolver: zodResolver(postApiV1CatCareCatsBody),
+    resolver: zodResolver(formSchema),
   });
 
   const onSubmit = handleSubmit((values) => {
@@ -65,6 +71,9 @@ export function CatNew() {
             {...register('birthdate', { setValueAs: (value: string) => value || undefined })}
             className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm"
           />
+          {errors.birthdate && (
+            <p className="mt-1 text-sm text-red-600">{m.cats.errors['birthdateFuture' satisfies CatFormError]}</p>
+          )}
         </div>
 
         <div>
