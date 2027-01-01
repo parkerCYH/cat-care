@@ -61,20 +61,27 @@ test("點滴編輯:帶入原值,改選項後「其他」文字清空", async () 
     expect(typeText().value).toBe("");
 });
 
-test("點滴編輯清空備註:送出清空", async () => {
+test("點滴編輯清空備註:送出清空,詳情頁不再顯示舊內容", async () => {
     const sent: unknown[] = [];
+    let stored: Omit<typeof record, "notes"> & { notes: string | null } = record;
     server.use(
-        http.get(`${catPath}/fluid-injections`, () => HttpResponse.json([record])),
+        http.get(`${catPath}/fluid-injections`, () => HttpResponse.json([stored])),
         http.patch(`${catPath}/fluid-injections/${record.id}`, async ({ request }) => {
-            sent.push(await request.json());
-            return HttpResponse.json(record);
+            const body = (await request.json()) as Partial<typeof stored>;
+            sent.push(body);
+            stored = { ...stored, ...body };
+            return HttpResponse.json(stored);
         }),
     );
-    const { actor } = await openPage(`/fluid-injection/${record.id}/edit`);
+    const { actor, pathname } = await openPage(`/fluid-injection/${record.id}/edit`);
 
     await waitFor(() => expect(siteText().value).toBe("腹側"));
     await actor.clear(document.querySelector<HTMLTextAreaElement>("#notes")!);
     await actor.click(button(messages.zh.common.save));
 
     await waitFor(() => expect(sent).toMatchObject([{ notes: null }]));
+    await waitFor(() => expect(pathname()).toBe(`/fluid-injection/${record.id}`));
+    await waitFor(() => expect(screen.queryByText(messages.zh.common.notes)).toBeNull());
+    expect(screen.getAllByText(/88/).length).toBeGreaterThan(0);
+    expect(screen.queryByText(record.notes)).toBeNull();
 });

@@ -172,17 +172,20 @@ test("邀請照護者成功後回詳情頁,馬上看到新成員", async () => {
     expect(sent).toEqual([{ email: invited.email }]);
 });
 
-test("貓咪編輯清空出生日期與備註(只打空白):送出清空", async () => {
+test("貓咪編輯清空出生日期與備註(只打空白):送出清空,詳情頁不再顯示舊內容", async () => {
     const sent: unknown[] = [];
     const full = { ...cat, birthdate: "2020-03-15", notes: "原備註" };
+    let stored = full;
     server.use(
-        http.get("*/api/v1/cat-care/cats", () => HttpResponse.json([full])),
+        http.get("*/api/v1/cat-care/cats", () => HttpResponse.json([stored])),
         http.patch(catPath, async ({ request }) => {
-            sent.push(await request.json());
-            return HttpResponse.json(cat);
+            const body = (await request.json()) as Partial<typeof full>;
+            sent.push(body);
+            stored = { ...stored, ...body };
+            return HttpResponse.json(stored);
         }),
     );
-    const { actor } = await openPage(`/cats/${cat.id}/edit`);
+    const { actor, pathname } = await openPage(`/cats/${cat.id}/edit`);
 
     const birthdate = await screen.findByLabelText(cats.birthdateOptional);
     await waitFor(() => expect((birthdate as HTMLInputElement).value).toBe("2020-03-15"));
@@ -193,4 +196,8 @@ test("貓咪編輯清空出生日期與備註(只打空白):送出清空", async
     await actor.click(screen.getByRole("button", { name: messages.zh.common.save }));
 
     await waitFor(() => expect(sent).toEqual([{ name: cat.name, birthdate: null, notes: null }]));
+    await waitFor(() => expect(pathname()).toBe(`/cats/${cat.id}`));
+    await waitFor(() => expect(screen.getAllByText(cats.notFilled)).toHaveLength(2));
+    expect(screen.queryByText("2020-03-15")).toBeNull();
+    expect(screen.queryByText("原備註")).toBeNull();
 });

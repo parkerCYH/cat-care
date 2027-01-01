@@ -222,15 +222,19 @@ test("切換貓咪後,體重紀錄頁換成那隻貓的紀錄", async () => {
     expect(screen.queryByText(/4\.1/)).toBeNull();
 });
 
-test("體重編輯清空備註(只打空白):送出清空", async () => {
+test("體重編輯清空備註(只打空白):送出清空,詳情頁不再顯示舊內容", async () => {
     const sent: unknown[] = [];
+    let stored: Omit<typeof record, "notes"> & { notes: string | null } = record;
     server.use(
+        http.get(`${catPath}/weight-records`, () => HttpResponse.json([stored])),
         http.patch(`${catPath}/weight-records/${record.id}`, async ({ request }) => {
-            sent.push(await request.json());
-            return HttpResponse.json(record);
+            const body = (await request.json()) as Partial<typeof stored>;
+            sent.push(body);
+            stored = { ...stored, ...body };
+            return HttpResponse.json(stored);
         }),
     );
-    const { actor } = await openPage(`/weight/${record.id}/edit`);
+    const { actor, pathname } = await openPage(`/weight/${record.id}/edit`);
 
     const input = await screen.findByLabelText(weight.weightKilograms);
     await waitFor(() => expect((input as HTMLInputElement).value).toBe("4.2"));
@@ -240,4 +244,8 @@ test("體重編輯清空備註(只打空白):送出清空", async () => {
     await actor.click(screen.getByRole("button", { name: common.save }));
 
     await waitFor(() => expect(sent).toMatchObject([{ notes: null }]));
+    await waitFor(() => expect(pathname()).toBe(`/weight/${record.id}`));
+    await waitFor(() => expect(screen.queryByText(common.notes)).toBeNull());
+    expect(screen.getAllByText(/4\.2/).length).toBeGreaterThan(0);
+    expect(screen.queryByText(record.notes)).toBeNull();
 });
