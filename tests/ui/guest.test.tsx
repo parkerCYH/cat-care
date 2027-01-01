@@ -302,16 +302,16 @@ test("訪客版可以看、新增、改、刪,不打 /api/", async () => {
     await actor.click(await screen.findByRole("link", { name: /示範動物醫院/ }));
     await actor.click(await screen.findByRole("link", { name: messages.zh.common.edit }));
     await actor.type(await screen.findByLabelText(messages.zh.visit.medication), "訪客藥");
-    await actor.click(save());
+    await actor.click(screen.getByRole("button", { name: messages.zh.common.save }));
     expect(await screen.findByText("訪客藥")).toBeTruthy();
 
     await actor.click(screen.getByRole("button", { name: messages.zh.common.delete }));
     await actor.click(within(screen.getByRole("dialog")).getByRole("button", { name: messages.zh.common.delete }));
-    await waitFor(() => expect(pathname()).toBe("/history"));
+    await waitFor(() => expect(pathname()).toBe("/demo/history"));
 
-    await act(() => router.navigate("/demo/visit/new"));
+    await act(() => router.navigate("/visit/new"));
     await actor.type(await screen.findByLabelText(messages.zh.visit.hospital), "新的醫院");
-    await actor.click(save());
+    await actor.click(screen.getByRole("button", { name: messages.zh.common.save }));
     expect(await screen.findByText(new RegExp(messages.zh.visit.lastVisit))).toBeTruthy();
 
 });

@@ -8,6 +8,7 @@ export const defaultHandlers = [
     http.get("*/api/v1/cat-care/auth/get-session", () => HttpResponse.json({ user })),
     http.get("*/api/v1/cat-care/cats", () => HttpResponse.json([cat])),
     http.get(`${catPath}/players`, () => HttpResponse.json([user])),
+    http.get(`${catPath}/visit-records`, () => HttpResponse.json([])),
 ];
 
 export function failing(method: "get" | "post" | "put" | "patch" | "delete", path: string) {

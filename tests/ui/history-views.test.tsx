@@ -9,6 +9,7 @@ import { server } from "./setup";
 const { history, timeline, layout } = messages.zh;
 const COLORS = { bowel: "#b45309", vomit: "#16a34a", fluid: "#2563eb", bloodwork: "#9333ea" };
 const RGB = {
+    visit: "rgb(219, 39, 119)",
     bowel: "rgb(180, 83, 9)",
     vomit: "rgb(22, 163, 74)",
     fluid: "rgb(37, 99, 235)",
@@ -16,6 +17,7 @@ const RGB = {
     weight: "rgb(17, 24, 39)",
 };
 const DOT_TYPES = ["bowel", "vomit", "fluid", "bloodwork"] as const;
+const LEGEND_TYPES = ["weight", "bowel", "vomit", "fluid", "visit", "bloodwork"] as const;
 
 type Item = { id: string; type: string; occurredAt: string; [key: string]: unknown };
 
@@ -174,9 +176,9 @@ test("線圖的體重線、下緣分列的顏色點與圖例", async () => {
     expect(Math.min(...rows)).toBeGreaterThan(Math.max(...points.map((point) => point[1]!)));
 
     expect(legendTexts()).toEqual(
-        (["weight", ...DOT_TYPES] as const).map((type) => timeline[type]),
+        LEGEND_TYPES.map((type) => timeline[type]),
     );
-    expect(legendColors()).toEqual((["weight", ...DOT_TYPES] as const).map((type) => RGB[type]));
+    expect(legendColors()).toEqual(LEGEND_TYPES.map((type) => RGB[type]));
 });
 
 test("月曆的顏色點、圖例與沒有紀錄的日子", async () => {
@@ -193,7 +195,7 @@ test("月曆的顏色點、圖例與沒有紀錄的日子", async () => {
     expect(calendarDots("2026-12-20")).toHaveLength(0);
     expect(calendarDay("2026-12-21").className).toContain("bg-red-100");
     expect(legendTexts()).toEqual(
-        (["bowel", "vomit", "fluid", "weight", "bloodwork"] as const).map((type) => timeline[type]),
+        (["bowel", "vomit", "fluid", "weight", "visit", "bloodwork"] as const).map((type) => timeline[type]),
     );
     expect(screen.getByText(history.abnormalHint)).toBeTruthy();
 });
