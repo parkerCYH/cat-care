@@ -57,6 +57,34 @@ describe('summarize', () => {
   it('今天剛排便且只有一次時不算最久間隔', () => {
     expect(run([bowel(today)]).bowel.longestGap).toBeNull();
   });
+  it('每一項只有一筆', () => {
+    const stats = run([
+      { type: 'weight', occurredAt: at(today), weightGrams: 4100 },
+      { type: 'vomit', occurredAt: at(today), vomitType: 'other', vomitTypeOther: '草' },
+      { type: 'fluid', occurredAt: at(today), volumeMl: 80 },
+      bowel(today, true),
+    ]);
+    expect(stats.weights.map((weight) => weight.kg)).toEqual([4.1]);
+    expect(stats.bowel).toEqual({ count: 1, abnormal: 1, averageGap: null, longestGap: null });
+    expect(stats.vomit.count).toBe(1);
+    expect(stats.vomit.kinds.map(([, count]) => count)).toEqual([1]);
+    expect(stats.fluid).toEqual({ count: 1, totalMl: 80 });
+  });
+  it('期間第一天與最後一天的紀錄都算進每一項', () => {
+    const { from, to } = summaryPeriod(null, today);
+    const stats = run(
+      [from, to].flatMap((date) => [
+        { type: 'weight', occurredAt: at(date), weightGrams: 4100 },
+        { type: 'vomit', occurredAt: at(date), vomitType: 'other', vomitTypeOther: '草' },
+        { type: 'fluid', occurredAt: at(date), volumeMl: 80 },
+        bowel(date, true),
+      ]),
+    );
+    expect(stats.weights).toHaveLength(2);
+    expect(stats.bowel).toEqual({ count: 2, abnormal: 2, averageGap: 89, longestGap: 89 });
+    expect(stats.vomit.count).toBe(2);
+    expect(stats.fluid).toEqual({ count: 2, totalMl: 160 });
+  });
   it('日期照台灣時間算', () => {
     const late = { type: 'bowel', occurredAt: '2026-06-28T17:00:00.000Z', isAbnormal: false };
     expect(run([late]).bowel.longestGap).toBe(1);
