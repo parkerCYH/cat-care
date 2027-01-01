@@ -3,7 +3,7 @@ import type { FluidError } from '@/i18n/messages/fluid';
 import { useMemo } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import {
@@ -16,6 +16,8 @@ import { useCurrentUserId } from '@/lib/currentUser';
 import { RetryButton } from '@/components/RetryState/RetryButton';
 import { FLUID_TYPE_OPTIONS, SITE_OPTIONS } from '@/lib/fluidInjection';
 import { fromDateTimeLocalValue, toDateTimeLocalValue, dateTimeLocalSchema } from '@/lib/date';
+import { TextLimitMessage } from '@/components/TextLimitMessage';
+import { isTextTooLong } from '../../../server/shared/text-limit';
 
 const formSchema = z
   .object({
@@ -65,6 +67,7 @@ export function FluidInjectionEdit() {
   const isOwner = !!currentUserId && !!record && record.injectedBy === currentUserId;
 
   const {
+    control,
     register,
     handleSubmit,
     watch,
@@ -84,6 +87,7 @@ export function FluidInjectionEdit() {
         }
       : undefined,
   });
+  const notes = useWatch({ control, name: 'notes' }) ?? '';
 
   const site = watch('site');
   const fluidType = watch('fluidType');
@@ -257,6 +261,7 @@ export function FluidInjectionEdit() {
           rows={3}
           className="rounded-lg border border-gray-300 px-3 py-2 text-sm"
         />
+        <TextLimitMessage text={notes} />
       </div>
 
       {patchMutation.isError && (
@@ -275,7 +280,7 @@ export function FluidInjectionEdit() {
         </Link>
         <button
           type="submit"
-          disabled={patchMutation.isPending}
+          disabled={patchMutation.isPending || isTextTooLong(notes)}
           className="flex-1 rounded-full bg-gray-900 px-4 py-3 text-sm font-medium text-white disabled:opacity-50"
         >
           {patchMutation.isPending ? m.common.saving : m.common.save}

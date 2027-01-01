@@ -6,6 +6,9 @@
  */
 
 export type PostApiV1CatCareCatsCatIdConversationsIdMessagesBody = {
-  /** @minLength 1 */
+  /**
+   * @minLength 1
+   * @maxLength 2000
+   */
   content: string;
 };

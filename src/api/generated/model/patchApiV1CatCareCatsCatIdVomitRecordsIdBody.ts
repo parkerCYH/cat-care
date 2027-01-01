@@ -11,5 +11,6 @@ export type PatchApiV1CatCareCatsCatIdVomitRecordsIdBody = {
   vomitType?: PatchApiV1CatCareCatsCatIdVomitRecordsIdBodyVomitType;
   /** @minLength 1 */
   vomitTypeOther?: string;
+  /** @maxLength 2000 */
   notes?: string;
 };

@@ -12,6 +12,7 @@ import {
   notRecorderResponse,
 } from "./route-shared.js";
 import * as service from "./service.js";
+import { TEXT_MAX_LENGTH } from "../../shared/text-limit.js";
 
 const bowelMovementSchema = z.object({
   id: z.string().uuid(),
@@ -40,7 +41,7 @@ const createBowelMovementRoute = createRoute({
             recordedAt: recordTimeSchema.optional(),
             stoolType: stoolTypeSchema.optional(),
             isAbnormal: z.boolean().optional(),
-            notes: z.string().optional(),
+            notes: z.string().max(TEXT_MAX_LENGTH).optional(),
           }),
         },
       },
@@ -103,7 +104,7 @@ const updateBowelMovementRoute = createRoute({
             recordedAt: recordTimeSchema.optional(),
             stoolType: stoolTypeSchema.optional(),
             isAbnormal: z.boolean().optional(),
-            notes: z.string().optional(),
+            notes: z.string().max(TEXT_MAX_LENGTH).optional(),
           }),
         },
       },

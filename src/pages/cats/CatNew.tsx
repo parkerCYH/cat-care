@@ -1,12 +1,14 @@
 import { syncCats } from '@/lib/cats';
 import { useMessages } from '@/i18n/language';
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useNavigate } from 'react-router-dom';
 import { usePostApiV1CatCareCats } from '@/api/generated/cat-care/cat-care';
 import { postApiV1CatCareCatsBody } from '@/api/generated-zod/cat-care/cat-care';
 import type { PostApiV1CatCareCatsBody } from '@/api/generated/model';
 import { todayInTaipei } from '@/lib/date';
+import { TextLimitMessage } from '@/components/TextLimitMessage';
+import { isTextTooLong } from '../../../server/shared/text-limit';
 
 const formSchema = postApiV1CatCareCatsBody.extend({
   birthdate: postApiV1CatCareCatsBody.shape.birthdate.refine((value) => !value || value <= todayInTaipei()),
@@ -23,12 +25,14 @@ export function CatNew() {
   const mutation = usePostApiV1CatCareCats();
 
   const {
+    control,
     register,
     handleSubmit,
     formState: { errors },
   } = useForm<PostApiV1CatCareCatsBody>({
     resolver: zodResolver(formSchema),
   });
+  const notes = useWatch({ control, name: 'notes' }) ?? '';
 
   const onSubmit = handleSubmit((values) => {
     mutation.mutate(
@@ -85,13 +89,14 @@ export function CatNew() {
             {...register('notes')}
             className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm"
           />
+          <TextLimitMessage text={notes} />
         </div>
 
         {mutation.isError && <p className="text-sm text-red-600">{m.cats.createFailed}</p>}
 
         <button
           type="submit"
-          disabled={mutation.isPending}
+          disabled={mutation.isPending || isTextTooLong(notes)}
           className="mt-2 rounded-full bg-gray-900 px-4 py-3 text-sm font-medium text-white disabled:opacity-50"
         >
           {mutation.isPending ? m.cats.sending : m.cats.create}

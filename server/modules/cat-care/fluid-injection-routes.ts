@@ -12,6 +12,7 @@ import {
   recordNotFoundResponse,
 } from "./route-shared.js";
 import * as service from "./service.js";
+import { TEXT_MAX_LENGTH } from "../../shared/text-limit.js";
 
 const fluidTypeSchema = z.enum(["normalSaline", "lactatedRingers", "other"]);
 
@@ -37,7 +38,7 @@ const createFluidInjectionBodySchema = z
     volumeMl: z.number().int().positive(),
     fluidType: fluidTypeSchema,
     fluidTypeOther: z.string().min(1).optional(),
-    notes: z.string().optional(),
+    notes: z.string().max(TEXT_MAX_LENGTH).optional(),
   })
   .refine((body) => body.site === "other" || body.siteOther === undefined, {
     message: "siteOther must not be set unless site is 'other'",
@@ -63,7 +64,7 @@ const updateFluidInjectionBodySchema = z.object({
   volumeMl: z.number().int().positive().optional(),
   fluidType: fluidTypeSchema.optional(),
   fluidTypeOther: z.string().min(1).optional(),
-  notes: z.string().nullable().optional(),
+  notes: z.string().max(TEXT_MAX_LENGTH).nullable().optional(),
 });
 
 export const fluidInjectionRoutes = new OpenAPIHono();

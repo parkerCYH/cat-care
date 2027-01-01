@@ -14,5 +14,6 @@ export type PostApiV1CatCareCatsCatIdWeightRecordsBody = {
    */
   weightGrams: number;
   method?: PostApiV1CatCareCatsCatIdWeightRecordsBodyMethod;
+  /** @maxLength 2000 */
   notes?: string;
 };

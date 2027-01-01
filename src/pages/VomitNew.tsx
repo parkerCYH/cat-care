@@ -1,4 +1,4 @@
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { PostApiV1CatCareCatsCatIdVomitRecordsBodyVomitType } from '@/api/generated/model';
@@ -11,6 +11,8 @@ import { useConfirmBackNavigation } from '@/hooks/useConfirmBackNavigation';
 import { useCurrentCat } from '@/hooks/useCurrentCat';
 import { VOMIT_TYPE_OPTIONS } from '@/lib/vomit';
 import { toDateTimeLocalValue, fromDateTimeLocalValue, dateTimeLocalSchema } from '@/lib/date';
+import { TextLimitMessage } from '@/components/TextLimitMessage';
+import { isTextTooLong } from '../../server/shared/text-limit';
 
 const formSchema = z
   .object({
@@ -34,6 +36,7 @@ export function VomitNew() {
   const { catId } = useCurrentCat();
 
   const {
+    control,
     register,
     handleSubmit,
     watch,
@@ -46,6 +49,7 @@ export function VomitNew() {
       notes: '',
     },
   });
+  const notes = useWatch({ control, name: 'notes' }) ?? '';
 
   const vomitType = watch('vomitType');
 
@@ -127,13 +131,14 @@ export function VomitNew() {
             rows={3}
             className="rounded-lg border border-gray-300 px-3 py-2.5 text-base"
           />
+          <TextLimitMessage text={notes} />
         </label>
 
         {mutation.isError && <p className="text-sm font-medium text-red-600">{vomit.createFailed}</p>}
 
         <button
           type="submit"
-          disabled={!catId || mutation.isPending}
+          disabled={!catId || mutation.isPending || isTextTooLong(notes)}
           className="min-h-[48px] rounded-full bg-gray-900 text-base font-semibold text-white disabled:opacity-50"
         >
           {mutation.isPending ? vomit.sending : common.save}

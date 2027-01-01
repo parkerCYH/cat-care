@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useMessages } from '@/i18n/language';
@@ -21,6 +21,8 @@ import {
 import { useCurrentCat } from '@/hooks/useCurrentCat';
 import { useCurrentUserId } from '@/lib/currentUser';
 import { dateTimeLocalSchema } from '@/lib/date';
+import { TextLimitMessage } from '@/components/TextLimitMessage';
+import { isTextTooLong } from '../../../server/shared/text-limit';
 
 /**
  * Form-level schema mirrors the generated PATCH body (src/api/generated-zod/cat-care/cat-care.ts
@@ -57,6 +59,7 @@ export function WeightEditPage() {
   const isOwner = !!currentUserId && !!record && record.measuredBy === currentUserId;
 
   const {
+    control,
     register,
     handleSubmit,
     formState: { errors },
@@ -71,6 +74,7 @@ export function WeightEditPage() {
         }
       : undefined,
   });
+  const notes = useWatch({ control, name: 'notes' }) ?? '';
 
   const patchMutation = usePatchApiV1CatCareCatsCatIdWeightRecordsId({
     mutation: {
@@ -178,13 +182,14 @@ export function WeightEditPage() {
           className="rounded-lg border border-gray-300 px-3 py-2 text-base"
           {...register('notes')}
         />
+        <TextLimitMessage text={notes} />
       </div>
 
       {patchMutation.isError && <p className="text-sm font-medium text-red-600">{common.saveFailed}</p>}
 
       <button
         type="submit"
-        disabled={patchMutation.isPending}
+        disabled={patchMutation.isPending || isTextTooLong(notes)}
         className="min-h-[44px] rounded-full bg-gray-900 px-4 text-sm font-medium text-white disabled:opacity-50"
       >
         {patchMutation.isPending ? common.saving : common.save}

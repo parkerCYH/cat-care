@@ -10,5 +10,6 @@ export type PostApiV1CatCareCatsCatIdBowelMovementsBody = {
   recordedAt?: string;
   stoolType?: PostApiV1CatCareCatsCatIdBowelMovementsBodyStoolType;
   isAbnormal?: boolean;
+  /** @maxLength 2000 */
   notes?: string;
 };

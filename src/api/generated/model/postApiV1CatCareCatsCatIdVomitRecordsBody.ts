@@ -11,5 +11,6 @@ export type PostApiV1CatCareCatsCatIdVomitRecordsBody = {
   vomitType: PostApiV1CatCareCatsCatIdVomitRecordsBodyVomitType;
   /** @minLength 1 */
   vomitTypeOther?: string;
+  /** @maxLength 2000 */
   notes?: string;
 };

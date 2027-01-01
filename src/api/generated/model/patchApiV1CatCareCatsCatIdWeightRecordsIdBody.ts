@@ -14,6 +14,9 @@ export type PatchApiV1CatCareCatsCatIdWeightRecordsIdBody = {
    */
   weightGrams?: number;
   method?: PatchApiV1CatCareCatsCatIdWeightRecordsIdBodyMethod;
-  /** @nullable */
+  /**
+   * @maxLength 2000
+   * @nullable
+   */
   notes?: string | null;
 };

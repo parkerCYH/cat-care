@@ -12,6 +12,7 @@ import {
   recordNotFoundResponse,
 } from "./route-shared.js";
 import * as service from "./service.js";
+import { TEXT_MAX_LENGTH } from "../../shared/text-limit.js";
 
 const weightRecordSchema = z.object({
   id: z.string().uuid(),
@@ -40,7 +41,7 @@ const createWeightRecordRoute = createRoute({
             measuredAt: recordTimeSchema.optional(),
             weightGrams: z.number().int().positive(),
             method: methodSchema.optional(),
-            notes: z.string().optional(),
+            notes: z.string().max(TEXT_MAX_LENGTH).optional(),
           }),
         },
       },
@@ -103,7 +104,7 @@ const updateWeightRecordRoute = createRoute({
             measuredAt: recordTimeSchema.optional(),
             weightGrams: z.number().int().positive().optional(),
             method: methodSchema.optional(),
-            notes: z.string().nullable().optional(),
+            notes: z.string().max(TEXT_MAX_LENGTH).nullable().optional(),
           }),
         },
       },

@@ -7,6 +7,8 @@ import { RetryButton } from '@/components/RetryState/RetryButton';
 import { chatStreamErrorText, streamChatMessage, type ChatStreamError } from '@/lib/chatStream';
 import { isGuestMode } from '@/lib/guestMode';
 import { ChatFrame, type DisplayMessage } from './ChatFrame';
+import { TextLimitMessage } from '@/components/TextLimitMessage';
+import { isTextTooLong } from '../../../server/shared/text-limit';
 
 /**
  * `/chat/:catId/:id` — 票 25:落地票 16 定案的單一對話畫面,全螢幕沉浸式覆蓋(`fixed inset-0`
@@ -107,7 +109,7 @@ function ChatConversationView({
   function handleSubmit(event: React.FormEvent) {
     event.preventDefault();
     const content = draft.trim();
-    if (!content || isSending) return;
+    if (!content || isSending || isTextTooLong(content)) return;
     setDraft('');
     void sendContent(content);
   }
@@ -129,7 +131,10 @@ function ChatConversationView({
         )
       }
       footer={
-        <form onSubmit={handleSubmit} className="flex shrink-0 items-center gap-2 border-t border-gray-100 px-4 py-3">
+        <form onSubmit={handleSubmit} className="flex shrink-0 flex-wrap items-center gap-2 border-t border-gray-100 px-4 py-3">
+          <div className="w-full empty:hidden">
+            <TextLimitMessage text={draft.trim()} />
+          </div>
           <input
             type="text"
             value={draft}
@@ -140,7 +145,7 @@ function ChatConversationView({
           />
           <button
             type="submit"
-            disabled={isSending || draft.trim().length === 0}
+            disabled={isSending || draft.trim().length === 0 || isTextTooLong(draft.trim())}
             className="min-h-[44px] shrink-0 rounded-full bg-gray-900 px-5 text-sm font-semibold text-white disabled:opacity-50"
           >
             {m.chat.send}

@@ -10,5 +10,6 @@ export type PatchApiV1CatCareCatsCatIdBowelMovementsIdBody = {
   recordedAt?: string;
   stoolType?: PatchApiV1CatCareCatsCatIdBowelMovementsIdBodyStoolType;
   isAbnormal?: boolean;
+  /** @maxLength 2000 */
   notes?: string;
 };

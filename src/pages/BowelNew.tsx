@@ -7,6 +7,8 @@ import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { useConfirmBackNavigation } from '@/hooks/useConfirmBackNavigation';
 import { STOOL_TYPE_OPTIONS } from '@/lib/stoolType';
 import { isFutureDateTimeLocal } from '@/lib/date';
+import { TextLimitMessage } from '@/components/TextLimitMessage';
+import { isTextTooLong } from '../../server/shared/text-limit';
 
 /**
  * `/bowel/new` — reached via Home's single 記一筆排便 button (issue #6). Since the user is
@@ -111,6 +113,7 @@ export function BowelNew() {
             rows={3}
             className="rounded-lg border border-gray-300 px-3 py-2.5 text-base"
           />
+          <TextLimitMessage text={notes} />
         </label>
 
         {mutation.isError && (
@@ -119,7 +122,7 @@ export function BowelNew() {
 
         <button
           type="submit"
-          disabled={!catId || mutation.isPending}
+          disabled={!catId || mutation.isPending || isTextTooLong(notes)}
           className="min-h-[48px] rounded-full bg-gray-900 text-base font-semibold text-white disabled:opacity-50"
         >
           {mutation.isPending ? bowel.sending : common.save}

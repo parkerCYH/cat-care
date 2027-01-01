@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { PostApiV1CatCareCatsCatIdVomitRecordsBodyVomitType } from '@/api/generated/model';
@@ -17,6 +17,8 @@ import { useCurrentUserId } from '@/lib/currentUser';
 import { RetryButton } from '@/components/RetryState/RetryButton';
 import { VOMIT_TYPE_OPTIONS } from '@/lib/vomit';
 import { fromDateTimeLocalValue, toDateTimeLocalValue, dateTimeLocalSchema } from '@/lib/date';
+import { TextLimitMessage } from '@/components/TextLimitMessage';
+import { isTextTooLong } from '../../../server/shared/text-limit';
 
 const formSchema = z
   .object({
@@ -50,6 +52,7 @@ export function VomitEdit() {
   const isOwner = !!currentUserId && !!record && record.recordedBy === currentUserId;
 
   const {
+    control,
     register,
     handleSubmit,
     watch,
@@ -66,6 +69,7 @@ export function VomitEdit() {
         }
       : undefined,
   });
+  const notes = useWatch({ control, name: 'notes' }) ?? '';
 
   const vomitType = watch('vomitType');
 
@@ -176,6 +180,7 @@ export function VomitEdit() {
           rows={3}
           className="rounded-lg border border-gray-300 px-3 py-2 text-sm"
         />
+        <TextLimitMessage text={notes} />
       </div>
 
       {patchMutation.isError && (
@@ -194,7 +199,7 @@ export function VomitEdit() {
         </Link>
         <button
           type="submit"
-          disabled={patchMutation.isPending}
+          disabled={patchMutation.isPending || isTextTooLong(notes)}
           className="flex-1 rounded-full bg-gray-900 px-4 py-3 text-sm font-medium text-white disabled:opacity-50"
         >
           {patchMutation.isPending ? common.saving : common.save}

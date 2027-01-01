@@ -9,5 +9,6 @@ export type PostApiV1CatCareCatsBody = {
   /** @minLength 1 */
   name: string;
   birthdate?: string;
+  /** @maxLength 2000 */
   notes?: string;
 };

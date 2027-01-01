@@ -9,6 +9,7 @@ import {
   catNotFoundResponse,
 } from "./route-shared.js";
 import * as service from "./service.js";
+import { TEXT_MAX_LENGTH } from "../../shared/text-limit.js";
 
 const catSchema = z.object({
   id: z.string().uuid(),
@@ -34,7 +35,7 @@ const nonFutureDateSchema = z.string().date().refine(
 const updateCatBodySchema = z.object({
   name: z.string().min(1).optional(),
   birthdate: nonFutureDateSchema.nullable().optional(),
-  notes: z.string().nullable().optional(),
+  notes: z.string().max(TEXT_MAX_LENGTH).nullable().optional(),
 });
 
 export const catRoutes = new OpenAPIHono();
@@ -51,7 +52,7 @@ const createCatRoute = createRoute({
           schema: z.object({
             name: z.string().min(1),
             birthdate: nonFutureDateSchema.optional(),
-            notes: z.string().optional(),
+            notes: z.string().max(TEXT_MAX_LENGTH).optional(),
           }),
         },
       },

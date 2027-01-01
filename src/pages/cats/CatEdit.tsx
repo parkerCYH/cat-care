@@ -1,6 +1,6 @@
 import { useMessages } from '@/i18n/language';
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import {
@@ -13,6 +13,8 @@ import { toDateParam } from '@/lib/date';
 import type { CatFormError } from '@/i18n/messages/cats';
 import { LoginRequiredDialog } from '@/components/LoginRequiredDialog';
 import { useLoginRequired } from '@/lib/useLoginRequired';
+import { TextLimitMessage } from '@/components/TextLimitMessage';
+import { isTextTooLong } from '../../../server/shared/text-limit';
 
 const formSchema = z.object({
   name: z.string().min(1, 'nameRequired' satisfies CatFormError),
@@ -42,6 +44,7 @@ export function CatEdit() {
   const chipPlayer = players.find((player) => player.id === cat?.chipPlayerId);
 
   const {
+    control,
     register,
     handleSubmit,
     formState: { errors },
@@ -55,6 +58,7 @@ export function CatEdit() {
         }
       : undefined,
   });
+  const notes = useWatch({ control, name: 'notes' }) ?? '';
 
   const patchMutation = usePatchApiV1CatCareCatsCatId({
     mutation: {
@@ -138,6 +142,7 @@ export function CatEdit() {
             {...register('notes')}
             className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm"
           />
+          <TextLimitMessage text={notes} />
         </div>
 
         <div className="rounded-lg border border-gray-100 bg-gray-50 px-4 py-3">
@@ -160,7 +165,7 @@ export function CatEdit() {
 
         <button
           type="submit"
-          disabled={patchMutation.isPending}
+          disabled={patchMutation.isPending || isTextTooLong(notes)}
           className="mt-2 rounded-full bg-gray-900 px-4 py-3 text-sm font-medium text-white disabled:opacity-50"
         >
           {patchMutation.isPending ? m.cats.saving : m.cats.save}

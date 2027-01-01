@@ -1,6 +1,6 @@
 import { useMessages } from '@/i18n/language';
 import type { FluidError } from '@/i18n/messages/fluid';
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useNavigate } from 'react-router-dom';
@@ -9,6 +9,8 @@ import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { useConfirmBackNavigation } from '@/hooks/useConfirmBackNavigation';
 import { FLUID_TYPE_OPTIONS, SITE_OPTIONS } from '@/lib/fluidInjection';
 import { dateTimeLocalSchema } from '@/lib/date';
+import { TextLimitMessage } from '@/components/TextLimitMessage';
+import { isTextTooLong } from '../../server/shared/text-limit';
 
 // 票 01 的驗證規則（site/fluidType 選 other 時對應自由文字欄位必填）在前端先擋一次，避免使用者送出後
 // 才從 400 得知漏填；後端仍是最終防線。
@@ -52,6 +54,7 @@ export function FluidInjectionNew() {
   const catId = catsQuery.data?.find((cat) => !cat.archivedAt)?.id;
 
   const {
+    control,
     register,
     handleSubmit,
     watch,
@@ -64,6 +67,7 @@ export function FluidInjectionNew() {
       notes: '',
     },
   });
+  const notes = useWatch({ control, name: 'notes' }) ?? '';
 
   const site = watch('site');
   const fluidType = watch('fluidType');
@@ -205,13 +209,14 @@ export function FluidInjectionNew() {
             rows={3}
             className="rounded-lg border border-gray-300 px-3 py-2.5 text-base"
           />
+          <TextLimitMessage text={notes} />
         </label>
 
         {mutation.isError && <p className="text-sm font-medium text-red-600">{m.fluid.createFailed}</p>}
 
         <button
           type="submit"
-          disabled={!catId || mutation.isPending}
+          disabled={!catId || mutation.isPending || isTextTooLong(notes)}
           className="min-h-[48px] rounded-full bg-gray-900 text-base font-semibold text-white disabled:opacity-50"
         >
           {mutation.isPending ? m.fluid.sending : m.common.save}

@@ -1,4 +1,4 @@
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useNavigate } from 'react-router-dom';
@@ -12,6 +12,8 @@ import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { useConfirmBackNavigation } from '@/hooks/useConfirmBackNavigation';
 import { WEIGHT_METHOD_OPTIONS, WEIGHT_METHOD_STORAGE_KEY } from '@/lib/weightMethod';
 import { dateTimeLocalSchema } from '@/lib/date';
+import { TextLimitMessage } from '@/components/TextLimitMessage';
+import { isTextTooLong } from '../../server/shared/text-limit';
 
 // A locally-scoped schema rather than the orval-generated one directly: the generated body
 // schema validates `weightGrams` (integer grams, matching the API), but the UI collects kg
@@ -39,6 +41,7 @@ export function WeightNew() {
   const lastMethod = readLastMethod();
 
   const {
+    control,
     register,
     handleSubmit,
     formState: { errors },
@@ -50,6 +53,7 @@ export function WeightNew() {
       notes: '',
     },
   });
+  const notes = useWatch({ control, name: 'notes' }) ?? '';
 
   const { pendingLeave, confirmLeave, cancelLeave } = useConfirmBackNavigation();
 
@@ -128,13 +132,14 @@ export function WeightNew() {
             rows={3}
             className="rounded-lg border border-gray-300 px-3 py-2.5 text-base"
           />
+          <TextLimitMessage text={notes} />
         </label>
 
         {mutation.isError && <p className="text-sm font-medium text-red-600">{weight.createFailed}</p>}
 
         <button
           type="submit"
-          disabled={!catId || mutation.isPending}
+          disabled={!catId || mutation.isPending || isTextTooLong(notes)}
           className="min-h-[48px] rounded-full bg-gray-900 text-base font-semibold text-white disabled:opacity-50"
         >
           {mutation.isPending ? weight.sending : common.save}

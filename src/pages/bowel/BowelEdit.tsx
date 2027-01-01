@@ -1,5 +1,5 @@
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useQueryClient } from '@tanstack/react-query';
 import * as zod from 'zod';
@@ -16,6 +16,8 @@ import { RetryButton } from '@/components/RetryState/RetryButton';
 import { STOOL_TYPE_OPTIONS } from '@/lib/stoolType';
 import { fromDateTimeLocalValue, toDateTimeLocalValue, dateTimeLocalSchema } from '@/lib/date';
 import type { BowelError } from '@/i18n/messages/bowel';
+import { TextLimitMessage } from '@/components/TextLimitMessage';
+import { isTextTooLong } from '../../../server/shared/text-limit';
 
 // The generated body schema validates `recordedAt` as a strict `.datetime()` ISO string
 // (with a Z offset), but the form binds it to a native `datetime-local` input whose value
@@ -55,6 +57,7 @@ export function BowelEdit() {
   const record = records?.find((r) => r.id === id);
 
   const {
+    control,
     register,
     handleSubmit,
     formState: { errors, isSubmitting },
@@ -69,6 +72,7 @@ export function BowelEdit() {
         }
       : undefined,
   });
+  const notes = useWatch({ control, name: 'notes' }) ?? '';
 
   if (isCatLoading || isLoading) {
     return <div className="px-4 py-6 text-sm text-gray-500">{common.loading}</div>;
@@ -171,6 +175,7 @@ export function BowelEdit() {
           rows={3}
           className="rounded-lg border border-gray-200 px-3 py-2 text-sm"
         />
+        <TextLimitMessage text={notes} />
       </div>
 
       {patchMutation.isError && (
@@ -186,7 +191,7 @@ export function BowelEdit() {
         </Link>
         <button
           type="submit"
-          disabled={isSubmitting || patchMutation.isPending}
+          disabled={isSubmitting || patchMutation.isPending || isTextTooLong(notes)}
           className="flex-1 rounded-full bg-gray-900 px-4 py-3 text-sm font-medium text-white disabled:opacity-50"
         >
           {patchMutation.isPending ? common.saving : common.save}

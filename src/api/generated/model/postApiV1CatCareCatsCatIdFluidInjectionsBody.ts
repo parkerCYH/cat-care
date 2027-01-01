@@ -20,5 +20,6 @@ export type PostApiV1CatCareCatsCatIdFluidInjectionsBody = {
   fluidType: PostApiV1CatCareCatsCatIdFluidInjectionsBodyFluidType;
   /** @minLength 1 */
   fluidTypeOther?: string;
+  /** @maxLength 2000 */
   notes?: string;
 };

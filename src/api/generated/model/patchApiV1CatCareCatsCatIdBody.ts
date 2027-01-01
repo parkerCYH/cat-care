@@ -10,6 +10,9 @@ export type PatchApiV1CatCareCatsCatIdBody = {
   name?: string;
   /** @nullable */
   birthdate?: string | null;
-  /** @nullable */
+  /**
+   * @maxLength 2000
+   * @nullable
+   */
   notes?: string | null;
 };

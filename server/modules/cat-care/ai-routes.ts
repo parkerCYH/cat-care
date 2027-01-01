@@ -6,6 +6,7 @@ import { AiUnavailable } from "../ai/index.js";
 import { AiDailyLimitReached } from "./ai-limit.js";
 import * as aiService from "./ai-service.js";
 import { authorizeMember, catIdParamSchema, catRecordParamSchema, errorResponse, invalidSessionResponse, jsonResponse } from "./route-shared.js";
+import { TEXT_MAX_LENGTH } from "../../shared/text-limit.js";
 
 export const catCareAiRoutes = new OpenAPIHono();
 
@@ -173,7 +174,7 @@ const sendMessageRoute = createRoute({
   method: "post",
   path: "/cats/{catId}/conversations/{id}/messages",
   tags: ["cat-care"],
-  request: { params: catRecordParamSchema, body: { content: { "application/json": { schema: z.object({ content: z.string().min(1) }) } } } },
+  request: { params: catRecordParamSchema, body: { content: { "application/json": { schema: z.object({ content: z.string().min(1).max(TEXT_MAX_LENGTH) }) } } } },
   responses: { 200: { description: "Reply stream" }, ...aiErrors },
 });
 

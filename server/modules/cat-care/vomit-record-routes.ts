@@ -13,6 +13,7 @@ import {
   notRecorderResponse,
 } from "./route-shared.js";
 import * as service from "./service.js";
+import { TEXT_MAX_LENGTH } from "../../shared/text-limit.js";
 
 const vomitRecordSchema = z.object({
   id: z.string().uuid(),
@@ -30,7 +31,7 @@ const createVomitRecordBodySchema = z
     recordedAt: recordTimeSchema.optional(),
     vomitType: vomitTypeSchema,
     vomitTypeOther: z.string().min(1).optional(),
-    notes: z.string().optional(),
+    notes: z.string().max(TEXT_MAX_LENGTH).optional(),
   })
   .refine((body) => body.vomitType === "other" || body.vomitTypeOther === undefined, {
     message: "vomitTypeOther must not be set unless vomitType is 'other'",
@@ -45,7 +46,7 @@ const updateVomitRecordBodySchema = z.object({
   recordedAt: recordTimeSchema.optional(),
   vomitType: vomitTypeSchema.optional(),
   vomitTypeOther: z.string().min(1).optional(),
-  notes: z.string().optional(),
+  notes: z.string().max(TEXT_MAX_LENGTH).optional(),
 });
 
 export const vomitRecordRoutes = new OpenAPIHono();
