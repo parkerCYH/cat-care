@@ -19,6 +19,13 @@ export const handlers = [
       HttpResponse.json(await readDemo(request.url, { empty: scenario === 'empty' })),
     ),
   ),
+  ...['bowel-movements', 'weight-records', 'vomit-records'].map((resource) =>
+    http.get(`${BASE}/cats/:catId/${resource}`, ({ request }) =>
+      respond(async () =>
+        HttpResponse.json(await readDemo(request.url, { empty: scenario === 'empty' })),
+      ),
+    ),
+  ),
   http.get(`${BASE}/cats/:catId/visit-records`, ({ request }) =>
     respond(async () =>
       HttpResponse.json(await readDemo(request.url, { empty: scenario === 'empty' })),
