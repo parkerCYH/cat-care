@@ -5,6 +5,7 @@ import { EmptyState } from '@/components/EmptyState';
 import { RetryButton } from '@/components/RetryState/RetryButton';
 import { TimelineRow } from '@/components/TimelineRow';
 import { useCurrentCat } from '@/hooks/useCurrentCat';
+import { RecentStatus } from '@/pages/home/RecentStatus';
 import { VisitCard } from '@/pages/visit/VisitCard';
 import { addDays, toDateParam, toTaipeiDateParam } from '@/lib/date';
 
@@ -68,6 +69,8 @@ function HomeContent({ catId }: { catId: string }) {
           </Link>
         ))}
       </div>
+
+      <RecentStatus catId={catId} />
 
       <VisitCard catId={catId} />
 

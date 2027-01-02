@@ -31,6 +31,10 @@ export function recentBloodworks(records: BloodworkRecord[], from: string, to: s
     .slice(-2);
 }
 
+export function averageGap(days: number[]) {
+  return days.length < 2 ? null : (Math.max(...days) - Math.min(...days)) / (days.length - 1);
+}
+
 export function summarize(items: TimelineItem[], today: string) {
   const sorted = [...items].sort((a, b) => a.occurredAt.localeCompare(b.occurredAt));
   const dayOf = (item: TimelineItem) => toDayNumber(toTaipeiDateParam(item.occurredAt));
@@ -55,7 +59,7 @@ export function summarize(items: TimelineItem[], today: string) {
     bowel: {
       count: bowels.length,
       abnormal: bowels.filter((item) => item.isAbnormal).length,
-      averageGap: gaps.length ? gaps.reduce((sum, gap) => sum + gap, 0) / gaps.length : null,
+      averageGap: averageGap(bowelDays),
       longestGap: longest > 0 ? longest : null,
     },
     vomit: { count: vomits.length, kinds: [...vomitKinds] },

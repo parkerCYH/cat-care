@@ -331,3 +331,20 @@ test("訪客版就醫紀錄可以連示範的驗血紀錄,不打 /api/", async (
 
     await waitFor(() => expect(pathname()).toBe("/demo/bloodwork/demo-bloodwork-1"));
 });
+
+test("訪客版首頁看得到排便、體重、嘔吐三行,切換英文後文字換成英文", async () => {
+    const lines = (title: string) =>
+        waitFor(() => {
+            const headings = all(`main section[aria-label="${title}"] h2`);
+            expect(headings).toHaveLength(3);
+            return document.querySelector(`main section[aria-label="${title}"]`)!.textContent!;
+        });
+    const actor = await open("/");
+    expect(await lines(messages.zh.home.statusTitle)).toContain("公斤");
+
+    await toEnglish(actor);
+    await open("/");
+    const english = await lines(messages.en.home.statusTitle);
+    expect(english).toContain(" kg (");
+    expect(english).not.toMatch(/[\u4e00-\u9fff]/);
+});

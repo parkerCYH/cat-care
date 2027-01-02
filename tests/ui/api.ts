@@ -10,6 +10,9 @@ export const defaultHandlers = [
     http.get(`${catPath}/players`, () => HttpResponse.json([user])),
     http.get(`${catPath}/visit-records`, () => HttpResponse.json([])),
     http.get(`${catPath}/bloodwork-records`, () => HttpResponse.json([])),
+    http.get(`${catPath}/bowel-movements`, () => HttpResponse.json([])),
+    http.get(`${catPath}/weight-records`, () => HttpResponse.json([])),
+    http.get(`${catPath}/vomit-records`, () => HttpResponse.json([])),
 ];
 
 export function failing(method: "get" | "post" | "put" | "patch" | "delete", path: string) {
