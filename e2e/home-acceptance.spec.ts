@@ -141,7 +141,7 @@ test.describe('首頁驗收', () => {
     await expect(rows(page)).toContainText(['4.56kg']);
   });
 
-  test('390px 寬、長文字紀錄下沒有橫向捲動,按鈕排成 2 排各 3 顆', async ({
+  test('390px 寬、長文字紀錄下沒有橫向捲動,按鈕排成 2 排各 2 顆', async ({
     signedInPage: page,
     session,
   }) => {
@@ -162,10 +162,10 @@ test.describe('首頁驗收', () => {
     }
     const tops = boxes.map((box) => Math.round(box.y));
     expect(new Set(tops).size).toBe(2);
-    expect(new Set(tops.slice(0, 3)).size).toBe(1);
-    expect(new Set(tops.slice(3)).size).toBe(1);
-    expect(tops[3]).toBeGreaterThan(tops[0]);
-    expect(new Set(boxes.map((box) => Math.round(box.x))).size).toBe(3);
+    expect(new Set(tops.slice(0, 2)).size).toBe(1);
+    expect(new Set(tops.slice(2)).size).toBe(1);
+    expect(tops[2]).toBeGreaterThan(tops[0]);
+    expect(new Set(boxes.map((box) => Math.round(box.x))).size).toBe(2);
     for (const box of boxes) {
       expect(box.height).toBeGreaterThanOrEqual(48);
       expect(box.x + box.width).toBeLessThanOrEqual(390);
