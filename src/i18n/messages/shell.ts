@@ -26,8 +26,9 @@ const zh = {
   },
   homeScreen: {
     add: "加到主畫面",
-    steps: "在選單裡按「加入主畫面」，再按「加入」。",
-    fallback: "選單裡沒有的話，關掉選單，按瀏覽器的分享按鈕，再選「加入主畫面」。",
+    stepShare: "按 Safari 的分享按鈕(方框加向上箭頭)。看不到的話，先按「⋯」，再按「分享」。",
+    stepAddItem: "往下滑，按「加入主畫面」。",
+    stepConfirm: "按「加入」。",
     signInAfter: "先加到主畫面，再從主畫面打開登入。",
     openInSafari: "請先用 Safari 打開",
     copyLink: "複製連結",
@@ -88,8 +89,9 @@ const en: typeof zh = {
   },
   homeScreen: {
     add: "Add to Home Screen",
-    steps: "In the menu, tap \"Add to Home Screen\", then tap \"Add\".",
-    fallback: "If it is not in the menu, close the menu, tap the share button of your browser, then choose \"Add to Home Screen\".",
+    stepShare: "Tap the Share button in Safari (a square with an arrow pointing up). If you do not see it, tap \"⋯\" first, then tap \"Share\".",
+    stepAddItem: "Scroll down and tap \"Add to Home Screen\".",
+    stepConfirm: "Tap \"Add\".",
     signInAfter: "Add it to your Home Screen first, then open it from there to sign in.",
     openInSafari: "Please open this page in Safari first",
     copyLink: "Copy link",

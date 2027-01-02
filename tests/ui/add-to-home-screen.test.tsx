@@ -54,12 +54,16 @@ async function pressAdd(actor: UserEvent) {
 }
 
 function expectSteps(text = zh) {
-    expect(screen.getByText(text.homeScreen.steps)).toBeTruthy();
-    expect(screen.getByText(text.homeScreen.fallback)).toBeTruthy();
+    const steps = within(screen.getByRole("list")).getAllByRole("listitem");
+    expect(steps.map((step) => step.textContent)).toEqual([
+        text.homeScreen.stepShare,
+        text.homeScreen.stepAddItem,
+        text.homeScreen.stepConfirm,
+    ]);
     expect(screen.getByText(text.homeScreen.signInAfter)).toBeTruthy();
 }
 
-test.each(places)("iPhone 的一般瀏覽器:%s看得到按鈕,按下去分享首頁網址並顯示步驟,可以自己收起", async (_, open) => {
+test.each(places)("iPhone 的一般瀏覽器:%s看得到按鈕,按下去只顯示 3 個步驟和登入提示,不打開分享選單,可以自己收起", async (_, open) => {
     useAgent(IPHONE);
     const share = vi.fn().mockResolvedValue(undefined);
     define("share", share);
@@ -67,10 +71,12 @@ test.each(places)("iPhone 的一般瀏覽器:%s看得到按鈕,按下去分享�
 
     await pressAdd(actor);
 
-    expect(share).toHaveBeenCalledWith({ url: HOME });
+    expect(share).not.toHaveBeenCalled();
     expectSteps();
+    const icon = within(screen.getByRole("list")).getAllByRole("listitem")[0].querySelector("svg");
+    expect(icon?.getAttribute("aria-hidden")).toBe("true");
     await actor.click(screen.getByRole("button", { name: zh.homeScreen.hide }));
-    expect(screen.queryByText(zh.homeScreen.steps)).toBeNull();
+    expect(screen.queryByRole("list")).toBeNull();
 });
 
 const hiddenCases = [
@@ -103,21 +109,6 @@ test.each(hiddenCases)("%s:系統設定看不到按鈕", async (_, userAgent, st
 });
 
 test.each([
-    ["使用者關掉分享選單", () => vi.fn().mockRejectedValue(new DOMException("closed", "AbortError"))],
-    ["瀏覽器不支援", () => undefined],
-    ["打開失敗", () => vi.fn(() => { throw new TypeError("failed"); })],
-])("%s:步驟照樣看得到,沒有錯誤訊息", async (_, share) => {
-    useAgent(IPHONE);
-    define("share", share());
-    const actor = await openLanding();
-
-    await pressAdd(actor);
-
-    expectSteps();
-    expect(screen.queryByRole("alert")).toBeNull();
-});
-
-test.each([
     ["LINE", `${IPHONE} Line/14.0.0`],
     ["Facebook", `${IPHONE} [FBAN/FBIOS;FBAV/480.0]`],
     ["Instagram", `${IPHONE} Instagram 350.0.0`],
@@ -131,7 +122,7 @@ test.each([
 
     await pressAdd(actor);
     expect(screen.getByText(zh.homeScreen.openInSafari)).toBeTruthy();
-    expect(screen.queryByText(zh.homeScreen.steps)).toBeNull();
+    expect(screen.queryByRole("list")).toBeNull();
     expect(share).not.toHaveBeenCalled();
 
     await actor.click(screen.getByRole("button", { name: zh.homeScreen.copyLink }));

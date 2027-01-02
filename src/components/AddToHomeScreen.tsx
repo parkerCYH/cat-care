@@ -35,6 +35,23 @@ function CopyLink() {
   );
 }
 
+function ShareIcon() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className="ml-1 inline-block h-5 w-5 align-text-bottom"
+      aria-hidden="true"
+    >
+      <path d="M12 15V3M8 7l4-4 4 4M8 10H6v11h12V10h-2" />
+    </svg>
+  );
+}
+
 export function AddToHomeScreen() {
   const messages = useMessages();
   const [open, setOpen] = useState(false);
@@ -42,19 +59,12 @@ export function AddToHomeScreen() {
   if (!canAddToHomeScreen()) return null;
 
   const inApp = isInAppBrowser();
-  const openShareSheet = async () => {
-    await navigator.share({ url: homePageUrl() });
-  };
-  const show = () => {
-    setOpen(true);
-    if (!inApp) openShareSheet().catch(() => undefined);
-  };
 
   return (
     <div className="flex flex-col gap-2">
       <button
         type="button"
-        onClick={show}
+        onClick={() => setOpen(true)}
         className="min-h-[48px] w-full rounded-full border border-gray-300 bg-white px-5 text-sm font-medium text-gray-900"
       >
         {messages.homeScreen.add}
@@ -68,8 +78,14 @@ export function AddToHomeScreen() {
             </>
           ) : (
             <>
-              <p>{messages.homeScreen.steps}</p>
-              <p>{messages.homeScreen.fallback}</p>
+              <ol className="list-decimal space-y-1 pl-5 text-left">
+                <li>
+                  {messages.homeScreen.stepShare}
+                  <ShareIcon />
+                </li>
+                <li>{messages.homeScreen.stepAddItem}</li>
+                <li>{messages.homeScreen.stepConfirm}</li>
+              </ol>
               <p className="font-medium text-gray-900">{messages.homeScreen.signInAfter}</p>
             </>
           )}
