@@ -15,6 +15,7 @@ import { Login } from '@/pages/Login';
 import { Privacy } from '@/pages/Privacy';
 import { AuthCallback } from '@/pages/AuthCallback';
 import { History } from '@/pages/History';
+import { RecordTypePage } from '@/pages/RecordTypePage';
 import { NotFound } from '@/pages/NotFound';
 import { VisitSummary } from '@/pages/summary/VisitSummary';
 import { BowelDetail } from '@/pages/bowel/BowelDetail';
@@ -98,6 +99,14 @@ const routes: RouteObject[] = [
       {
         path: '/weight/new',
         element: <WeightNew />,
+      },
+      {
+        path: '/vomit',
+        element: <RecordTypePage key="vomit" type="vomit" />,
+      },
+      {
+        path: '/fluid-injection',
+        element: <RecordTypePage key="fluid" type="fluid" />,
       },
       {
         path: '/vomit/new',

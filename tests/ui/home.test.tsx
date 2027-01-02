@@ -10,8 +10,6 @@ const { home, history, timeline } = messages.zh;
 
 const actions = [
     [timeline.bowel, "/bowel/new"],
-    [timeline.vomit, "/vomit/new"],
-    [timeline.fluid, "/fluid-injection/new"],
     [timeline.weight, "/weight/new"],
 ] as const;
 
@@ -170,4 +168,13 @@ test("首頁沒有驗血的兩顆按鈕,其他按鈕都在", async () => {
         expect(screen.getByRole("link", { name }).getAttribute("href")).toBe(path);
     }
     expect(document.querySelector('main a[href^="/bloodwork"]')).toBeNull();
+});
+
+test("首頁沒有點滴、嘔吐按鈕,排便和體重都在", async () => {
+    serveTimeline([]);
+    await openPage("/");
+
+    expect((await screen.findByRole("link", { name: timeline.bowel })).getAttribute("href")).toBe("/bowel/new");
+    expect(screen.getByRole("link", { name: timeline.weight }).getAttribute("href")).toBe("/weight/new");
+    expect(document.querySelector('main a[href^="/vomit"], main a[href^="/fluid-injection"]')).toBeNull();
 });

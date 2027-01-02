@@ -75,7 +75,7 @@ test.describe('登入後:嘔吐', () => {
     await page.goto(`/vomit/${id}`);
     await page.getByRole('button', { name: '刪除' }).click();
     await page.getByRole('button', { name: '刪除' }).last().click();
-    await expect(page).toHaveURL(/\/history\?type=vomit$/);
+    await expect(page).toHaveURL(/\/vomit$/);
 
     await page.goto(`/vomit/${id}`);
     await expect(page.getByText('找不到這筆嘔吐紀錄')).toBeVisible();

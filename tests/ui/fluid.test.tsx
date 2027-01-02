@@ -1,7 +1,9 @@
+import { act } from "react";
 import { screen, waitFor } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
 import { expect, test } from "vitest";
 import { messages } from "@/i18n/messages";
+import { router } from "@/routes/router";
 import { catPath, user as player } from "./api";
 import { openPage } from "./render";
 import { server } from "./setup";
@@ -80,8 +82,8 @@ test("點滴編輯清空備註:送出清空,詳情頁不再顯示舊內容", asy
     await actor.click(button(messages.zh.common.save));
 
     await waitFor(() => expect(sent).toMatchObject([{ notes: null }]));
-    await waitFor(() => expect(pathname()).toBe(`/fluid-injection/${record.id}`));
-    await waitFor(() => expect(screen.queryByText(messages.zh.common.notes)).toBeNull());
+    await waitFor(() => expect(pathname()).toBe("/fluid-injection"));
+    await act(() => router.navigate(`/fluid-injection/${record.id}`));
     expect(screen.getAllByText(/88/).length).toBeGreaterThan(0);
     expect(screen.queryByText(record.notes)).toBeNull();
 });

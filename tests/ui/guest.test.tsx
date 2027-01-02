@@ -378,3 +378,21 @@ test.each([
     expect(screen.queryByRole("alert")).toBeNull();
     await waitFor(() => expect(submit().disabled).toBe(false));
 });
+
+test.each([
+    ["/vomit", "vomit"],
+    ["/fluid-injection", "fluid"],
+] as const)("訪客版 %s 看得到示範紀錄,切換中英文文字跟著換", async (path, type) => {
+    const actor = await open(path);
+    const { zh, en } = messages;
+    expect(await screen.findByRole("heading", { level: 1, name: zh.timeline[type] })).toBeTruthy();
+    expect(screen.getByRole("link", { name: zh[type].newTitle })).toBeTruthy();
+    await waitFor(() => expect(document.querySelector("main section li")).not.toBeNull());
+
+    await click(actor, "button", zh.layout.openMenu);
+    await click(actor, "button", zh.settings.title);
+    await click(actor, "button", "English");
+
+    expect(await screen.findByRole("heading", { level: 1, name: en.timeline[type] })).toBeTruthy();
+    expect(screen.getByRole("link", { name: en[type].newTitle })).toBeTruthy();
+});

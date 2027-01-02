@@ -82,7 +82,7 @@ export function VomitEdit() {
             queryKey: getGetApiV1CatCareCatsCatIdVomitRecordsQueryKey(catId),
           });
         }
-        navigate('/', { replace: true });
+        navigate('/vomit', { replace: true });
       },
     },
   });

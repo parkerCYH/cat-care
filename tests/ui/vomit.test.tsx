@@ -82,7 +82,7 @@ test("嘔吐新增:說明只有空白不能送出,改選別的型態後收起來
     await actor.selectOptions(type(), "food");
     await actor.click(save());
 
-    await waitFor(() => expect(pathname()).toBe("/"));
+    await waitFor(() => expect(pathname()).toBe("/vomit"));
     expect(posts).toHaveLength(1);
     expect(posts[0]!.vomitType).toBe("food");
     expect(posts[0]).not.toHaveProperty("vomitTypeOther");
@@ -110,7 +110,7 @@ test("嘔吐新增:型態有 6 個選項且不預選,時間預設現在,備註�
     await actor.selectOptions(type(), "bloody");
     await actor.click(save());
 
-    await waitFor(() => expect(pathname()).toBe("/"));
+    await waitFor(() => expect(pathname()).toBe("/vomit"));
     expect(posts[0]!.vomitType).toBe("bloody");
     expect(posts[0]!.recordedAt).toBe(new Date(2026, 4, 6, 7, 8).toISOString());
     expect(posts[0]).not.toHaveProperty("notes");

@@ -103,7 +103,7 @@ export function FluidInjectionEdit() {
             queryKey: getGetApiV1CatCareCatsCatIdFluidInjectionsQueryKey(catId),
           });
         }
-        navigate(`/fluid-injection/${id}`, { replace: true });
+        navigate('/fluid-injection', { replace: true });
       },
     },
   });

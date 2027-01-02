@@ -41,7 +41,7 @@ export function FluidInjectionDetail() {
             queryKey: getGetApiV1CatCareCatsCatIdFluidInjectionsQueryKey(catId),
           });
         }
-        navigate('/history?type=fluid', { replace: true });
+        navigate('/fluid-injection', { replace: true });
       },
     },
   });

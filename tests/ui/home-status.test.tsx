@@ -55,8 +55,6 @@ async function expectRestOfHomeUsable() {
     await screen.findByText(/90 ml/);
     for (const [name, path] of [
         [timeline.bowel, "/bowel/new"],
-        [timeline.vomit, "/vomit/new"],
-        [timeline.fluid, "/fluid-injection/new"],
         [timeline.weight, "/weight/new"],
     ]) {
         expect(screen.getByRole("link", { name }).getAttribute("href")).toBe(path);

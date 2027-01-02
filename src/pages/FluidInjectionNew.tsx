@@ -78,7 +78,7 @@ export function FluidInjectionNew() {
 
   const mutation = usePostApiV1CatCareCatsCatIdFluidInjections({
     mutation: {
-      onSuccess: () => navigate('/', { replace: true }),
+      onSuccess: () => navigate('/fluid-injection', { replace: true }),
     },
   });
 

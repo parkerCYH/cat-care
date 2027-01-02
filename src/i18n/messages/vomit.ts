@@ -1,6 +1,7 @@
 const zh = {
   vomit: {
     newTitle: "記一筆嘔吐",
+    empty: "還沒有嘔吐紀錄",
     editTitle: "編輯嘔吐紀錄",
     type: "型態",
     choose: "請選擇",
@@ -32,6 +33,7 @@ const zh = {
 const en: typeof zh = {
   vomit: {
     newTitle: "Log vomiting",
+    empty: "No vomiting records yet",
     editTitle: "Edit vomiting record",
     type: "Type",
     choose: "Choose one",

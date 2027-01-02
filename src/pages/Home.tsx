@@ -11,8 +11,6 @@ import { addDays, toDateParam, toTaipeiDateParam } from '@/lib/date';
 
 const QUICK_ACTIONS = [
   { to: '/bowel/new', icon: '💩', key: 'bowel' },
-  { to: '/vomit/new', icon: '🤮', key: 'vomit' },
-  { to: '/fluid-injection/new', icon: '💉', key: 'fluid' },
   { to: '/weight/new', icon: '⚖️', key: 'weight' },
 ] as const;
 

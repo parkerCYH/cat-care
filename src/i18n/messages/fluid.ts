@@ -1,6 +1,7 @@
 const zh = {
   fluid: {
     newTitle: "記一筆點滴",
+    empty: "還沒有點滴紀錄",
     site: "部位",
     volume: "cc 數量",
     fluidType: "輸液種類",
@@ -39,6 +40,7 @@ const zh = {
 const en: typeof zh = {
   fluid: {
     newTitle: "Log fluids",
+    empty: "No fluid records yet",
     site: "Site",
     volume: "Volume (cc)",
     fluidType: "Fluid type",

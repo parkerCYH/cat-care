@@ -58,7 +58,7 @@ export function VomitNew() {
 
   const mutation = usePostApiV1CatCareCatsCatIdVomitRecords({
     mutation: {
-      onSuccess: () => navigate('/', { replace: true }),
+      onSuccess: () => navigate('/vomit', { replace: true }),
     },
   });
 
