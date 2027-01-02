@@ -56,7 +56,7 @@ async function pressAdd(actor: UserEvent) {
 function expectSteps(text = zh) {
     const steps = within(screen.getByRole("list")).getAllByRole("listitem");
     expect(steps.map((step) => step.textContent)).toEqual([
-        text.homeScreen.stepShare,
+        `${text.homeScreen.stepShareBefore}${text.homeScreen.stepShareButton}${text.homeScreen.stepShareAfter}`,
         text.homeScreen.stepAddItem,
         text.homeScreen.stepConfirm,
     ]);
@@ -147,6 +147,24 @@ test("切換中英文:按鈕、步驟、提示都換成對的語言", async () =
 
     await actor.click(screen.getByRole("button", { name: "中文" }));
     expectSteps(zh);
+});
+
+test.each([
+    ["中文", "分享按鈕", zh],
+    ["English", "Share button", en],
+])("%s:分享圖示緊接在「%s」後面,跟文字不分開換行,步驟是有編號的清單", async (language, label, text) => {
+    useAgent(IPHONE);
+    const actor = await openLanding();
+    await pressAdd(actor);
+    await actor.click(screen.getByRole("button", { name: language }));
+
+    expect(text.homeScreen.stepShareButton).toBe(label);
+    expect(screen.getByRole("list").tagName).toBe("OL");
+    const icon = within(screen.getByRole("list")).getAllByRole("listitem")[0].querySelector("svg");
+    expect(icon?.previousSibling?.textContent).toBe(label);
+    expect(icon?.parentElement?.textContent).toBe(label);
+    expect(icon?.parentElement?.classList.contains("whitespace-nowrap")).toBe(true);
+    await actor.click(screen.getByRole("button", { name: "中文" }));
 });
 
 test("切換中英文:App 裡的 Safari 提示和複製連結也換語言", async () => {

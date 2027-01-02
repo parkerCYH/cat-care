@@ -80,8 +80,12 @@ export function AddToHomeScreen() {
             <>
               <ol className="list-decimal space-y-1 pl-5 text-left">
                 <li>
-                  {messages.homeScreen.stepShare}
-                  <ShareIcon />
+                  {messages.homeScreen.stepShareBefore}
+                  <span className="whitespace-nowrap">
+                    {messages.homeScreen.stepShareButton}
+                    <ShareIcon />
+                  </span>
+                  {messages.homeScreen.stepShareAfter}
                 </li>
                 <li>{messages.homeScreen.stepAddItem}</li>
                 <li>{messages.homeScreen.stepConfirm}</li>

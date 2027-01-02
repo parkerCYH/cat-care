@@ -26,7 +26,9 @@ const zh = {
   },
   homeScreen: {
     add: "加到主畫面",
-    stepShare: "按 Safari 的分享按鈕(方框加向上箭頭)。看不到的話，先按「⋯」，再按「分享」。",
+    stepShareBefore: "按 Safari 的",
+    stepShareButton: "分享按鈕",
+    stepShareAfter: "(方框加向上箭頭)。看不到的話，先按「⋯」，再按「分享」。",
     stepAddItem: "往下滑，按「加入主畫面」。",
     stepConfirm: "按「加入」。",
     signInAfter: "先加到主畫面，再從主畫面打開登入。",
@@ -89,7 +91,9 @@ const en: typeof zh = {
   },
   homeScreen: {
     add: "Add to Home Screen",
-    stepShare: "Tap the Share button in Safari (a square with an arrow pointing up). If you do not see it, tap \"⋯\" first, then tap \"Share\".",
+    stepShareBefore: "Tap the ",
+    stepShareButton: "Share button",
+    stepShareAfter: " in Safari (a square with an arrow pointing up). If you do not see it, tap \"⋯\" first, then tap \"Share\".",
     stepAddItem: "Scroll down and tap \"Add to Home Screen\".",
     stepConfirm: "Tap \"Add\".",
     signInAfter: "Add it to your Home Screen first, then open it from there to sign in.",
