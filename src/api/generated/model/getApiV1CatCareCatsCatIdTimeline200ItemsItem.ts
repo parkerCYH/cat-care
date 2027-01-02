@@ -11,4 +11,6 @@ import type { TimelineWeightItem } from './timelineWeightItem';
 import type { TimelineBloodworkItem } from './timelineBloodworkItem';
 import type { TimelineVisitItem } from './timelineVisitItem';
 
-export type GetApiV1CatCareCatsCatIdTimeline200ItemsItem = TimelineBowelItem | TimelineVomitItem | TimelineFluidItem | TimelineWeightItem | TimelineBloodworkItem | TimelineVisitItem;
+import type { TimelineFeedingItem } from '../../../lib/feeding';
+
+export type GetApiV1CatCareCatsCatIdTimeline200ItemsItem = TimelineBowelItem | TimelineVomitItem | TimelineFluidItem | TimelineWeightItem | TimelineBloodworkItem | TimelineVisitItem | TimelineFeedingItem;

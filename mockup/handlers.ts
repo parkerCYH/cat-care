@@ -1,5 +1,5 @@
 import { delay, http, HttpResponse } from 'msw';
-import { readDemo, session } from './fixtures';
+import { feedings, readDemo, readTimeline, session } from './fixtures';
 import { showMissing } from './overlay';
 import { scenario } from './settings';
 
@@ -14,7 +14,13 @@ async function respond(build: () => Promise<Response>) {
 export const handlers = [
   http.get(`${BASE}/auth/get-session`, () => HttpResponse.json(session)),
   http.get(`${BASE}/cats`, async ({ request }) => HttpResponse.json(await readDemo(request.url))),
-  ...['timeline', 'bowel-movements', 'weight-records', 'vomit-records', 'visit-records'].map((resource) =>
+  http.get(`${BASE}/cats/:catId/timeline`, ({ request }) =>
+    respond(async () => HttpResponse.json(await readTimeline(request.url, { empty: scenario === 'empty' }))),
+  ),
+  http.get(`${BASE}/feeding-records/:id`, ({ params }) =>
+    respond(async () => HttpResponse.json(feedings.find((record) => record.id === params.id))),
+  ),
+  ...['bowel-movements', 'weight-records', 'vomit-records', 'visit-records'].map((resource) =>
     http.get(`${BASE}/cats/:catId/${resource}`, ({ request }) =>
       respond(async () =>
         HttpResponse.json(await readDemo(request.url, { empty: scenario === 'empty' })),

@@ -11,11 +11,8 @@ import { addDays, toDateParam, toTaipeiDateParam } from '@/lib/date';
 
 const QUICK_ACTIONS = [
   { to: '/bowel/new', icon: '💩', key: 'bowel' },
-  { to: '/vomit/new', icon: '🤮', key: 'vomit' },
-  { to: '/fluid-injection/new', icon: '💉', key: 'fluid' },
   { to: '/weight/new', icon: '⚖️', key: 'weight' },
-  { to: '/bloodwork/photo', icon: '📷', key: 'photo' },
-  { to: '/bloodwork/new', icon: '✍️', key: 'manual' },
+  { to: '/feeding/new', icon: '🍽️', key: 'feeding' },
 ] as const;
 
 export function Home() {
@@ -65,7 +62,7 @@ function HomeContent({ catId }: { catId: string }) {
             className="flex min-h-14 items-center justify-center gap-1 rounded-xl border border-gray-900 px-2 text-center text-sm font-semibold text-gray-900"
           >
             <span aria-hidden="true">{action.icon}</span>
-            {action.key === 'photo' || action.key === 'manual' ? m.home[action.key] : m.timeline[action.key]}
+            {m.timeline[action.key]}
           </Link>
         ))}
       </div>

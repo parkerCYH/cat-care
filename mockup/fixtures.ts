@@ -3,6 +3,8 @@ import type { SessionUser } from '@/lib/session';
 import { createGuestAdapter } from '@/guest/adapter';
 import { createGuestStore } from '@/guest/store';
 import { getLanguage } from '@/i18n/language';
+import type { FeedingRecord } from '@/lib/feeding';
+import { toTaipeiDateParam } from '@/lib/date';
 
 export const session: { user: SessionUser } = {
   user: { id: 'mockup-user', name: 'Mockup 使用者', email: 'mockup@example.com', image: null },
@@ -31,4 +33,29 @@ export async function readDemo(requestUrl: string, { empty = false } = {}) {
     headers: new AxiosHeaders(),
   });
   return data;
+}
+
+const at = (hoursAgo: number) => new Date(Date.now() - hoursAgo * 3600000).toISOString();
+
+export const feedings: FeedingRecord[] = [
+  { id: 'feeding-1', recordedAt: at(0.2), food: 'wet', foodOther: null, amount: 'all', grams: 80, notes: '換了新口味' },
+  { id: 'feeding-2', recordedAt: at(5), food: 'dry', foodOther: null, amount: 'half', grams: null, notes: null },
+  { id: 'feeding-3', recordedAt: at(24), food: 'other', foodOther: '水煮雞胸肉', amount: 'little', grams: 20, notes: null },
+];
+
+export async function readTimeline(requestUrl: string, options: { empty: boolean }) {
+  const data = await readDemo(requestUrl, options);
+  const { searchParams } = new URL(requestUrl);
+  const from = searchParams.get('from') ?? '';
+  const to = searchParams.get('to') ?? '9999';
+  const added = options.empty
+    ? []
+    : feedings
+        .filter((record) => {
+          const day = toTaipeiDateParam(record.recordedAt);
+          return day >= from && day <= to;
+        })
+        .map(({ id, recordedAt, food, foodOther, amount }) => ({ id, occurredAt: recordedAt, type: 'feeding', food, foodOther, amount }));
+  const items = [...data.items, ...added].sort((a, b) => b.occurredAt.localeCompare(a.occurredAt));
+  return { ...data, items };
 }

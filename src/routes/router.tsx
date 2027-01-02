@@ -4,6 +4,8 @@ import { AppLayout } from '@/components/layout/AppLayout';
 import { GuestBloodworkPhoto } from '@/components/GuestOnly';
 import { ProtectedRoute } from './ProtectedRoute';
 import { Home } from '@/pages/Home';
+import { FeedingNew } from '@/pages/FeedingNew';
+import { FeedingDetail } from '@/pages/feeding/FeedingDetail';
 import { BowelNew } from '@/pages/BowelNew';
 import { WeightNew } from '@/pages/WeightNew';
 import { VisitNew } from '@/pages/visit/VisitNew';
@@ -82,6 +84,14 @@ const routes: RouteObject[] = [
       {
         path: '/bowel/new',
         element: <BowelNew />,
+      },
+      {
+        path: '/feeding/new',
+        element: <FeedingNew />,
+      },
+      {
+        path: '/feeding/:id',
+        element: <FeedingDetail />,
       },
       {
         path: '/visit/new',
