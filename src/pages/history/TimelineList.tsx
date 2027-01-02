@@ -34,11 +34,11 @@ function groupByDate(items: TimelineItem[]) {
 export function TimelineList({
   catId,
   filter,
-  empty,
+  renderEmpty,
 }: {
   catId: string;
   filter: TimelineType | null;
-  empty: ReactNode;
+  renderEmpty: (totalCount: number) => ReactNode;
 }) {
   const m = useMessages();
   const today = toTaipeiDateParam(new Date().toISOString());
@@ -70,6 +70,7 @@ export function TimelineList({
   const items = data?.pages.flatMap((page) => page.items) ?? [];
   const visible = filter ? items.filter((item) => item.type === filter) : items;
   const reachedEnd = !!data && !hasNextPage;
+  const empty = reachedEnd && visible.length === 0 && renderEmpty(items.length);
 
   return (
     <div className="flex flex-col gap-4">
@@ -94,7 +95,7 @@ export function TimelineList({
             isPending={isFetching}
           />
         </div>
-      ) : reachedEnd && visible.length === 0 && empty ? (
+      ) : empty ? (
         empty
       ) : reachedEnd ? (
         <p className="py-6 text-center text-sm text-gray-400">{m.history.noEarlier}</p>

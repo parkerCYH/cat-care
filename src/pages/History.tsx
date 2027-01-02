@@ -109,8 +109,8 @@ function HistoryViews({ catId }: { catId: string }) {
         <TimelineList
           catId={catId}
           filter={filter}
-          empty={
-            !filter && (
+          renderEmpty={(totalCount) =>
+            totalCount === 0 && (
               <EmptyState icon="🐾" text={m.history.empty} ctaLabel={m.history.emptyCta} ctaHref="/" />
             )
           }

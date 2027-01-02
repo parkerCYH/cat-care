@@ -41,7 +41,7 @@ export function RecordTypePage({ type }: { type: 'vomit' | 'fluid' }) {
         key={`${type}-${catId}`}
         catId={catId}
         filter={type}
-        empty={<EmptyState icon={icon} text={m[type].empty} />}
+        renderEmpty={() => <EmptyState icon={icon} text={m[type].empty} />}
       />
     </div>
   );

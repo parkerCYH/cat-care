@@ -168,6 +168,17 @@ test("沒有紀錄顯示空白狀態", async () => {
     expect(await screen.findByText(history.empty)).toBeTruthy();
 });
 
+test("沒有任何紀錄時,選了類型一樣顯示空白狀態", async () => {
+    const { actor } = await open();
+    await screen.findByText(history.empty);
+
+    await actor.click(screen.getByRole("button", { name: timeline.vomit }));
+
+    await waitFor(() => expect(router.state.location.search).toContain("type=vomit"));
+    expect(await screen.findByText(history.empty)).toBeTruthy();
+    expect(screen.queryByText(history.noEarlier)).toBeNull();
+});
+
 test("載入失敗顯示錯誤,重試後恢復", async () => {
     records = fiveKinds();
     server.use(http.get(`${catPath}/timeline`, () => HttpResponse.json({}, { status: 500 }), { once: true }));
