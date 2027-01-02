@@ -166,7 +166,7 @@ describe.each([
         server.use(failing("get", `${catPath}/timeline`));
         const { actor } = await openPage(path);
         expect(await screen.findByText(messages.zh.history.loadFailed, {}, { timeout: 12000 })).toBeTruthy();
-        const retry = within(screen.getByText(messages.zh.history.loadFailed).parentElement!).getByRole("button", { name: messages.zh. });
+        const retry = within(screen.getByText(messages.zh.history.loadFailed).parentElement!).getByRole("button", { name: messages.zh.retry.clickToRetry });
         expect(screen.getByRole("link", { name: text.newTitle })).toBeTruthy();
 
         serveStore([own]);
