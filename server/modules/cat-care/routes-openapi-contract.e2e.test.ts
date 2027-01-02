@@ -26,6 +26,19 @@ function normalize(node: unknown, spec: Node): unknown {
   );
 }
 
+const isAddedTimelineItem = (node: unknown) =>
+  (node as { properties?: { type?: { enum?: string[] } } } | null)?.properties?.type?.enum?.includes("feeding") ?? false;
+
+function withoutAddedTimelineItems(node: unknown): unknown {
+  if (Array.isArray(node)) return node.filter((item) => !isAddedTimelineItem(item)).map(withoutAddedTimelineItems);
+  if (!node || typeof node !== "object") return node;
+  return Object.fromEntries(
+    Object.entries(node)
+      .filter(([key]) => key !== "feeding")
+      .map(([key, value]) => [key, withoutAddedTimelineItems(value)]),
+  );
+}
+
 describe("cat-care record API contract against parker-api bdc949c", () => {
   it("covers the 21 record and timeline operations", () => {
     expect(Object.keys(expected)).toHaveLength(21);
@@ -38,7 +51,7 @@ describe("cat-care record API contract against parker-api bdc949c", () => {
     const keepsForbidden = method === "PATCH" || method === "DELETE";
     const wanted = Object.entries(responses).filter(([status]) => status !== "403" || keepsForbidden);
 
-    expect(normalize(spec.paths[path]?.[method.toLowerCase()], spec)).toEqual({
+    expect(withoutAddedTimelineItems(normalize(spec.paths[path]?.[method.toLowerCase()], spec))).toEqual({
       ...rest,
       responses: Object.fromEntries(wanted),
     });

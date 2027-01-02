@@ -16,10 +16,10 @@ function memoryStorage(initial?: string) {
 const seedIds = createSeedData().records.map((record) => record.id);
 
 describe('guest store', () => {
-  it('seeds all six record types', () => {
+  it('seeds all seven record types', () => {
     const { records } = createGuestStore(memoryStorage()).getState();
     expect(new Set(records.map((record) => record.type))).toEqual(
-      new Set(['bowel', 'weight', 'vomit', 'fluid', 'visit', 'bloodwork']),
+      new Set(['bowel', 'weight', 'vomit', 'fluid', 'visit', 'bloodwork', 'feeding']),
     );
   });
 

@@ -7,17 +7,18 @@ import { openPage } from "./render";
 import { server } from "./setup";
 
 const { history, timeline, layout } = messages.zh;
-const COLORS = { bowel: "#b45309", vomit: "#16a34a", fluid: "#2563eb", bloodwork: "#9333ea" };
+const COLORS = { bowel: "#b45309", feeding: "#0d9488", vomit: "#16a34a", fluid: "#2563eb", bloodwork: "#9333ea" };
 const RGB = {
     visit: "rgb(219, 39, 119)",
     bowel: "rgb(180, 83, 9)",
+    feeding: "rgb(13, 148, 136)",
     vomit: "rgb(22, 163, 74)",
     fluid: "rgb(37, 99, 235)",
     bloodwork: "rgb(147, 51, 234)",
     weight: "rgb(17, 24, 39)",
 };
-const DOT_TYPES = ["bowel", "vomit", "fluid", "bloodwork"] as const;
-const LEGEND_TYPES = ["weight", "bowel", "vomit", "fluid", "visit", "bloodwork"] as const;
+const DOT_TYPES = ["bowel", "feeding", "vomit", "fluid", "bloodwork"] as const;
+const LEGEND_TYPES = ["weight", "bowel", "feeding", "vomit", "fluid", "visit", "bloodwork"] as const;
 
 type Item = { id: string; type: string; occurredAt: string; [key: string]: unknown };
 
@@ -56,6 +57,7 @@ const fewKinds = (): Item[] => [
 ];
 const allKinds = (): Item[] => [
     bowel("b1", at("2026-12-21", "07:05"), true),
+    { id: "fe1", type: "feeding", occurredAt: at("2026-12-21", "07:02"), foodType: "dry", foodOther: null, grams: 10, servings: null },
     vomit("v1", at("2026-12-21", "07:04"), "bile"),
     { id: "f1", type: "fluid", occurredAt: at("2026-12-21", "07:03"), site: "right", siteOther: null, volumeMl: 90 },
     { id: "bw1", type: "bloodwork", occurredAt: at("2026-12-21", "07:01"), status: "confirmed" },
@@ -172,7 +174,7 @@ test("線圖的體重線、下緣分列的顏色點與圖例", async () => {
         expect(dot(type, "2026-12-20")).toBeNull();
         return Number(dot(type, "2026-12-21")!.getAttribute("cy"));
     });
-    expect(new Set(rows).size).toBe(4);
+    expect(new Set(rows).size).toBe(5);
     expect(Math.min(...rows)).toBeGreaterThan(Math.max(...points.map((point) => point[1]!)));
 
     expect(legendTexts()).toEqual(
@@ -184,7 +186,7 @@ test("線圖的體重線、下緣分列的顏色點與圖例", async () => {
 test("月曆的顏色點、圖例與沒有紀錄的日子", async () => {
     records = allKinds();
     await open("&view=calendar");
-    await waitFor(() => expect(calendarDots("2026-12-21")).toHaveLength(5));
+    await waitFor(() => expect(calendarDots("2026-12-21")).toHaveLength(6));
 
     for (const type of [...DOT_TYPES, "weight"] as const) {
         expect(
@@ -195,7 +197,7 @@ test("月曆的顏色點、圖例與沒有紀錄的日子", async () => {
     expect(calendarDots("2026-12-20")).toHaveLength(0);
     expect(calendarDay("2026-12-21").className).toContain("bg-red-100");
     expect(legendTexts()).toEqual(
-        (["bowel", "vomit", "fluid", "weight", "visit", "bloodwork"] as const).map((type) => timeline[type]),
+        (["bowel", "feeding", "vomit", "fluid", "weight", "visit", "bloodwork"] as const).map((type) => timeline[type]),
     );
     expect(screen.getByText(history.abnormalHint)).toBeTruthy();
 });
@@ -259,9 +261,10 @@ test("網址的結束日早於下限時收回到最早可選的期間", async ()
 test.each(["chart", "calendar"])("%s 選定那一天列出全部紀錄,篩選後只列該類型", async (view) => {
     records = allKinds();
     const { actor } = await open(`&view=${view}`);
-    await waitFor(() => expect(dayLinks()).toHaveLength(5));
+    await waitFor(() => expect(dayLinks()).toHaveLength(6));
     for (const [type, path] of [
         ["bowel", "bowel"],
+        ["feeding", "feeding"],
         ["vomit", "vomit"],
         ["fluid", "fluid-injection"],
         ["weight", "weight"],
@@ -282,7 +285,7 @@ test("網址帶未來的月份時停在本月", async () => {
 test.each(["chart", "calendar"])("%s 顯示一段期間只呼叫一次 timeline", async (view) => {
     records = allKinds();
     const { actor } = await open(`&view=${view}`);
-    await waitFor(() => expect(dayLinks()).toHaveLength(5));
+    await waitFor(() => expect(dayLinks()).toHaveLength(6));
     expect(requests).toHaveLength(1);
     if (view !== "calendar") return;
     await actor.click(button(history.previousMonth));
