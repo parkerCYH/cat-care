@@ -9,8 +9,6 @@ const rows = (page: Page) => page.locator('main section li a');
 const tag = () => randomUUID().slice(0, 8);
 const actions = [
   '排便',
-  '嘔吐',
-  '點滴',
   '體重',
 ] as const;
 
@@ -85,6 +83,11 @@ test.describe('首頁驗收', () => {
       await page.getByRole('button', { name: '儲存' }).click();
       await response;
     };
+    const addFromMenu = async (label: string, newTitle: string) => {
+      await page.getByRole('button', { name: '開啟選單' }).click();
+      await page.getByRole('link', { name: label, exact: true }).click();
+      await page.getByRole('link', { name: newTitle }).click();
+    };
     const check = async (count: number, label: string) => {
       await expect(page).toHaveURL(/\/$/);
       await expect(rows(page)).toHaveCount(count);
@@ -95,16 +98,20 @@ test.describe('首頁驗收', () => {
     await save('bowel-movements');
     await check(1, '排便');
 
-    await page.getByRole('link', { name: '嘔吐', exact: true }).click();
+    await addFromMenu('嘔吐', '記一筆嘔吐');
     await page.getByLabel('型態').selectOption('hairball');
     await save('vomit-records');
+    await expect(page).toHaveURL(/\/vomit$/);
+    await goHome(page);
     await check(2, '嘔吐');
 
-    await page.getByRole('link', { name: '點滴', exact: true }).click();
+    await addFromMenu('點滴', '記一筆點滴');
     await page.getByRole('button', { name: '左側' }).click();
     await page.getByRole('spinbutton').fill('111');
     await page.locator('select[name="fluidType"]').selectOption('normalSaline');
     await save('fluid-injections');
+    await expect(page).toHaveURL(/\/fluid-injection$/);
+    await goHome(page);
     await check(3, '點滴');
 
     await page.getByRole('link', { name: '體重', exact: true }).click();
@@ -141,14 +148,14 @@ test.describe('首頁驗收', () => {
     await expect(rows(page)).toContainText(['4.56kg']);
   });
 
-  test('390px 寬、長文字紀錄下沒有橫向捲動,按鈕排成 2 排各 2 顆', async ({
+  test('390px 寬、長文字紀錄下沒有橫向捲動,按鈕排成 1 排 2 顆', async ({
     signedInPage: page,
     session,
   }) => {
     const cat = await createCat(session, `很長的貓名${'喵'.repeat(20)}${tag()}`);
     const long = '很長的自訂內容'.repeat(6);
     await page.goto('/');
-    await expect(page.getByRole('link', { name: '嘔吐', exact: true })).toBeVisible();
+    await expect(page.getByRole('link', { name: '排便', exact: true })).toBeVisible();
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth),
     ).toBeLessThanOrEqual(0);
@@ -161,10 +168,7 @@ test.describe('首頁驗收', () => {
       boxes.push((await page.getByRole('link', { name, exact: true }).boundingBox())!);
     }
     const tops = boxes.map((box) => Math.round(box.y));
-    expect(new Set(tops).size).toBe(2);
-    expect(new Set(tops.slice(0, 2)).size).toBe(1);
-    expect(new Set(tops.slice(2)).size).toBe(1);
-    expect(tops[2]).toBeGreaterThan(tops[0]);
+    expect(new Set(tops).size).toBe(1);
     expect(new Set(boxes.map((box) => Math.round(box.x))).size).toBe(2);
     for (const box of boxes) {
       expect(box.height).toBeGreaterThanOrEqual(48);

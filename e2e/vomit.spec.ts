@@ -9,17 +9,17 @@ async function saveNewVomit(page: Page): Promise<string> {
   );
   await page.getByRole('button', { name: '儲存' }).click();
   const { id } = (await (await created).json()) as { id: string };
-  await expect(page).toHaveURL(/\/$/);
+  await expect(page).toHaveURL(/\/vomit$/);
   return id;
 }
 
 test.describe('登入後:嘔吐', () => {
-  test('從首頁按鈕新增一筆,詳情頁看到內容', async ({ signedInPage: page, session }) => {
+  test('從嘔吐頁按鈕新增一筆,詳情頁看到內容', async ({ signedInPage: page, session }) => {
     const tag = randomUUID().slice(0, 8);
     await createCat(session, `嘔吐新增-${tag}`);
 
-    await page.goto('/');
-    await page.getByRole('link', { name: '嘔吐', exact: true }).click();
+    await page.goto('/vomit');
+    await page.getByRole('link', { name: '記一筆嘔吐' }).click();
     await expect(page.getByLabel('型態')).toHaveValue('');
     await expect(page.getByLabel('時間')).not.toHaveValue('');
     await page.getByLabel('型態').selectOption({ label: '透明液體或泡沫' });
@@ -54,7 +54,7 @@ test.describe('登入後:嘔吐', () => {
     await page.getByLabel('時間').fill('2026-02-03T04:05');
     await page.getByLabel('備註').fill(`新備註-${tag}`);
     await page.getByRole('button', { name: '儲存' }).click();
-    await expect(page).toHaveURL(/\/$/);
+    await expect(page).toHaveURL(/\/vomit$/);
 
     await page.goto(`/vomit/${id}`);
     await expect(page.getByText('毛球')).toBeVisible();
@@ -63,7 +63,7 @@ test.describe('登入後:嘔吐', () => {
     await expect(page.getByText(`說明-${tag}`)).toHaveCount(0);
   });
 
-  test('刪除要先確認,刪掉後回歷史頁且詳情看不到', async ({ signedInPage: page, session }) => {
+  test('刪除要先確認,刪掉後回嘔吐頁且詳情看不到', async ({ signedInPage: page, session }) => {
     const tag = randomUUID().slice(0, 8);
     await createCat(session, `嘔吐刪除-${tag}`);
 
@@ -113,7 +113,7 @@ test.describe('登入後:嘔吐', () => {
     await page.goto(`/vomit/${record.id}/edit`);
     await page.getByLabel('備註').fill('');
     await page.getByRole('button', { name: '儲存' }).click();
-    await expect(page).toHaveURL(/\/$/);
+    await expect(page).toHaveURL(/\/vomit$/);
 
     await page.goto(`/vomit/${record.id}`);
     await expect(page.getByText('透明液體或泡沫')).toBeVisible();

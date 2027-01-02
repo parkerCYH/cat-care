@@ -107,20 +107,26 @@ test.describe('歷史紀錄驗收', () => {
       await goHome(page);
     };
 
+    const addFromMenu = async (label: string, newTitle: string) => {
+      await page.getByRole('button', { name: '開啟選單' }).click();
+      await page.getByRole('link', { name: label, exact: true }).click();
+      await page.getByRole('link', { name: newTitle }).click();
+    };
+
     await page.getByRole('link', { name: '排便', exact: true }).click();
     let response = created(page, 'bowel-movements');
     await page.getByRole('button', { name: '儲存' }).click();
     await response;
     await check(1, '排便');
 
-    await page.getByRole('link', { name: '嘔吐', exact: true }).click();
+    await addFromMenu('嘔吐', '記一筆嘔吐');
     await page.getByLabel('型態').selectOption('hairball');
     response = created(page, 'vomit-records');
     await page.getByRole('button', { name: '儲存' }).click();
     await response;
     await check(2, '嘔吐');
 
-    await page.getByRole('link', { name: '點滴', exact: true }).click();
+    await addFromMenu('點滴', '記一筆點滴');
     await page.getByRole('button', { name: '左側' }).click();
     await page.getByRole('spinbutton').fill('111');
     await page.locator('select[name="fluidType"]').selectOption('normalSaline');
@@ -157,25 +163,28 @@ test.describe('歷史紀錄驗收', () => {
       {
         label: '嘔吐',
         type: 'vomit',
+        afterDelete: /\/vomit$/,
         edit: async () => page.getByLabel('型態').selectOption('hairball'),
         after: '毛球',
       },
       {
         label: '點滴',
         type: 'fluid',
+        afterDelete: /\/fluid-injection$/,
         edit: async () => page.locator('#volumeMl').fill('222'),
         after: '222 ml',
       },
       {
         label: '體重',
         type: 'weight',
+        afterDelete: /\/history\?type=weight$/,
         edit: async () => page.locator('#weightKg').fill('6.78'),
         after: '6.78kg',
       },
     ];
 
     let remaining = 5;
-    for (const { label, type, edit, after } of cases) {
+    for (const { label, type, afterDelete, edit, after } of cases) {
       const row = rows(page).filter({ has: page.getByRole('img', { name: label }) });
       await row.click();
       await page.getByRole('link', { name: '編輯' }).click();
@@ -189,10 +198,15 @@ test.describe('歷史紀錄驗收', () => {
 
       await row.click();
       await confirmDelete(page);
-      await expect(page).toHaveURL(new RegExp(`/history\\?type=${type}$`));
-      await expect(page.getByText('沒有更早的紀錄')).toBeVisible();
-      await expect(rows(page)).toHaveCount(0);
-      await page.getByRole('button', { name: '全部' }).click();
+      await expect(page).toHaveURL(afterDelete);
+      if (type === 'weight') {
+        await expect(page.getByText('沒有更早的紀錄')).toBeVisible();
+        await expect(rows(page)).toHaveCount(0);
+        await page.getByRole('button', { name: '全部' }).click();
+      } else {
+        await expect(page.getByRole('img', { name: label })).toHaveCount(0);
+        await openHistoryFromMenu(page);
+      }
       remaining -= 1;
       await expect(rows(page)).toHaveCount(remaining);
     }

@@ -17,6 +17,8 @@ const cases = [
     title: '排便',
     type: 'bowel',
     path: 'bowel',
+    afterAdd: /\/demo\/?$/,
+    afterDelete: /\/demo\/history/,
     add: async (page: Page) => {
       await page.getByRole('button', { name: '偏軟' }).click();
     },
@@ -29,6 +31,8 @@ const cases = [
     title: '體重',
     type: 'weight',
     path: 'weight',
+    afterAdd: /\/demo\/?$/,
+    afterDelete: /\/demo\/history/,
     add: async (page: Page) => {
       await page.getByLabel('體重 (kg)').fill('4.37');
     },
@@ -41,6 +45,8 @@ const cases = [
     title: '嘔吐',
     type: 'vomit',
     path: 'vomit',
+    afterAdd: /\/demo\/vomit$/,
+    afterDelete: /\/demo\/vomit$/,
     add: async (page: Page) => {
       await page.getByLabel('型態').selectOption('food');
     },
@@ -53,6 +59,8 @@ const cases = [
     title: '點滴',
     type: 'fluid',
     path: 'fluid-injection',
+    afterAdd: /\/demo\/fluid-injection$/,
+    afterDelete: /\/demo\/fluid-injection$/,
     add: async (page: Page) => {
       await page.getByRole('button', { name: '右側' }).click();
       await page.getByLabel('cc 數量').fill('91');
@@ -71,7 +79,7 @@ for (const item of cases) {
     await page.goto(`/demo/${item.path}/new`);
     await item.add(page);
     await page.getByRole('button', { name: '儲存' }).click();
-    await expect(page).toHaveURL(/\/demo\/?$/);
+    await expect(page).toHaveURL(item.afterAdd);
     const id = await newestRecordId(page, item.type);
     const row = page.locator(`main a[href="/demo/${item.path}/${id}"]`);
     if (item.type === 'weight') await expect(row).toBeVisible();
@@ -90,7 +98,7 @@ for (const item of cases) {
     await page.goto(`/demo/${item.path}/${id}`);
     await page.getByRole('button', { name: '刪除' }).click();
     await page.getByRole('button', { name: '刪除' }).last().click();
-    await expect(page).toHaveURL(/\/demo\/history/);
+    await expect(page).toHaveURL(item.afterDelete);
     await page.reload();
     await expect(page.locator(`main a[href^="/demo/${item.path}/"]`).first()).toBeVisible();
     await expect(row).toHaveCount(0);
