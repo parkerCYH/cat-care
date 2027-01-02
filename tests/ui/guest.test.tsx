@@ -1,5 +1,5 @@
 import { QueryClientProvider } from "@tanstack/react-query";
-import { cleanup, render, screen, waitFor, within } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent, { type UserEvent } from "@testing-library/user-event";
 import { act } from "react";
 import { RouterProvider } from "react-router-dom";
@@ -355,4 +355,26 @@ test("訪客版看得到健康檢查頁", async () => {
     expect(await find('main a[href^="/demo/bloodwork/demo-"]')).toBeTruthy();
     expect(screen.getByRole("link", { name: messages.zh.blood.addByPhoto })).toBeTruthy();
     expect(screen.getByRole("link", { name: messages.zh.blood.addByHand })).toBeTruthy();
+});
+
+test.each([
+    ["/cats/new", "name", null],
+    ["/vomit/new", "vomitTypeOther", "vomitType"],
+    ["/fluid-injection/new", "fluidTypeOther", "fluidType"],
+    ["/fluid-injection/new", "siteOther", "site"],
+])("訪客版 %s 的 %s 超過 100 字不能送出,打好的字還在", async (path, name, choice) => {
+    const actor = await open(path);
+    if (choice === "site") await click(actor, "button", messages.zh.fluid.sites.other);
+    else if (choice) fireEvent.change(await find(`select[name="${choice}"]`), { target: { value: "other" } });
+    const field = (await find(`input[name="${name}"]`)) as HTMLInputElement;
+    const submit = () => document.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+
+    fireEvent.change(field, { target: { value: "貓".repeat(101) } });
+    expect(screen.getByRole("alert").textContent).toBe(messages.zh.common.shortTextTooLong);
+    expect(submit().disabled).toBe(true);
+    expect(field.value).toBe("貓".repeat(101));
+
+    fireEvent.change(field, { target: { value: "貓".repeat(100) } });
+    expect(screen.queryByRole("alert")).toBeNull();
+    await waitFor(() => expect(submit().disabled).toBe(false));
 });

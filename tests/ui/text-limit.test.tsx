@@ -166,6 +166,7 @@ describe("名字與其他說明字數上限", () => {
         expect(submit().disabled).toBe(true);
         for (const name of names.slice(1)) fireEvent.change(byName(name)(), { target: { value: shortAt } });
         await expectShortLimit(byName(names[0]!));
+        for (const name of names.slice(1)) await expectShortLimit(byName(name));
     });
 
     test("切換中英文,說明跟著換", async () => {
