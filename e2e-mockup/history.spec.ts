@@ -17,7 +17,7 @@ test('正常情境列出紀錄', async ({ page }) => {
     await rows(page).last().scrollIntoViewIfNeeded();
     await expect(page.getByText('沒有更早的紀錄')).toBeVisible({ timeout: 1_000 });
   }).toPass({ timeout: 15_000 });
-  await expect(rows(page)).toHaveCount(12);
+  await expect(rows(page)).toHaveCount(15);
 });
 
 for (const [scenario, text] of [
