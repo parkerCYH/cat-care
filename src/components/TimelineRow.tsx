@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import type { GetApiV1CatCareCatsCatIdTimeline200ItemsItem as TimelineItem } from '@/api/generated/model';
-import { feedingTexts } from '@/lib/feeding';
+import { feedingTexts, formatFeedingAmount } from '@/lib/feeding';
 import { formatTime } from '@/lib/date';
 import { formatSite, formatVolume } from '@/lib/fluidInjection';
 import { formatStoolType } from '@/lib/stoolType';
@@ -17,7 +17,7 @@ function summarize(item: TimelineItem, m: ReturnType<typeof useMessages>): strin
       return formatStoolType(item.stoolType);
     case 'feeding': {
       const t = feedingTexts();
-      return `${item.food === 'other' ? item.foodOther : t.foods[item.food]} · ${t.amounts[item.amount]}`;
+      return `${item.food === 'other' ? item.foodOther : t.foods[item.food]} · ${formatFeedingAmount(item)}`;
     }
     case 'vomit':
       return formatVomitType(item.vomitType, item.vomitTypeOther);
@@ -26,7 +26,7 @@ function summarize(item: TimelineItem, m: ReturnType<typeof useMessages>): strin
     case 'weight':
       return [formatKg(item.weightGrams), item.method && m.weight.methodShort[item.method]].filter(Boolean).join(' · ');
     case 'bloodwork':
-      return item.status === 'draft' ? m.blood.photoResult : m.blood.record;
+      return m.blood.record;
   }
 }
 

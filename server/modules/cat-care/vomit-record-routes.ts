@@ -13,7 +13,7 @@ import {
   notRecorderResponse,
 } from "./route-shared.js";
 import * as service from "./service.js";
-import { TEXT_MAX_LENGTH } from "../../shared/text-limit.js";
+import { SHORT_TEXT_MAX_LENGTH, TEXT_MAX_LENGTH } from "../../shared/text-limit.js";
 
 const vomitRecordSchema = z.object({
   id: z.string().uuid(),
@@ -30,7 +30,7 @@ const createVomitRecordBodySchema = z
   .object({
     recordedAt: recordTimeSchema.optional(),
     vomitType: vomitTypeSchema,
-    vomitTypeOther: z.string().min(1).optional(),
+    vomitTypeOther: z.string().min(1).max(SHORT_TEXT_MAX_LENGTH).optional(),
     notes: z.string().max(TEXT_MAX_LENGTH).optional(),
   })
   .refine((body) => body.vomitType === "other" || body.vomitTypeOther === undefined, {
@@ -45,7 +45,7 @@ const createVomitRecordBodySchema = z
 const updateVomitRecordBodySchema = z.object({
   recordedAt: recordTimeSchema.optional(),
   vomitType: vomitTypeSchema.optional(),
-  vomitTypeOther: z.string().min(1).optional(),
+  vomitTypeOther: z.string().min(1).max(SHORT_TEXT_MAX_LENGTH).optional(),
   notes: z.string().max(TEXT_MAX_LENGTH).optional(),
 });
 

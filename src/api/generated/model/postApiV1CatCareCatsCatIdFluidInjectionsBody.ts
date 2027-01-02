@@ -10,7 +10,10 @@ import type { PostApiV1CatCareCatsCatIdFluidInjectionsBodyFluidType } from './po
 export type PostApiV1CatCareCatsCatIdFluidInjectionsBody = {
   injectedAt?: string;
   site: PostApiV1CatCareCatsCatIdFluidInjectionsBodySite;
-  /** @minLength 1 */
+  /**
+   * @minLength 1
+   * @maxLength 100
+   */
   siteOther?: string;
   /**
    * @minimum 0
@@ -18,7 +21,10 @@ export type PostApiV1CatCareCatsCatIdFluidInjectionsBody = {
    */
   volumeMl: number;
   fluidType: PostApiV1CatCareCatsCatIdFluidInjectionsBodyFluidType;
-  /** @minLength 1 */
+  /**
+   * @minLength 1
+   * @maxLength 100
+   */
   fluidTypeOther?: string;
   /** @maxLength 2000 */
   notes?: string;

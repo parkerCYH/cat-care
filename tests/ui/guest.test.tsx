@@ -1,5 +1,5 @@
 import { QueryClientProvider } from "@tanstack/react-query";
-import { cleanup, render, screen, waitFor, within } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent, { type UserEvent } from "@testing-library/user-event";
 import { act } from "react";
 import { RouterProvider } from "react-router-dom";
@@ -347,4 +347,52 @@ test("訪客版首頁看得到排便、體重、嘔吐三行,切換英文後文�
     const english = await lines(messages.en.home.statusTitle);
     expect(english).toContain(" kg (");
     expect(english).not.toMatch(/[\u4e00-\u9fff]/);
+});
+
+test("訪客版看得到健康檢查頁", async () => {
+    await open("/health-checks");
+    expect(await screen.findByRole("heading", { name: "健康檢查" })).toBeTruthy();
+    expect(await find('main a[href^="/demo/bloodwork/demo-"]')).toBeTruthy();
+    expect(screen.getByRole("link", { name: messages.zh.blood.addByPhoto })).toBeTruthy();
+    expect(screen.getByRole("link", { name: messages.zh.blood.addByHand })).toBeTruthy();
+});
+
+test.each([
+    ["/cats/new", "name", null],
+    ["/vomit/new", "vomitTypeOther", "vomitType"],
+    ["/fluid-injection/new", "fluidTypeOther", "fluidType"],
+    ["/fluid-injection/new", "siteOther", "site"],
+])("訪客版 %s 的 %s 超過 100 字不能送出,打好的字還在", async (path, name, choice) => {
+    const actor = await open(path);
+    if (choice === "site") await click(actor, "button", messages.zh.fluid.sites.other);
+    else if (choice) fireEvent.change(await find(`select[name="${choice}"]`), { target: { value: "other" } });
+    const field = (await find(`input[name="${name}"]`)) as HTMLInputElement;
+    const submit = () => document.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+
+    fireEvent.change(field, { target: { value: "貓".repeat(101) } });
+    expect(screen.getByRole("alert").textContent).toBe(messages.zh.common.shortTextTooLong);
+    expect(submit().disabled).toBe(true);
+    expect(field.value).toBe("貓".repeat(101));
+
+    fireEvent.change(field, { target: { value: "貓".repeat(100) } });
+    expect(screen.queryByRole("alert")).toBeNull();
+    await waitFor(() => expect(submit().disabled).toBe(false));
+});
+
+test.each([
+    ["/vomit", "vomit"],
+    ["/fluid-injection", "fluid"],
+] as const)("訪客版 %s 看得到示範紀錄,切換中英文文字跟著換", async (path, type) => {
+    const actor = await open(path);
+    const { zh, en } = messages;
+    expect(await screen.findByRole("heading", { level: 1, name: zh.timeline[type] })).toBeTruthy();
+    expect(screen.getByRole("link", { name: zh[type].newTitle })).toBeTruthy();
+    await waitFor(() => expect(document.querySelector("main section li")).not.toBeNull());
+
+    await click(actor, "button", zh.layout.openMenu);
+    await click(actor, "button", zh.settings.title);
+    await click(actor, "button", "English");
+
+    expect(await screen.findByRole("heading", { level: 1, name: en.timeline[type] })).toBeTruthy();
+    expect(screen.getByRole("link", { name: en[type].newTitle })).toBeTruthy();
 });

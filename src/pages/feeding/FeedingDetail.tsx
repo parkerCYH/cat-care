@@ -1,6 +1,6 @@
 import { useParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { feedingTexts, type FeedingRecord } from '@/lib/feeding';
+import { feedingTexts, formatFeedingAmount, type FeedingRecord } from '@/lib/feeding';
 import { formatDateTime } from '@/lib/date';
 import { useMessages } from '@/i18n/language';
 
@@ -18,8 +18,7 @@ export function FeedingDetail() {
   const rows = [
     [common.time, formatDateTime(record.recordedAt)],
     [t.food, record.food === 'other' ? `${t.foods.other}:${record.foodOther}` : t.foods[record.food]],
-    [t.amount, t.amounts[record.amount]],
-    [t.grams, record.grams === null ? '—' : `${record.grams} g`],
+    [t.amount, formatFeedingAmount(record)],
     [common.notes, record.notes || '—'],
   ];
 

@@ -10,7 +10,10 @@ import type { PatchApiV1CatCareCatsCatIdFluidInjectionsIdBodyFluidType } from '.
 export type PatchApiV1CatCareCatsCatIdFluidInjectionsIdBody = {
   injectedAt?: string;
   site?: PatchApiV1CatCareCatsCatIdFluidInjectionsIdBodySite;
-  /** @minLength 1 */
+  /**
+   * @minLength 1
+   * @maxLength 100
+   */
   siteOther?: string;
   /**
    * @minimum 0
@@ -18,7 +21,10 @@ export type PatchApiV1CatCareCatsCatIdFluidInjectionsIdBody = {
    */
   volumeMl?: number;
   fluidType?: PatchApiV1CatCareCatsCatIdFluidInjectionsIdBodyFluidType;
-  /** @minLength 1 */
+  /**
+   * @minLength 1
+   * @maxLength 100
+   */
   fluidTypeOther?: string;
   /**
    * @maxLength 2000

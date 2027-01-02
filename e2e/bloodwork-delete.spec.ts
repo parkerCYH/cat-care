@@ -48,8 +48,8 @@ test.describe('登入後:刪除驗血紀錄', () => {
       await expect(page.getByText('105 mg/dL')).toBeVisible();
 
       await confirmDelete(page);
-      await expect(page).toHaveURL(/\/history\?type=bloodwork$/);
-      await expect(page.getByText('還沒有任何紀錄')).toBeVisible();
+      await expect(page).toHaveURL(/\/health-checks$/);
+      await expect(page.getByText('還沒有驗血紀錄')).toBeVisible();
       await expect(link).toHaveCount(0);
     });
   }
@@ -73,7 +73,7 @@ test.describe('登入後:刪除驗血紀錄', () => {
 
     await page.goto(`/bloodwork/${removed.id}`);
     await confirmDelete(page);
-    await expect(page).toHaveURL(/\/history\?type=bloodwork$/);
+    await expect(page).toHaveURL(/\/health-checks$/);
 
     await page.goto(`/bloodwork/${kept.id}`);
     await expect(page.getByText(/產生$/)).toBeVisible();
@@ -89,7 +89,7 @@ test('訪客刪除驗血紀錄,重新整理後還是刪掉的結果,不打任何
   const href = await links.first().getAttribute('href');
   await links.first().click();
   await confirmDelete(page);
-  await expect(page).toHaveURL(/\/demo\/history\?type=bloodwork$/);
+  await expect(page).toHaveURL(/\/demo\/health-checks$/);
   await page.reload();
   await expect(page.locator(`main a[href="${href}"]`)).toHaveCount(0);
   await page.goto(href!);

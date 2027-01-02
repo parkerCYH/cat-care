@@ -9,7 +9,10 @@ import type { PatchApiV1CatCareCatsCatIdVomitRecordsIdBodyVomitType } from './pa
 export type PatchApiV1CatCareCatsCatIdVomitRecordsIdBody = {
   recordedAt?: string;
   vomitType?: PatchApiV1CatCareCatsCatIdVomitRecordsIdBodyVomitType;
-  /** @minLength 1 */
+  /**
+   * @minLength 1
+   * @maxLength 100
+   */
   vomitTypeOther?: string;
   /** @maxLength 2000 */
   notes?: string;

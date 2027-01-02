@@ -12,7 +12,8 @@ import { useCurrentCat } from '@/hooks/useCurrentCat';
 import { VOMIT_TYPE_OPTIONS } from '@/lib/vomit';
 import { toDateTimeLocalValue, fromDateTimeLocalValue, dateTimeLocalSchema } from '@/lib/date';
 import { TextLimitMessage } from '@/components/TextLimitMessage';
-import { isTextTooLong } from '../../server/shared/text-limit';
+import { isTextTooLong, SHORT_TEXT_MAX_LENGTH } from '../../server/shared/text-limit';
+import { TIMELINE_TYPES } from '@/lib/timeline';
 
 const formSchema = z
   .object({
@@ -50,6 +51,7 @@ export function VomitNew() {
     },
   });
   const notes = useWatch({ control, name: 'notes' }) ?? '';
+  const typeOther = (useWatch({ control, name: 'vomitTypeOther' }) ?? '').trim();
 
   const vomitType = watch('vomitType');
 
@@ -57,7 +59,7 @@ export function VomitNew() {
 
   const mutation = usePostApiV1CatCareCatsCatIdVomitRecords({
     mutation: {
-      onSuccess: () => navigate('/', { replace: true }),
+      onSuccess: () => navigate(TIMELINE_TYPES.vomit.path, { replace: true }),
     },
   });
 
@@ -112,6 +114,7 @@ export function VomitNew() {
             />
           )}
           {errors.vomitTypeOther && <p className="text-sm text-red-600">{vomit.errors[errors.vomitTypeOther.message as VomitError]}</p>}
+          <TextLimitMessage text={typeOther} short />
         </div>
 
         <label className="flex flex-col gap-1.5">
@@ -138,7 +141,7 @@ export function VomitNew() {
 
         <button
           type="submit"
-          disabled={!catId || mutation.isPending || isTextTooLong(notes)}
+          disabled={!catId || mutation.isPending || isTextTooLong(notes) || isTextTooLong(typeOther, SHORT_TEXT_MAX_LENGTH)}
           className="min-h-[48px] rounded-full bg-gray-900 text-base font-semibold text-white disabled:opacity-50"
         >
           {mutation.isPending ? vomit.sending : common.save}

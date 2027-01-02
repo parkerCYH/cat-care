@@ -18,7 +18,8 @@ import { RetryButton } from '@/components/RetryState/RetryButton';
 import { VOMIT_TYPE_OPTIONS } from '@/lib/vomit';
 import { fromDateTimeLocalValue, toDateTimeLocalValue, dateTimeLocalSchema } from '@/lib/date';
 import { TextLimitMessage } from '@/components/TextLimitMessage';
-import { isTextTooLong } from '../../../server/shared/text-limit';
+import { isTextTooLong, SHORT_TEXT_MAX_LENGTH } from '../../../server/shared/text-limit';
+import { TIMELINE_TYPES } from '@/lib/timeline';
 
 const formSchema = z
   .object({
@@ -70,6 +71,7 @@ export function VomitEdit() {
       : undefined,
   });
   const notes = useWatch({ control, name: 'notes' }) ?? '';
+  const typeOther = (useWatch({ control, name: 'vomitTypeOther' }) ?? '').trim();
 
   const vomitType = watch('vomitType');
 
@@ -81,7 +83,7 @@ export function VomitEdit() {
             queryKey: getGetApiV1CatCareCatsCatIdVomitRecordsQueryKey(catId),
           });
         }
-        navigate('/', { replace: true });
+        navigate(TIMELINE_TYPES.vomit.path, { replace: true });
       },
     },
   });
@@ -155,6 +157,7 @@ export function VomitEdit() {
           />
         )}
         {errors.vomitTypeOther && <p className="text-sm text-red-600">{vomit.errors[errors.vomitTypeOther.message as VomitError]}</p>}
+        <TextLimitMessage text={typeOther} short />
       </div>
 
       <div className="flex flex-col gap-1">
@@ -199,7 +202,7 @@ export function VomitEdit() {
         </Link>
         <button
           type="submit"
-          disabled={patchMutation.isPending || isTextTooLong(notes)}
+          disabled={patchMutation.isPending || isTextTooLong(notes) || isTextTooLong(typeOther, SHORT_TEXT_MAX_LENGTH)}
           className="flex-1 rounded-full bg-gray-900 px-4 py-3 text-sm font-medium text-white disabled:opacity-50"
         >
           {patchMutation.isPending ? common.saving : common.save}

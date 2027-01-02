@@ -12,7 +12,7 @@ import { addDays, toDateParam, toTaipeiDateParam } from '@/lib/date';
 const QUICK_ACTIONS = [
   { to: '/bowel/new', icon: '💩', key: 'bowel' },
   { to: '/weight/new', icon: '⚖️', key: 'weight' },
-  { to: '/feeding/new', icon: '🍽️', key: 'feeding' },
+  { to: '/feeding/new', icon: '🐟', key: 'feeding' },
 ] as const;
 
 export function Home() {

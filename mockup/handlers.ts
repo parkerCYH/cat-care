@@ -17,6 +17,9 @@ export const handlers = [
   http.get(`${BASE}/cats/:catId/timeline`, ({ request }) =>
     respond(async () => HttpResponse.json(await readTimeline(request.url, { empty: scenario === 'empty' }))),
   ),
+  http.get(`${BASE}/cats/:catId/feeding-records`, () =>
+    respond(async () => HttpResponse.json(scenario === 'empty' ? [] : feedings)),
+  ),
   http.get(`${BASE}/feeding-records/:id`, ({ params }) =>
     respond(async () => HttpResponse.json(feedings.find((record) => record.id === params.id))),
   ),

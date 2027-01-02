@@ -106,7 +106,7 @@ export function BloodworkDetail() {
           });
           queryClient.invalidateQueries({ queryKey: getGetApiV1CatCareCatsCatIdVisitRecordsQueryKey(catId) });
         }
-        navigate('/history?type=bloodwork', { replace: true });
+        navigate('/health-checks', { replace: true });
       },
     },
   });

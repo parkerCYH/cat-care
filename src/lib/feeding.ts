@@ -1,54 +1,68 @@
 import { getLanguage } from '@/i18n/language';
 
-export const FOODS = ['dry', 'wet', 'treat', 'other'] as const;
-export const AMOUNTS = ['all', 'half', 'little', 'none'] as const;
+export const FOODS = ['dry', 'can', 'pouch', 'treat', 'other'] as const;
 
-export interface FeedingRecord {
+export interface FeedingAmount {
+  food: (typeof FOODS)[number];
+  grams: number | null;
+  portions: number | null;
+}
+
+export interface FeedingRecord extends FeedingAmount {
   id: string;
   recordedAt: string;
-  food: (typeof FOODS)[number];
   foodOther: string | null;
-  amount: (typeof AMOUNTS)[number];
-  grams: number | null;
   notes: string | null;
 }
 
-export interface TimelineFeedingItem {
+export interface TimelineFeedingItem extends FeedingAmount {
   id: string;
   occurredAt: string;
   type: 'feeding';
-  food: FeedingRecord['food'];
   foodOther: string | null;
-  amount: FeedingRecord['amount'];
 }
 
 const TEXTS = {
   zh: {
     newTitle: '新增餵食',
     detailTitle: '餵食紀錄',
-    food: '吃什麼',
+    food: '給什麼',
     foodOther: '是什麼',
-    amount: '吃了多少',
-    grams: '公克數(選填)',
-    more: '公克數、備註(選填)',
-    required: '請選吃什麼和吃了多少',
-    foods: { dry: '乾糧', wet: '濕食', treat: '零食', other: '其他' },
-    amounts: { all: '吃完', half: '一半', little: '一點', none: '沒吃' },
+    amount: '給了多少',
+    grams: '給了多少(公克)',
+    portions: '給了多少(份)',
+    portionHint: '一份是一罐或一包',
+    less: '減半份',
+    more: '加半份',
+    requiredFood: '請選給什麼',
+    requiredGrams: '請填公克數',
+    requiredOther: '請寫是什麼',
+    foods: { dry: '乾糧', can: '罐頭', pouch: '副食餐包', treat: '零食', other: '其他' },
+    portionCount: (count: number) => `${count} 份`,
   },
   en: {
     newTitle: 'New feeding',
     detailTitle: 'Feeding record',
     food: 'Food',
     foodOther: 'What was it',
-    amount: 'How much was eaten',
-    grams: 'Grams (optional)',
-    more: 'Grams and notes (optional)',
-    required: 'Choose the food and how much was eaten',
-    foods: { dry: 'Dry food', wet: 'Wet food', treat: 'Treat', other: 'Other' },
-    amounts: { all: 'All', half: 'Half', little: 'A little', none: 'None' },
+    amount: 'Amount given',
+    grams: 'Amount given (grams)',
+    portions: 'Amount given (servings)',
+    portionHint: 'One serving is one can or one pouch',
+    less: 'Half a serving less',
+    more: 'Half a serving more',
+    requiredFood: 'Choose the food',
+    requiredGrams: 'Enter the grams',
+    requiredOther: 'Enter what it was',
+    foods: { dry: 'Dry food', can: 'Canned food', pouch: 'Food pouch', treat: 'Treat', other: 'Other' },
+    portionCount: (count: number) => `${count} ${count > 1 ? 'servings' : 'serving'}`,
   },
 };
 
 export function feedingTexts() {
   return TEXTS[getLanguage() === 'en' ? 'en' : 'zh'];
+}
+
+export function formatFeedingAmount({ food, grams, portions }: FeedingAmount) {
+  return food === 'dry' ? `${grams} g` : feedingTexts().portionCount(portions ?? 1);
 }

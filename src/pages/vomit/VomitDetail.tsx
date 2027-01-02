@@ -13,6 +13,7 @@ import { useCurrentCat } from '@/hooks/useCurrentCat';
 import { useCurrentUserId } from '@/lib/currentUser';
 import { formatVomitType } from '@/lib/vomit';
 import { formatDateTime } from '@/lib/date';
+import { TIMELINE_TYPES } from '@/lib/timeline';
 
 export function VomitDetail() {
   const { id } = useParams<{ id: string }>();
@@ -37,7 +38,7 @@ export function VomitDetail() {
             queryKey: getGetApiV1CatCareCatsCatIdVomitRecordsQueryKey(catId),
           });
         }
-        navigate('/history?type=vomit', { replace: true });
+        navigate(TIMELINE_TYPES.vomit.path, { replace: true });
       },
     },
   });

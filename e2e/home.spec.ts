@@ -57,7 +57,7 @@ test.describe('首頁', () => {
 
     await openBuiltApp(page, '/');
     const day = (volume: number) => [
-      /驗血紀錄/,
+      /健康檢查 · 驗血/,
       /kg/,
       new RegExp(`${volume} ml`),
       /毛球/,

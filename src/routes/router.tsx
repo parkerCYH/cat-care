@@ -17,6 +17,7 @@ import { Login } from '@/pages/Login';
 import { Privacy } from '@/pages/Privacy';
 import { AuthCallback } from '@/pages/AuthCallback';
 import { History } from '@/pages/History';
+import { RecordTypePage } from '@/pages/RecordTypePage';
 import { NotFound } from '@/pages/NotFound';
 import { VisitSummary } from '@/pages/summary/VisitSummary';
 import { BowelDetail } from '@/pages/bowel/BowelDetail';
@@ -31,7 +32,7 @@ import { VomitEdit } from '@/pages/vomit/VomitEdit';
 import { BloodworkDetail } from '@/pages/bloodwork/BloodworkDetail';
 import { BloodworkEdit } from '@/pages/bloodwork/BloodworkEdit';
 import { BloodworkPhoto } from '@/pages/bloodwork/BloodworkPhoto';
-import { BloodworkTable } from '@/pages/bloodwork/BloodworkTable';
+import { HealthChecks } from '@/pages/health/HealthChecks';
 import { BloodworkHealthAdvice } from '@/pages/bloodwork/BloodworkHealthAdvice';
 import { ChatList } from '@/pages/chat/ChatList';
 import { ChatConversation } from '@/pages/chat/ChatConversation';
@@ -41,6 +42,7 @@ import { CatNew } from '@/pages/cats/CatNew';
 import { CatEdit } from '@/pages/cats/CatEdit';
 import { InvitePlayer } from '@/pages/cats/InvitePlayer';
 import { TransferChipPlayer } from '@/pages/cats/TransferChipPlayer';
+import { TIMELINE_TYPES } from '@/lib/timeline';
 
 /**
  * Route shell for phase 0. Phase-1 feature agents (issues #6-#9) add their own routes
@@ -108,6 +110,14 @@ const routes: RouteObject[] = [
       {
         path: '/weight/new',
         element: <WeightNew />,
+      },
+      {
+        path: TIMELINE_TYPES.vomit.path,
+        element: <RecordTypePage key="vomit" type="vomit" />,
+      },
+      {
+        path: TIMELINE_TYPES.fluid.path,
+        element: <RecordTypePage key="fluid" type="fluid" />,
       },
       {
         path: '/vomit/new',
@@ -190,10 +200,13 @@ const routes: RouteObject[] = [
         path: '/bloodwork/:id/edit',
         element: <BloodworkEdit />,
       },
-      // 票 23 — 驗血歷史列表(多選)與取得健康建議的觸發＋結果頁
+      {
+        path: '/health-checks',
+        element: <HealthChecks />,
+      },
       {
         path: '/bloodwork/table',
-        element: <BloodworkTable />,
+        element: <Navigate to="/health-checks" replace />,
       },
       {
         path: '/bloodwork/health-advice',

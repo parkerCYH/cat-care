@@ -9,11 +9,7 @@ const rows = (page: Page) => page.locator('main section li a');
 const tag = () => randomUUID().slice(0, 8);
 const actions = [
   '排便',
-  '嘔吐',
-  '點滴',
   '體重',
-  '驗血拍照',
-  '驗血手動',
 ] as const;
 
 function taipeiDate(daysAgo: number): string {
@@ -51,7 +47,7 @@ test.describe('首頁驗收', () => {
       ['嘔吐', 'vomit', await post(session, cat.id, 'vomit-records', { recordedAt: at(1, '10:04:00'), vomitType: 'bile' })],
       ['點滴', 'fluid-injection', await post(session, cat.id, 'fluid-injections', { injectedAt: at(1, '10:03:00'), site: 'right', fluidType: 'normalSaline', volumeMl: 90 })],
       ['體重', 'weight', await post(session, cat.id, 'weight-records', { measuredAt: at(1, '10:02:00'), weightGrams: 5120, method: 'catScale' })],
-      ['驗血', 'bloodwork', await post(session, cat.id, 'bloodwork-records', { recordedAt: at(1, '10:01:00'), crea: 1.5 })],
+      ['健康檢查', 'bloodwork', await post(session, cat.id, 'bloodwork-records', { recordedAt: at(1, '10:01:00'), crea: 1.5 })],
     ] as const;
 
     await page.goto('/');
@@ -87,6 +83,11 @@ test.describe('首頁驗收', () => {
       await page.getByRole('button', { name: '儲存' }).click();
       await response;
     };
+    const addFromMenu = async (label: string, newTitle: string) => {
+      await page.getByRole('button', { name: '開啟選單' }).click();
+      await page.getByRole('link', { name: label, exact: true }).click();
+      await page.getByRole('link', { name: newTitle }).click();
+    };
     const check = async (count: number, label: string) => {
       await expect(page).toHaveURL(/\/$/);
       await expect(rows(page)).toHaveCount(count);
@@ -97,16 +98,20 @@ test.describe('首頁驗收', () => {
     await save('bowel-movements');
     await check(1, '排便');
 
-    await page.getByRole('link', { name: '嘔吐', exact: true }).click();
+    await addFromMenu('嘔吐', '記一筆嘔吐');
     await page.getByLabel('型態').selectOption('hairball');
     await save('vomit-records');
+    await expect(page).toHaveURL(/\/vomit$/);
+    await goHome(page);
     await check(2, '嘔吐');
 
-    await page.getByRole('link', { name: '點滴', exact: true }).click();
+    await addFromMenu('點滴', '記一筆點滴');
     await page.getByRole('button', { name: '左側' }).click();
     await page.getByRole('spinbutton').fill('111');
     await page.locator('select[name="fluidType"]').selectOption('normalSaline');
     await save('fluid-injections');
+    await expect(page).toHaveURL(/\/fluid-injection$/);
+    await goHome(page);
     await check(3, '點滴');
 
     await page.getByRole('link', { name: '體重', exact: true }).click();
@@ -114,11 +119,13 @@ test.describe('首頁驗收', () => {
     await save('weight-records');
     await check(4, '體重');
 
-    await page.getByRole('link', { name: '驗血手動', exact: true }).click();
+    await page.getByRole('button', { name: '開啟選單' }).click();
+    await page.getByRole('link', { name: '健康檢查', exact: true }).click();
+    await page.getByRole('link', { name: '手動填寫' }).click();
     await save('bloodwork-records');
     await expect(page).toHaveURL(/\/bloodwork\/(?!new)[^/]+$/);
     await goHome(page);
-    await check(5, '驗血');
+    await check(5, '健康檢查');
 
     expect(await page.evaluate(() => 'sameDocument' in window)).toBe(true);
   });
@@ -141,14 +148,14 @@ test.describe('首頁驗收', () => {
     await expect(rows(page)).toContainText(['4.56kg']);
   });
 
-  test('390px 寬、長文字紀錄下沒有橫向捲動,按鈕排成 2 排各 3 顆', async ({
+  test('390px 寬、長文字紀錄下沒有橫向捲動,按鈕排成 1 排 2 顆', async ({
     signedInPage: page,
     session,
   }) => {
     const cat = await createCat(session, `很長的貓名${'喵'.repeat(20)}${tag()}`);
     const long = '很長的自訂內容'.repeat(6);
     await page.goto('/');
-    await expect(page.getByRole('link', { name: '嘔吐', exact: true })).toBeVisible();
+    await expect(page.getByRole('link', { name: '排便', exact: true })).toBeVisible();
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth),
     ).toBeLessThanOrEqual(0);
@@ -161,11 +168,8 @@ test.describe('首頁驗收', () => {
       boxes.push((await page.getByRole('link', { name, exact: true }).boundingBox())!);
     }
     const tops = boxes.map((box) => Math.round(box.y));
-    expect(new Set(tops).size).toBe(2);
-    expect(new Set(tops.slice(0, 3)).size).toBe(1);
-    expect(new Set(tops.slice(3)).size).toBe(1);
-    expect(tops[3]).toBeGreaterThan(tops[0]);
-    expect(new Set(boxes.map((box) => Math.round(box.x))).size).toBe(3);
+    expect(new Set(tops).size).toBe(1);
+    expect(new Set(boxes.map((box) => Math.round(box.x))).size).toBe(2);
     for (const box of boxes) {
       expect(box.height).toBeGreaterThanOrEqual(48);
       expect(box.x + box.width).toBeLessThanOrEqual(390);

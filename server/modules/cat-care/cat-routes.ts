@@ -9,7 +9,7 @@ import {
   catNotFoundResponse,
 } from "./route-shared.js";
 import * as service from "./service.js";
-import { TEXT_MAX_LENGTH } from "../../shared/text-limit.js";
+import { SHORT_TEXT_MAX_LENGTH, TEXT_MAX_LENGTH } from "../../shared/text-limit.js";
 
 const catSchema = z.object({
   id: z.string().uuid(),
@@ -33,7 +33,7 @@ const nonFutureDateSchema = z.string().date().refine(
 );
 
 const updateCatBodySchema = z.object({
-  name: z.string().min(1).optional(),
+  name: z.string().min(1).max(SHORT_TEXT_MAX_LENGTH).optional(),
   birthdate: nonFutureDateSchema.nullable().optional(),
   notes: z.string().max(TEXT_MAX_LENGTH).nullable().optional(),
 });
@@ -50,7 +50,7 @@ const createCatRoute = createRoute({
       content: {
         "application/json": {
           schema: z.object({
-            name: z.string().min(1),
+            name: z.string().min(1).max(SHORT_TEXT_MAX_LENGTH),
             birthdate: nonFutureDateSchema.optional(),
             notes: z.string().max(TEXT_MAX_LENGTH).optional(),
           }),

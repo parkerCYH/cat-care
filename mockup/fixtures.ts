@@ -38,9 +38,9 @@ export async function readDemo(requestUrl: string, { empty = false } = {}) {
 const at = (hoursAgo: number) => new Date(Date.now() - hoursAgo * 3600000).toISOString();
 
 export const feedings: FeedingRecord[] = [
-  { id: 'feeding-1', recordedAt: at(0.2), food: 'wet', foodOther: null, amount: 'all', grams: 80, notes: '換了新口味' },
-  { id: 'feeding-2', recordedAt: at(5), food: 'dry', foodOther: null, amount: 'half', grams: null, notes: null },
-  { id: 'feeding-3', recordedAt: at(24), food: 'other', foodOther: '水煮雞胸肉', amount: 'little', grams: 20, notes: null },
+  { id: 'feeding-1', recordedAt: at(0.2), food: 'can', foodOther: null, grams: null, portions: 1, notes: '換了新口味' },
+  { id: 'feeding-2', recordedAt: at(5), food: 'dry', foodOther: null, grams: 10, portions: null, notes: null },
+  { id: 'feeding-3', recordedAt: at(24), food: 'other', foodOther: '水煮雞胸肉', grams: null, portions: 0.5, notes: null },
 ];
 
 export async function readTimeline(requestUrl: string, options: { empty: boolean }) {
@@ -55,7 +55,7 @@ export async function readTimeline(requestUrl: string, options: { empty: boolean
           const day = toTaipeiDateParam(record.recordedAt);
           return day >= from && day <= to;
         })
-        .map(({ id, recordedAt, food, foodOther, amount }) => ({ id, occurredAt: recordedAt, type: 'feeding', food, foodOther, amount }));
+        .map(({ id, recordedAt, food, foodOther, grams, portions }) => ({ id, occurredAt: recordedAt, type: 'feeding', food, foodOther, grams, portions }));
   const items = [...data.items, ...added].sort((a, b) => b.occurredAt.localeCompare(a.occurredAt));
   return { ...data, items };
 }

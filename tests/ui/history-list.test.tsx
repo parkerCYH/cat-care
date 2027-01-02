@@ -135,7 +135,7 @@ test("6 種篩選只留對應類型,驗血才有請 AI 給建議", async () => {
         expect(texts()).toEqual([expect.stringContaining(text)]);
         expect(adviceLink() !== null).toBe(type === "bloodwork");
     }
-    expect(adviceLink()!.getAttribute("href")).toBe("/bloodwork/table");
+    expect(adviceLink()!.getAttribute("href")).toBe("/health-checks");
 
     await actor.click(chip(history.all));
     expect(rows()).toHaveLength(5);
@@ -145,7 +145,7 @@ test("6 種篩選只留對應類型,驗血才有請 AI 給建議", async () => {
     server.use(http.get(`${catPath}/bloodwork-records`, () => HttpResponse.json([])));
     server.use(http.get(`${catPath}/health-advice`, () => HttpResponse.json([])));
     await actor.click(adviceLink()!);
-    await waitFor(() => expect(pathname()).toBe("/bloodwork/table"));
+    await waitFor(() => expect(pathname()).toBe("/health-checks"));
 });
 
 test.each([
@@ -166,6 +166,17 @@ test("沒有紀錄顯示空白狀態", async () => {
     await open();
 
     expect(await screen.findByText(history.empty)).toBeTruthy();
+});
+
+test("沒有任何紀錄時,選了類型一樣顯示空白狀態", async () => {
+    const { actor } = await open();
+    await screen.findByText(history.empty);
+
+    await actor.click(screen.getByRole("button", { name: timeline.vomit }));
+
+    await waitFor(() => expect(router.state.location.search).toContain("type=vomit"));
+    expect(await screen.findByText(history.empty)).toBeTruthy();
+    expect(screen.queryByText(history.noEarlier)).toBeNull();
 });
 
 test("載入失敗顯示錯誤,重試後恢復", async () => {

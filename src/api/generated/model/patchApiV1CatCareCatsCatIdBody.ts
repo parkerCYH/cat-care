@@ -6,7 +6,10 @@
  */
 
 export type PatchApiV1CatCareCatsCatIdBody = {
-  /** @minLength 1 */
+  /**
+   * @minLength 1
+   * @maxLength 100
+   */
   name?: string;
   /** @nullable */
   birthdate?: string | null;

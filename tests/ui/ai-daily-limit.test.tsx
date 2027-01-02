@@ -72,13 +72,13 @@ describe("到上限", () => {
         ["AI 失敗", 502, messages.zh.blood.adviceFailed, true],
     ])("健康建議%s時有標題和關閉,按關閉回上一頁", async (_, status, text, retryable) => {
         server.use(http.post(`${catPath}/bloodwork-records/health-advice`, () => HttpResponse.json({}, { status })));
-        await act(() => router.navigate("/bloodwork/table"));
+        await act(() => router.navigate("/health-checks"));
         const { actor, pathname } = await openPage("/bloodwork/health-advice", { bloodworkRecordIds: ["r1"] });
         await screen.findByText(text);
         expect(screen.getByRole("heading", { name: messages.zh.blood.advice })).toBeTruthy();
         expect(screen.queryByRole("button", { name: messages.zh.retry.clickToRetry }) !== null).toBe(retryable);
         await actor.click(screen.getByRole("button", { name: messages.zh.blood.close }));
-        await waitFor(() => expect(pathname()).toBe("/bloodwork/table"));
+        await waitFor(() => expect(pathname()).toBe("/health-checks"));
     });
 
     test("切成英文時說明是英文", async () => {

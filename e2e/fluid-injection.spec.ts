@@ -13,7 +13,7 @@ test.describe('登入後:點滴', () => {
     await page.locator('select').selectOption('normalSaline');
     await page.getByLabel('備註').fill(`新增備註-${tag}`);
     await page.getByRole('button', { name: '儲存' }).click();
-    await expect(page).toHaveURL(/\/$/);
+    await expect(page).toHaveURL(/\/fluid-injection$/);
 
     await page.goto('/history?type=fluid');
     await expect(page.getByText('137 ml')).toBeVisible();
@@ -38,9 +38,10 @@ test.describe('登入後:點滴', () => {
     await expect(page.locator('#volumeMl')).toHaveValue('88');
     await page.locator('#volumeMl').fill('91');
     await page.getByRole('button', { name: '儲存' }).click();
-    await expect(page).toHaveURL(new RegExp(`/fluid-injection/${record.id}$`));
+    await expect(page).toHaveURL(/\/fluid-injection$/);
     await expect(page.getByText('91 ml')).toBeVisible();
     await expect(page.getByText(`腹側-${tag}`)).toBeVisible();
+    await page.goto(`/fluid-injection/${record.id}`);
     await expect(page.getByText(`特殊液-${tag}`)).toBeVisible();
   });
 });

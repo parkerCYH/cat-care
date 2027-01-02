@@ -10,7 +10,8 @@ import { useConfirmBackNavigation } from '@/hooks/useConfirmBackNavigation';
 import { FLUID_TYPE_OPTIONS, SITE_OPTIONS } from '@/lib/fluidInjection';
 import { dateTimeLocalSchema } from '@/lib/date';
 import { TextLimitMessage } from '@/components/TextLimitMessage';
-import { isTextTooLong } from '../../server/shared/text-limit';
+import { isTextTooLong, SHORT_TEXT_MAX_LENGTH } from '../../server/shared/text-limit';
+import { TIMELINE_TYPES } from '@/lib/timeline';
 
 // 票 01 的驗證規則（site/fluidType 選 other 時對應自由文字欄位必填）在前端先擋一次，避免使用者送出後
 // 才從 400 得知漏填；後端仍是最終防線。
@@ -68,6 +69,8 @@ export function FluidInjectionNew() {
     },
   });
   const notes = useWatch({ control, name: 'notes' }) ?? '';
+  const otherFluid = (useWatch({ control, name: 'fluidTypeOther' }) ?? '').trim();
+  const otherSite = (useWatch({ control, name: 'siteOther' }) ?? '').trim();
 
   const site = watch('site');
   const fluidType = watch('fluidType');
@@ -76,7 +79,7 @@ export function FluidInjectionNew() {
 
   const mutation = usePostApiV1CatCareCatsCatIdFluidInjections({
     mutation: {
-      onSuccess: () => navigate('/', { replace: true }),
+      onSuccess: () => navigate(TIMELINE_TYPES.fluid.path, { replace: true }),
     },
   });
 
@@ -147,6 +150,7 @@ export function FluidInjectionNew() {
           {errors.siteOther && (
             <p className="text-sm text-red-600">{m.fluid.errors[errors.siteOther.message as FluidError]}</p>
           )}
+          <TextLimitMessage text={otherSite} short />
         </div>
 
         <label className="flex flex-col gap-1.5">
@@ -200,6 +204,7 @@ export function FluidInjectionNew() {
           {errors.fluidTypeOther && (
             <p className="text-sm text-red-600">{m.fluid.errors[errors.fluidTypeOther.message as FluidError]}</p>
           )}
+          <TextLimitMessage text={otherFluid} short />
         </div>
 
         <label className="flex flex-col gap-1.5">
@@ -216,7 +221,7 @@ export function FluidInjectionNew() {
 
         <button
           type="submit"
-          disabled={!catId || mutation.isPending || isTextTooLong(notes)}
+          disabled={!catId || mutation.isPending || isTextTooLong(notes) || isTextTooLong(otherSite, SHORT_TEXT_MAX_LENGTH) || isTextTooLong(otherFluid, SHORT_TEXT_MAX_LENGTH)}
           className="min-h-[48px] rounded-full bg-gray-900 text-base font-semibold text-white disabled:opacity-50"
         >
           {mutation.isPending ? m.fluid.sending : m.common.save}

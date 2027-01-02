@@ -10,13 +10,14 @@ import * as zod from 'zod';
 /**
  * @summary Create a cat (caller Player becomes its first member)
  */
+export const postApiV1CatCareCatsBodyNameMax = 100;
 
 export const postApiV1CatCareCatsBodyNotesMax = 2000;
 
 
 
 export const postApiV1CatCareCatsBody = zod.object({
-  "name": zod.string().min(1),
+  "name": zod.string().min(1).max(postApiV1CatCareCatsBodyNameMax),
   "birthdate": zod.string().date().optional(),
   "notes": zod.string().max(postApiV1CatCareCatsBodyNotesMax).optional()
 })
@@ -59,13 +60,14 @@ export const patchApiV1CatCareCatsCatIdParams = zod.object({
   "catId": zod.string().uuid()
 })
 
+export const patchApiV1CatCareCatsCatIdBodyNameMax = 100;
 
 export const patchApiV1CatCareCatsCatIdBodyNotesMax = 2000;
 
 
 
 export const patchApiV1CatCareCatsCatIdBody = zod.object({
-  "name": zod.string().min(1).optional(),
+  "name": zod.string().min(1).max(patchApiV1CatCareCatsCatIdBodyNameMax).optional(),
   "birthdate": zod.string().date().nullish(),
   "notes": zod.string().max(patchApiV1CatCareCatsCatIdBodyNotesMax).nullish()
 })
@@ -321,9 +323,11 @@ export const postApiV1CatCareCatsCatIdFluidInjectionsParams = zod.object({
   "catId": zod.string().uuid()
 })
 
+export const postApiV1CatCareCatsCatIdFluidInjectionsBodySiteOtherMax = 100;
 
 export const postApiV1CatCareCatsCatIdFluidInjectionsBodyVolumeMlMin = 0;
 
+export const postApiV1CatCareCatsCatIdFluidInjectionsBodyFluidTypeOtherMax = 100;
 
 export const postApiV1CatCareCatsCatIdFluidInjectionsBodyNotesMax = 2000;
 
@@ -332,10 +336,10 @@ export const postApiV1CatCareCatsCatIdFluidInjectionsBodyNotesMax = 2000;
 export const postApiV1CatCareCatsCatIdFluidInjectionsBody = zod.object({
   "injectedAt": zod.string().datetime({}).optional(),
   "site": zod.enum(['left', 'right', 'nape', 'other']),
-  "siteOther": zod.string().min(1).optional(),
+  "siteOther": zod.string().min(1).max(postApiV1CatCareCatsCatIdFluidInjectionsBodySiteOtherMax).optional(),
   "volumeMl": zod.number().min(postApiV1CatCareCatsCatIdFluidInjectionsBodyVolumeMlMin),
   "fluidType": zod.enum(['normalSaline', 'lactatedRingers', 'other']),
-  "fluidTypeOther": zod.string().min(1).optional(),
+  "fluidTypeOther": zod.string().min(1).max(postApiV1CatCareCatsCatIdFluidInjectionsBodyFluidTypeOtherMax).optional(),
   "notes": zod.string().max(postApiV1CatCareCatsCatIdFluidInjectionsBodyNotesMax).optional()
 })
 
@@ -374,9 +378,11 @@ export const patchApiV1CatCareCatsCatIdFluidInjectionsIdParams = zod.object({
   "id": zod.string().uuid()
 })
 
+export const patchApiV1CatCareCatsCatIdFluidInjectionsIdBodySiteOtherMax = 100;
 
 export const patchApiV1CatCareCatsCatIdFluidInjectionsIdBodyVolumeMlMin = 0;
 
+export const patchApiV1CatCareCatsCatIdFluidInjectionsIdBodyFluidTypeOtherMax = 100;
 
 export const patchApiV1CatCareCatsCatIdFluidInjectionsIdBodyNotesMax = 2000;
 
@@ -385,10 +391,10 @@ export const patchApiV1CatCareCatsCatIdFluidInjectionsIdBodyNotesMax = 2000;
 export const patchApiV1CatCareCatsCatIdFluidInjectionsIdBody = zod.object({
   "injectedAt": zod.string().datetime({}).optional(),
   "site": zod.enum(['left', 'right', 'nape', 'other']).optional(),
-  "siteOther": zod.string().min(1).optional(),
+  "siteOther": zod.string().min(1).max(patchApiV1CatCareCatsCatIdFluidInjectionsIdBodySiteOtherMax).optional(),
   "volumeMl": zod.number().min(patchApiV1CatCareCatsCatIdFluidInjectionsIdBodyVolumeMlMin).optional(),
   "fluidType": zod.enum(['normalSaline', 'lactatedRingers', 'other']).optional(),
-  "fluidTypeOther": zod.string().min(1).optional(),
+  "fluidTypeOther": zod.string().min(1).max(patchApiV1CatCareCatsCatIdFluidInjectionsIdBodyFluidTypeOtherMax).optional(),
   "notes": zod.string().max(patchApiV1CatCareCatsCatIdFluidInjectionsIdBodyNotesMax).nullish()
 })
 
@@ -421,6 +427,7 @@ export const postApiV1CatCareCatsCatIdVomitRecordsParams = zod.object({
   "catId": zod.string().uuid()
 })
 
+export const postApiV1CatCareCatsCatIdVomitRecordsBodyVomitTypeOtherMax = 100;
 
 export const postApiV1CatCareCatsCatIdVomitRecordsBodyNotesMax = 2000;
 
@@ -429,7 +436,7 @@ export const postApiV1CatCareCatsCatIdVomitRecordsBodyNotesMax = 2000;
 export const postApiV1CatCareCatsCatIdVomitRecordsBody = zod.object({
   "recordedAt": zod.string().datetime({}).optional(),
   "vomitType": zod.enum(['hairball', 'food', 'liquid', 'bile', 'bloody', 'other']),
-  "vomitTypeOther": zod.string().min(1).optional(),
+  "vomitTypeOther": zod.string().min(1).max(postApiV1CatCareCatsCatIdVomitRecordsBodyVomitTypeOtherMax).optional(),
   "notes": zod.string().max(postApiV1CatCareCatsCatIdVomitRecordsBodyNotesMax).optional()
 })
 
@@ -465,6 +472,7 @@ export const patchApiV1CatCareCatsCatIdVomitRecordsIdParams = zod.object({
   "id": zod.string().uuid()
 })
 
+export const patchApiV1CatCareCatsCatIdVomitRecordsIdBodyVomitTypeOtherMax = 100;
 
 export const patchApiV1CatCareCatsCatIdVomitRecordsIdBodyNotesMax = 2000;
 
@@ -473,7 +481,7 @@ export const patchApiV1CatCareCatsCatIdVomitRecordsIdBodyNotesMax = 2000;
 export const patchApiV1CatCareCatsCatIdVomitRecordsIdBody = zod.object({
   "recordedAt": zod.string().datetime({}).optional(),
   "vomitType": zod.enum(['hairball', 'food', 'liquid', 'bile', 'bloody', 'other']).optional(),
-  "vomitTypeOther": zod.string().min(1).optional(),
+  "vomitTypeOther": zod.string().min(1).max(patchApiV1CatCareCatsCatIdVomitRecordsIdBodyVomitTypeOtherMax).optional(),
   "notes": zod.string().max(patchApiV1CatCareCatsCatIdVomitRecordsIdBodyNotesMax).optional()
 })
 
