@@ -86,4 +86,5 @@ test("點滴編輯清空備註:送出清空,詳情頁不再顯示舊內容", asy
     await act(() => router.navigate(`/fluid-injection/${record.id}`));
     expect(screen.getAllByText(/88/).length).toBeGreaterThan(0);
     expect(screen.queryByText(record.notes)).toBeNull();
+    expect(screen.queryByText(messages.zh.common.notes)).toBeNull();
 });
