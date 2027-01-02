@@ -127,11 +127,11 @@ const en: typeof zh = {
     pickPhoto: "Choose or take a photo of the report",
     recognizing: "AI is reading the report…",
     recognizingHint:
-      "You can leave this page and check the bloodwork records later. If no draft appears, recognition failed; upload again or enter it manually",
+      "You can leave this page and check Health checks later. If no draft appears, recognition failed; upload again or enter it manually",
     recognizeFailed: "Could not read the report. Please enter it manually",
     goManual: "Enter manually",
     noneSelected: "No bloodwork records selected",
-    backToSelect: "Choose from bloodwork history",
+    backToSelect: "Back to Health checks to select",
     analyzing: "AI is analysing the results…",
     adviceFailed: "Could not get advice. Please try again",
     close: "Close",
