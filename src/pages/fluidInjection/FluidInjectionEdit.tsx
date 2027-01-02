@@ -17,7 +17,7 @@ import { RetryButton } from '@/components/RetryState/RetryButton';
 import { FLUID_TYPE_OPTIONS, SITE_OPTIONS } from '@/lib/fluidInjection';
 import { fromDateTimeLocalValue, toDateTimeLocalValue, dateTimeLocalSchema } from '@/lib/date';
 import { TextLimitMessage } from '@/components/TextLimitMessage';
-import { isTextTooLong } from '../../../server/shared/text-limit';
+import { isTextTooLong, SHORT_TEXT_MAX_LENGTH } from '../../../server/shared/text-limit';
 
 const formSchema = z
   .object({
@@ -88,6 +88,8 @@ export function FluidInjectionEdit() {
       : undefined,
   });
   const notes = useWatch({ control, name: 'notes' }) ?? '';
+  const otherFluid = (useWatch({ control, name: 'fluidTypeOther' }) ?? '').trim();
+  const otherSite = (useWatch({ control, name: 'siteOther' }) ?? '').trim();
 
   const site = watch('site');
   const fluidType = watch('fluidType');
@@ -194,6 +196,7 @@ export function FluidInjectionEdit() {
         {errors.siteOther && (
           <p className="text-sm text-red-600">{m.fluid.errors[errors.siteOther.message as FluidError]}</p>
         )}
+        <TextLimitMessage text={otherSite} short />
       </div>
 
       <div className="flex flex-col gap-1">
@@ -249,6 +252,7 @@ export function FluidInjectionEdit() {
         {errors.fluidTypeOther && (
           <p className="text-sm text-red-600">{m.fluid.errors[errors.fluidTypeOther.message as FluidError]}</p>
         )}
+        <TextLimitMessage text={otherFluid} short />
       </div>
 
       <div className="flex flex-col gap-1">
@@ -280,7 +284,7 @@ export function FluidInjectionEdit() {
         </Link>
         <button
           type="submit"
-          disabled={patchMutation.isPending || isTextTooLong(notes)}
+          disabled={patchMutation.isPending || isTextTooLong(notes) || isTextTooLong(otherSite, SHORT_TEXT_MAX_LENGTH) || isTextTooLong(otherFluid, SHORT_TEXT_MAX_LENGTH)}
           className="flex-1 rounded-full bg-gray-900 px-4 py-3 text-sm font-medium text-white disabled:opacity-50"
         >
           {patchMutation.isPending ? m.common.saving : m.common.save}

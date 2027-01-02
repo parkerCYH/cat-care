@@ -14,7 +14,7 @@ import type { CatFormError } from '@/i18n/messages/cats';
 import { LoginRequiredDialog } from '@/components/LoginRequiredDialog';
 import { useLoginRequired } from '@/lib/useLoginRequired';
 import { TextLimitMessage } from '@/components/TextLimitMessage';
-import { isTextTooLong } from '../../../server/shared/text-limit';
+import { isTextTooLong, SHORT_TEXT_MAX_LENGTH } from '../../../server/shared/text-limit';
 
 const formSchema = z.object({
   name: z.string().min(1, 'nameRequired' satisfies CatFormError),
@@ -59,6 +59,7 @@ export function CatEdit() {
       : undefined,
   });
   const notes = useWatch({ control, name: 'notes' }) ?? '';
+  const name = useWatch({ control, name: 'name' }) ?? '';
 
   const patchMutation = usePatchApiV1CatCareCatsCatId({
     mutation: {
@@ -115,6 +116,7 @@ export function CatEdit() {
           {errors.name && (
             <p className="mt-1 text-sm text-red-600">{m.cats.errors[errors.name.message as CatFormError]}</p>
           )}
+          <TextLimitMessage text={name} short />
         </div>
 
         <div>
@@ -165,7 +167,7 @@ export function CatEdit() {
 
         <button
           type="submit"
-          disabled={patchMutation.isPending || isTextTooLong(notes)}
+          disabled={patchMutation.isPending || isTextTooLong(notes) || isTextTooLong(name, SHORT_TEXT_MAX_LENGTH)}
           className="mt-2 rounded-full bg-gray-900 px-4 py-3 text-sm font-medium text-white disabled:opacity-50"
         >
           {patchMutation.isPending ? m.cats.saving : m.cats.save}

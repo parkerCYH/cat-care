@@ -109,3 +109,51 @@ describe("貓咪資料備註字數上限", () => {
     expect(((await patched.json()) as { notes: string }).notes).toBe(overLimit);
   });
 });
+
+const shortAt = "貓".repeat(100);
+const shortOver = "貓".repeat(101);
+const vomitBody = { vomitType: "other", vomitTypeOther: "x" };
+const fluidBody = { site: "other", siteOther: "x", volumeMl: 10, fluidType: "other", fluidTypeOther: "x" };
+const shortFields = [
+  { field: "vomitTypeOther", path: "vomit-records", body: vomitBody, longen: (id: string) => repo.updateVomitRecord(id, { vomitTypeOther: shortOver }), other: { notes: "改" } },
+  { field: "siteOther", path: "fluid-injections", body: fluidBody, longen: (id: string) => repo.updateFluidInjection(id, { siteOther: shortOver }), other: { volumeMl: 20 } },
+  { field: "fluidTypeOther", path: "fluid-injections", body: fluidBody, longen: (id: string) => repo.updateFluidInjection(id, { fluidTypeOther: shortOver }), other: { volumeMl: 20 } },
+];
+
+describe.each(shortFields)("$field 字數上限", ({ field, path, body, longen, other }) => {
+  it("新增與編輯 100 字可存、101 字回 400;已超過的讀得到全文,只改別欄可存", async () => {
+    const { cookie, catId } = await setup();
+    const base = `/${catId}/${path}`;
+
+    expect((await send(cookie, "POST", base, { ...body, [field]: shortOver })).status).toBe(400);
+    const created = await send(cookie, "POST", base, { ...body, [field]: shortAt });
+    expect(created.status).toBe(201);
+    const { id } = (await created.json()) as { id: string };
+
+    expect((await send(cookie, "PATCH", `${base}/${id}`, { [field]: shortOver })).status).toBe(400);
+    expect((await send(cookie, "PATCH", `${base}/${id}`, { [field]: shortAt })).status).toBe(200);
+
+    await longen(id);
+    const listed = (await (await send(cookie, "GET", base)).json()) as Record<string, string>[];
+    expect(listed[0]![field]).toBe(shortOver);
+    const patched = await send(cookie, "PATCH", `${base}/${id}`, other);
+    expect(patched.status).toBe(200);
+    expect(((await patched.json()) as Record<string, string>)[field]).toBe(shortOver);
+  });
+});
+
+describe("貓咪名字字數上限", () => {
+  it("新增與編輯 100 字可存、101 字回 400;已超過的讀得到全文,只改別欄可存", async () => {
+    const { cookie, catId } = await setup();
+
+    expect((await send(cookie, "POST", "", { name: shortOver })).status).toBe(400);
+    expect((await send(cookie, "POST", "", { name: shortAt })).status).toBe(201);
+    expect((await send(cookie, "PATCH", `/${catId}`, { name: shortOver })).status).toBe(400);
+    expect((await send(cookie, "PATCH", `/${catId}`, { name: shortAt })).status).toBe(200);
+
+    await repo.updateCat(catId, { name: shortOver });
+    const patched = await send(cookie, "PATCH", `/${catId}`, { notes: "改" });
+    expect(patched.status).toBe(200);
+    expect(((await patched.json()) as { name: string }).name).toBe(shortOver);
+  });
+});

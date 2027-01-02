@@ -12,7 +12,7 @@ import {
   recordNotFoundResponse,
 } from "./route-shared.js";
 import * as service from "./service.js";
-import { TEXT_MAX_LENGTH } from "../../shared/text-limit.js";
+import { SHORT_TEXT_MAX_LENGTH, TEXT_MAX_LENGTH } from "../../shared/text-limit.js";
 
 const fluidTypeSchema = z.enum(["normalSaline", "lactatedRingers", "other"]);
 
@@ -34,10 +34,10 @@ const createFluidInjectionBodySchema = z
   .object({
     injectedAt: recordTimeSchema.optional(),
     site: fluidSiteSchema,
-    siteOther: z.string().min(1).optional(),
+    siteOther: z.string().min(1).max(SHORT_TEXT_MAX_LENGTH).optional(),
     volumeMl: z.number().int().positive(),
     fluidType: fluidTypeSchema,
-    fluidTypeOther: z.string().min(1).optional(),
+    fluidTypeOther: z.string().min(1).max(SHORT_TEXT_MAX_LENGTH).optional(),
     notes: z.string().max(TEXT_MAX_LENGTH).optional(),
   })
   .refine((body) => body.site === "other" || body.siteOther === undefined, {
@@ -60,10 +60,10 @@ const createFluidInjectionBodySchema = z
 const updateFluidInjectionBodySchema = z.object({
   injectedAt: recordTimeSchema.optional(),
   site: fluidSiteSchema.optional(),
-  siteOther: z.string().min(1).optional(),
+  siteOther: z.string().min(1).max(SHORT_TEXT_MAX_LENGTH).optional(),
   volumeMl: z.number().int().positive().optional(),
   fluidType: fluidTypeSchema.optional(),
-  fluidTypeOther: z.string().min(1).optional(),
+  fluidTypeOther: z.string().min(1).max(SHORT_TEXT_MAX_LENGTH).optional(),
   notes: z.string().max(TEXT_MAX_LENGTH).nullable().optional(),
 });
 

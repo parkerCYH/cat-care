@@ -9,7 +9,10 @@ import type { PostApiV1CatCareCatsCatIdVomitRecordsBodyVomitType } from './postA
 export type PostApiV1CatCareCatsCatIdVomitRecordsBody = {
   recordedAt?: string;
   vomitType: PostApiV1CatCareCatsCatIdVomitRecordsBodyVomitType;
-  /** @minLength 1 */
+  /**
+   * @minLength 1
+   * @maxLength 100
+   */
   vomitTypeOther?: string;
   /** @maxLength 2000 */
   notes?: string;
