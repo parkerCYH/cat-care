@@ -181,7 +181,7 @@ test.describe('登入後:血檢', () => {
     expect(aborted).toBe(true);
   });
 
-  test('查作業時草稿已被刪掉,導到驗血歷史', async ({ signedInPage: page, session }) => {
+  test('查作業時草稿已被刪掉,導到健康檢查', async ({ signedInPage: page, session }) => {
     const tag = randomUUID().slice(0, 8);
     const cat = await createCat(session, `血檢草稿已刪-${tag}`);
     let deleted = false;
@@ -201,7 +201,7 @@ test.describe('登入後:血檢', () => {
     });
 
     await startUpload(page);
-    await expect(page).toHaveURL(/\/bloodwork\/table$/);
+    await expect(page).toHaveURL(/\/health-checks$/);
     expect(deleted).toBe(true);
   });
 });

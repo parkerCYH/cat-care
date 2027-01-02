@@ -27,7 +27,7 @@ test.each([
     ["歷史清單", "/history", history.loadFailed],
     ["歷史月曆", "/history?view=calendar", history.loadFailed],
     ["歷史線圖", "/history?view=chart", history.loadFailed],
-    ["驗血紀錄", "/bloodwork/table", blood.loadFailed],
+    ["驗血紀錄", "/health-checks", blood.loadFailed],
     ["排便詳情", "/bowel/bowel-1", bowel.loadFailed],
     ["排便編輯", "/bowel/bowel-1/edit", bowel.loadFailed],
     ["找不到對話", "/chat/cat-1/missing", chat.notFound],

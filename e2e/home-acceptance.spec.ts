@@ -12,8 +12,6 @@ const actions = [
   '嘔吐',
   '點滴',
   '體重',
-  '驗血拍照',
-  '驗血手動',
 ] as const;
 
 function taipeiDate(daysAgo: number): string {
@@ -51,7 +49,7 @@ test.describe('首頁驗收', () => {
       ['嘔吐', 'vomit', await post(session, cat.id, 'vomit-records', { recordedAt: at(1, '10:04:00'), vomitType: 'bile' })],
       ['點滴', 'fluid-injection', await post(session, cat.id, 'fluid-injections', { injectedAt: at(1, '10:03:00'), site: 'right', fluidType: 'normalSaline', volumeMl: 90 })],
       ['體重', 'weight', await post(session, cat.id, 'weight-records', { measuredAt: at(1, '10:02:00'), weightGrams: 5120, method: 'catScale' })],
-      ['驗血', 'bloodwork', await post(session, cat.id, 'bloodwork-records', { recordedAt: at(1, '10:01:00'), crea: 1.5 })],
+      ['健康檢查', 'bloodwork', await post(session, cat.id, 'bloodwork-records', { recordedAt: at(1, '10:01:00'), crea: 1.5 })],
     ] as const;
 
     await page.goto('/');
@@ -114,11 +112,13 @@ test.describe('首頁驗收', () => {
     await save('weight-records');
     await check(4, '體重');
 
-    await page.getByRole('link', { name: '驗血手動', exact: true }).click();
+    await page.getByRole('button', { name: '開啟選單' }).click();
+    await page.getByRole('link', { name: '健康檢查', exact: true }).click();
+    await page.getByRole('link', { name: '手動填寫' }).click();
     await save('bloodwork-records');
     await expect(page).toHaveURL(/\/bloodwork\/(?!new)[^/]+$/);
     await goHome(page);
-    await check(5, '驗血');
+    await check(5, '健康檢查');
 
     expect(await page.evaluate(() => 'sameDocument' in window)).toBe(true);
   });

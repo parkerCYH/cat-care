@@ -175,10 +175,10 @@ test.describe('歷史頁看法驗收:觸控裝置', () => {
     await seed(session);
     for (const view of ['list', 'chart', 'calendar']) {
       await open(page, `/history?view=${view}&type=bloodwork`);
-      await expect(page.getByRole('link', { name: /驗血紀錄/ })).toBeVisible();
+      await expect(page.getByRole('link', { name: /健康檢查 · 驗血/ })).toBeVisible();
       expect(await overflow(page)).toBeLessThanOrEqual(0);
       await button(page, '全部').click();
-      await expect(page.getByRole('link', { name: /驗血紀錄/ })).toBeVisible();
+      await expect(page.getByRole('link', { name: /健康檢查 · 驗血/ })).toBeVisible();
       expect(await overflow(page)).toBeLessThanOrEqual(0);
       await page.screenshot({ path: test.info().outputPath(`${view}.png`), fullPage: true });
     }

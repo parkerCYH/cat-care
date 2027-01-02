@@ -348,3 +348,11 @@ test("訪客版首頁看得到排便、體重、嘔吐三行,切換英文後文�
     expect(english).toContain(" kg (");
     expect(english).not.toMatch(/[\u4e00-\u9fff]/);
 });
+
+test("訪客版看得到健康檢查頁", async () => {
+    await open("/health-checks");
+    expect(await screen.findByRole("heading", { name: "健康檢查" })).toBeTruthy();
+    expect(await find('main a[href^="/demo/bloodwork/demo-"]')).toBeTruthy();
+    expect(screen.getByRole("link", { name: messages.zh.blood.addByPhoto })).toBeTruthy();
+    expect(screen.getByRole("link", { name: messages.zh.blood.addByHand })).toBeTruthy();
+});

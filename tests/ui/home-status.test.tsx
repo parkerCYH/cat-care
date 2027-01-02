@@ -58,11 +58,10 @@ async function expectRestOfHomeUsable() {
         [timeline.vomit, "/vomit/new"],
         [timeline.fluid, "/fluid-injection/new"],
         [timeline.weight, "/weight/new"],
-        [home.photo, "/bloodwork/photo"],
-        [home.manual, "/bloodwork/new"],
     ]) {
         expect(screen.getByRole("link", { name }).getAttribute("href")).toBe(path);
     }
+    expect(document.querySelector('main a[href^="/bloodwork"]')).toBeNull();
     expect(document.querySelector('main a[href^="/visit"]')).not.toBeNull();
     expect(screen.getByRole("link", { name: home.allHistory }).getAttribute("href")).toBe("/history");
 }

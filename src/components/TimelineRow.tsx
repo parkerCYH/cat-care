@@ -21,7 +21,7 @@ function summarize(item: TimelineItem, m: ReturnType<typeof useMessages>): strin
     case 'weight':
       return [formatKg(item.weightGrams), item.method && m.weight.methodShort[item.method]].filter(Boolean).join(' · ');
     case 'bloodwork':
-      return item.status === 'draft' ? m.blood.photoResult : m.blood.record;
+      return m.blood.record;
   }
 }
 

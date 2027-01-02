@@ -15,7 +15,7 @@ const records = [1, 2, 3, 4, 5, 6].map((day) => ({
 
 async function selectFive() {
     server.use(http.get(`${catPath}/bloodwork-records`, () => HttpResponse.json(records)));
-    const { actor } = await openPage("/bloodwork/table");
+    const { actor } = await openPage("/health-checks");
     const boxes = await screen.findAllByRole<HTMLInputElement>("checkbox");
     for (const box of boxes.slice(0, 5)) await actor.click(box);
     return { actor, boxes };

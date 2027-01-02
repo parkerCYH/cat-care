@@ -109,7 +109,7 @@ function HistoryViews({ catId }: { catId: string }) {
             type="button"
             aria-pressed={filter === option}
             onClick={() => updateParams({ type: option })}
-            className={`min-h-9 flex-1 whitespace-nowrap rounded-full border text-[13px] ${
+            className={`min-h-9 grow whitespace-nowrap rounded-full border px-3 text-[13px] ${
               filter === option
                 ? 'border-gray-900 bg-gray-900 text-white'
                 : 'border-gray-200 text-gray-700'
@@ -122,7 +122,7 @@ function HistoryViews({ catId }: { catId: string }) {
 
       {filter === 'bloodwork' && (
         <Link
-          to="/bloodwork/table"
+          to="/health-checks"
           className="rounded-xl border border-gray-900 py-3 text-center text-sm font-semibold text-gray-900"
         >
           {m.history.askAi}

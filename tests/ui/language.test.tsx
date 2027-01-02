@@ -62,7 +62,7 @@ test("沒選輸液種類就送出,中英文都看得到錯誤訊息", async () =
 test("驗血列表的今天分組標題跟著語言切換", async () => {
     const today = { id: "blood-1", recordedAt: new Date().toISOString(), status: "confirmed", recordedBy: player.id };
     server.use(http.get(`${catPath}/bloodwork-records`, () => HttpResponse.json([today])));
-    const { actor } = await openPage("/bloodwork/table");
+    const { actor } = await openPage("/health-checks");
     expect(await screen.findByText(zh.common.today)).toBeTruthy();
 
     await toEnglish(actor);

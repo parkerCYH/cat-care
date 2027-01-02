@@ -135,7 +135,7 @@ test("6 種篩選只留對應類型,驗血才有請 AI 給建議", async () => {
         expect(texts()).toEqual([expect.stringContaining(text)]);
         expect(adviceLink() !== null).toBe(type === "bloodwork");
     }
-    expect(adviceLink()!.getAttribute("href")).toBe("/bloodwork/table");
+    expect(adviceLink()!.getAttribute("href")).toBe("/health-checks");
 
     await actor.click(chip(history.all));
     expect(rows()).toHaveLength(5);
@@ -145,7 +145,7 @@ test("6 種篩選只留對應類型,驗血才有請 AI 給建議", async () => {
     server.use(http.get(`${catPath}/bloodwork-records`, () => HttpResponse.json([])));
     server.use(http.get(`${catPath}/health-advice`, () => HttpResponse.json([])));
     await actor.click(adviceLink()!);
-    await waitFor(() => expect(pathname()).toBe("/bloodwork/table"));
+    await waitFor(() => expect(pathname()).toBe("/health-checks"));
 });
 
 test.each([

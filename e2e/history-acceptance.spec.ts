@@ -78,7 +78,7 @@ test.describe('歷史紀錄驗收', () => {
       ['嘔吐', '🤮', `/vomit/${seeded.vomit.id}`, '黃色膽汁'],
       ['點滴', '💉', `/fluid-injection/${seeded.fluid.id}`, '90 ml'],
       ['體重', '⚖️', `/weight/${seeded.weight.id}`, '5.12kg'],
-      ['驗血', '🩸', `/bloodwork/${seeded.bloodwork.id}`, '已確認'],
+      ['健康檢查', '🩸', `/bloodwork/${seeded.bloodwork.id}`, '已確認'],
     ];
     for (const [label, icon, path, detail] of cases) {
       await page.getByRole('button', { name: label, exact: true }).click();
@@ -136,14 +136,16 @@ test.describe('歷史紀錄驗收', () => {
     await response;
     await check(4, '體重');
 
-    await page.getByRole('link', { name: '驗血手動', exact: true }).click();
+    await page.getByRole('button', { name: '開啟選單' }).click();
+    await page.getByRole('link', { name: '健康檢查', exact: true }).click();
+    await page.getByRole('link', { name: '手動填寫' }).click();
     response = created(page, 'bloodwork-records');
     await page.getByRole('button', { name: '儲存' }).click();
     await response;
     await expect(page).toHaveURL(/\/bloodwork\/(?!new)[^/]+$/);
     await openHistoryFromMenu(page);
     await expect(rows(page)).toHaveCount(5);
-    await expect(rows(page).getByRole('img', { name: '驗血' })).toHaveCount(1);
+    await expect(rows(page).getByRole('img', { name: '健康檢查' })).toHaveCount(1);
   });
 
   test('嘔吐、點滴、體重修改與刪除後,歷史頁跟著變', async ({ signedInPage: page, session }) => {
@@ -207,7 +209,7 @@ test.describe('歷史紀錄驗收', () => {
 
     await page.goto('/history');
     await expect(rows(page)).toHaveCount(6);
-    for (const label of ['全部', '排便', '嘔吐', '點滴', '體重', '驗血']) {
+    for (const label of ['全部', '排便', '嘔吐', '點滴', '體重', '健康檢查']) {
       const chip = page.getByRole('button', { name: label, exact: true });
       await chip.click();
       await expect(chip).toHaveAttribute('aria-pressed', 'true');
