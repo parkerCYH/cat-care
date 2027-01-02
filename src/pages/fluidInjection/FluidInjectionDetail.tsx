@@ -13,6 +13,7 @@ import { useCurrentCat } from '@/hooks/useCurrentCat';
 import { useCurrentUserId } from '@/lib/currentUser';
 import { formatFluidType, formatSite, formatVolume } from '@/lib/fluidInjection';
 import { formatDateTime } from '@/lib/date';
+import { TIMELINE_TYPES } from '@/lib/timeline';
 
 /**
  * `/fluid-injection/:id` — 沒有單筆 GET 端點(比照 weight/bowel),從列表查詢的快取結果中找出對應紀錄。
@@ -41,7 +42,7 @@ export function FluidInjectionDetail() {
             queryKey: getGetApiV1CatCareCatsCatIdFluidInjectionsQueryKey(catId),
           });
         }
-        navigate('/fluid-injection', { replace: true });
+        navigate(TIMELINE_TYPES.fluid.path, { replace: true });
       },
     },
   });

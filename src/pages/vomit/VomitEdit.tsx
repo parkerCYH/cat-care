@@ -19,6 +19,7 @@ import { VOMIT_TYPE_OPTIONS } from '@/lib/vomit';
 import { fromDateTimeLocalValue, toDateTimeLocalValue, dateTimeLocalSchema } from '@/lib/date';
 import { TextLimitMessage } from '@/components/TextLimitMessage';
 import { isTextTooLong, SHORT_TEXT_MAX_LENGTH } from '../../../server/shared/text-limit';
+import { TIMELINE_TYPES } from '@/lib/timeline';
 
 const formSchema = z
   .object({
@@ -82,7 +83,7 @@ export function VomitEdit() {
             queryKey: getGetApiV1CatCareCatsCatIdVomitRecordsQueryKey(catId),
           });
         }
-        navigate('/vomit', { replace: true });
+        navigate(TIMELINE_TYPES.vomit.path, { replace: true });
       },
     },
   });

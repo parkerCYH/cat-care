@@ -40,6 +40,7 @@ import { CatNew } from '@/pages/cats/CatNew';
 import { CatEdit } from '@/pages/cats/CatEdit';
 import { InvitePlayer } from '@/pages/cats/InvitePlayer';
 import { TransferChipPlayer } from '@/pages/cats/TransferChipPlayer';
+import { TIMELINE_TYPES } from '@/lib/timeline';
 
 /**
  * Route shell for phase 0. Phase-1 feature agents (issues #6-#9) add their own routes
@@ -101,11 +102,11 @@ const routes: RouteObject[] = [
         element: <WeightNew />,
       },
       {
-        path: '/vomit',
+        path: TIMELINE_TYPES.vomit.path,
         element: <RecordTypePage key="vomit" type="vomit" />,
       },
       {
-        path: '/fluid-injection',
+        path: TIMELINE_TYPES.fluid.path,
         element: <RecordTypePage key="fluid" type="fluid" />,
       },
       {

@@ -11,6 +11,7 @@ import { FLUID_TYPE_OPTIONS, SITE_OPTIONS } from '@/lib/fluidInjection';
 import { dateTimeLocalSchema } from '@/lib/date';
 import { TextLimitMessage } from '@/components/TextLimitMessage';
 import { isTextTooLong, SHORT_TEXT_MAX_LENGTH } from '../../server/shared/text-limit';
+import { TIMELINE_TYPES } from '@/lib/timeline';
 
 // 票 01 的驗證規則（site/fluidType 選 other 時對應自由文字欄位必填）在前端先擋一次，避免使用者送出後
 // 才從 400 得知漏填；後端仍是最終防線。
@@ -78,7 +79,7 @@ export function FluidInjectionNew() {
 
   const mutation = usePostApiV1CatCareCatsCatIdFluidInjections({
     mutation: {
-      onSuccess: () => navigate('/fluid-injection', { replace: true }),
+      onSuccess: () => navigate(TIMELINE_TYPES.fluid.path, { replace: true }),
     },
   });
 

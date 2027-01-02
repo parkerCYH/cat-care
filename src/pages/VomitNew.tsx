@@ -13,6 +13,7 @@ import { VOMIT_TYPE_OPTIONS } from '@/lib/vomit';
 import { toDateTimeLocalValue, fromDateTimeLocalValue, dateTimeLocalSchema } from '@/lib/date';
 import { TextLimitMessage } from '@/components/TextLimitMessage';
 import { isTextTooLong, SHORT_TEXT_MAX_LENGTH } from '../../server/shared/text-limit';
+import { TIMELINE_TYPES } from '@/lib/timeline';
 
 const formSchema = z
   .object({
@@ -58,7 +59,7 @@ export function VomitNew() {
 
   const mutation = usePostApiV1CatCareCatsCatIdVomitRecords({
     mutation: {
-      onSuccess: () => navigate('/vomit', { replace: true }),
+      onSuccess: () => navigate(TIMELINE_TYPES.vomit.path, { replace: true }),
     },
   });
 

@@ -18,6 +18,7 @@ import { FLUID_TYPE_OPTIONS, SITE_OPTIONS } from '@/lib/fluidInjection';
 import { fromDateTimeLocalValue, toDateTimeLocalValue, dateTimeLocalSchema } from '@/lib/date';
 import { TextLimitMessage } from '@/components/TextLimitMessage';
 import { isTextTooLong, SHORT_TEXT_MAX_LENGTH } from '../../../server/shared/text-limit';
+import { TIMELINE_TYPES } from '@/lib/timeline';
 
 const formSchema = z
   .object({
@@ -103,7 +104,7 @@ export function FluidInjectionEdit() {
             queryKey: getGetApiV1CatCareCatsCatIdFluidInjectionsQueryKey(catId),
           });
         }
-        navigate('/fluid-injection', { replace: true });
+        navigate(TIMELINE_TYPES.fluid.path, { replace: true });
       },
     },
   });
