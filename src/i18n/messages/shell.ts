@@ -2,6 +2,7 @@ const zh = {
   nav: {
     home: "首頁",
     history: "歷史紀錄",
+    healthChecks: "健康檢查",
     chat: "聊天",
     cats: "貓咪管理",
   },
@@ -61,6 +62,7 @@ const en: typeof zh = {
   nav: {
     home: "Home",
     history: "History",
+    healthChecks: "Health checks",
     chat: "Chat",
     cats: "Cats",
   },

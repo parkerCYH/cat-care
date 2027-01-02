@@ -18,6 +18,24 @@ function demoApi() {
 }
 
 const demo = demoApi();
+const DAY_MS = 24 * 60 * 60 * 1000;
+demo.store.setState(({ records }) => ({
+  records: [
+    ...records,
+    ...records
+      .filter((record) => record.type === 'bloodwork')
+      .slice(0, 1)
+      .flatMap((record) =>
+        [0, 40, 75, 120, 160, 200].map((daysBefore) => ({
+          ...record,
+          id: `mockup-bloodwork-${daysBefore}`,
+          status: daysBefore === 0 ? ('draft' as const) : record.status,
+          recordedAt: new Date(Date.now() - daysBefore * DAY_MS).toISOString(),
+        })),
+      ),
+  ],
+}));
+
 const withoutRecords = demoApi();
 withoutRecords.store.setState({ records: [] });
 

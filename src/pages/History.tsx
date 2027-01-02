@@ -122,7 +122,7 @@ function HistoryViews({ catId }: { catId: string }) {
 
       {filter === 'bloodwork' && (
         <Link
-          to="/bloodwork/table"
+          to="/health-checks"
           className="rounded-xl border border-gray-900 py-3 text-center text-sm font-semibold text-gray-900"
         >
           {m.history.askAi}

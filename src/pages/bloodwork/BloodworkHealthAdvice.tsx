@@ -30,7 +30,7 @@ export function BloodworkHealthAdvice() {
     return (
       <div className="flex flex-col items-center gap-3 px-6 py-16 text-center">
         <p className="text-sm text-gray-500">{m.blood.noneSelected}</p>
-        <Link to="/bloodwork/table" className="text-sm font-medium text-gray-900 underline">
+        <Link to="/health-checks" className="text-sm font-medium text-gray-900 underline">
           {m.blood.backToSelect}
         </Link>
       </div>

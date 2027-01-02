@@ -14,8 +14,6 @@ const QUICK_ACTIONS = [
   { to: '/vomit/new', icon: '🤮', key: 'vomit' },
   { to: '/fluid-injection/new', icon: '💉', key: 'fluid' },
   { to: '/weight/new', icon: '⚖️', key: 'weight' },
-  { to: '/bloodwork/photo', icon: '📷', key: 'photo' },
-  { to: '/bloodwork/new', icon: '✍️', key: 'manual' },
 ] as const;
 
 export function Home() {
@@ -57,7 +55,7 @@ function HomeContent({ catId }: { catId: string }) {
   const m = useMessages();
   return (
     <div className="flex flex-col gap-4 px-4 py-4">
-      <div className="grid grid-cols-3 gap-2">
+      <div className="grid grid-cols-2 gap-2">
         {QUICK_ACTIONS.map((action) => (
           <Link
             key={action.to}
@@ -65,7 +63,7 @@ function HomeContent({ catId }: { catId: string }) {
             className="flex min-h-14 items-center justify-center gap-1 rounded-xl border border-gray-900 px-2 text-center text-sm font-semibold text-gray-900"
           >
             <span aria-hidden="true">{action.icon}</span>
-            {action.key === 'photo' || action.key === 'manual' ? m.home[action.key] : m.timeline[action.key]}
+            {m.timeline[action.key]}
           </Link>
         ))}
       </div>

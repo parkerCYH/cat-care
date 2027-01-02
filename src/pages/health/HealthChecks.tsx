@@ -2,19 +2,13 @@ import { useMessages } from '@/i18n/language';
 import { useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useGetApiV1CatCareCatsCatIdBloodworkRecords } from '@/api/generated/cat-care/cat-care';
-import { EmptyState } from '@/components/EmptyState';
 import { RetryButton } from '@/components/RetryState/RetryButton';
 import { useCurrentCat } from '@/hooks/useCurrentCat';
 import { formatGroupLabel, formatTime } from '@/lib/date';
 import { ADVICE_RECORD_MAX } from '../../../server/shared/advice-limit';
+import { variant } from '../../../mockup/settings';
 
-/**
- * `/bloodwork/table` — 票 23：驗血歷史列表，先前只能在剛建立紀錄後導向單筆詳情頁
- * （`/bloodwork/:id`），沒有回頭瀏覽全部紀錄的入口。比照 `FluidInjectionTable` 的簡單列表模式，
- * 額外加上 checkbox 多選——票 23 要求「取得建議」要能一次選多筆驗血紀錄做趨勢分析（票 22 的
- * 多對多資料模型），這裡是唯一能做多選的地方，單筆觸發則在 `BloodworkDetail`。
- */
-export function BloodworkTable() {
+export function HealthChecks() {
   const m = useMessages();
   const navigate = useNavigate();
   const { catId, isLoading: isCatLoading, isError: isCatError, refetch: refetchCat } = useCurrentCat();
@@ -27,6 +21,8 @@ export function BloodworkTable() {
     query: { enabled: !!catId },
   });
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const [isPicking, setIsPicking] = useState(false);
+  const isListFirst = variant === 'b';
 
   const sorted = useMemo(
     () => [...(records ?? [])].sort((a, b) => new Date(b.recordedAt).getTime() - new Date(a.recordedAt).getTime()),
@@ -72,13 +68,53 @@ export function BloodworkTable() {
     return <div className="px-4 py-6 text-sm text-gray-500">{m.blood.noCat}</div>;
   }
 
-  if (sorted.length === 0) {
-    return <EmptyState icon="🩸" text={m.blood.empty} ctaLabel={m.blood.emptyCta} ctaHref="/" />;
+  const showCheckboxes = !isListFirst || isPicking;
+
+  const addLinks = (
+    <div className="grid flex-1 grid-cols-2 gap-2">
+      {[
+        { to: '/bloodwork/photo', icon: '📷', label: m.blood.addByPhoto },
+        { to: '/bloodwork/new', icon: '✍️', label: m.blood.addByHand },
+      ].map((action) => (
+        <Link
+          key={action.to}
+          to={action.to}
+          className="flex min-h-14 items-center justify-center gap-1 rounded-xl border border-gray-900 bg-white px-2 text-center text-sm font-semibold text-gray-900"
+        >
+          <span aria-hidden="true">{action.icon}</span>
+          {action.label}
+        </Link>
+      ))}
+    </div>
+  );
+
+  function togglePicking() {
+    setIsPicking((current) => !current);
+    setSelectedIds([]);
   }
 
   return (
-    <div className="flex flex-col gap-4 px-4 py-4 pb-24">
-      <h1 className="text-base font-semibold text-gray-900">{m.blood.historyTitle}</h1>
+    <div className="flex flex-col gap-4 px-4 py-4 pb-28">
+      <div className="flex min-h-9 items-center justify-between gap-3">
+        <h1 className="text-base font-semibold text-gray-900">{m.nav.healthChecks}</h1>
+        {isListFirst && sorted.length > 0 && (
+          <button
+            type="button"
+            onClick={togglePicking}
+            className="min-h-9 rounded-full border border-gray-900 px-4 text-sm font-semibold text-gray-900"
+          >
+            {isPicking ? m.blood.cancel : m.blood.pickForAdvice}
+          </button>
+        )}
+      </div>
+
+      {!isListFirst && <div className="flex">{addLinks}</div>}
+
+      {sorted.length === 0 ? (
+        <p className="py-10 text-center text-sm text-gray-400">{m.blood.empty}</p>
+      ) : (
+        !isListFirst && <p className="text-xs text-gray-500">{m.blood.adviceHint(ADVICE_RECORD_MAX)}</p>
+      )}
 
       <div className="flex flex-col gap-5">
         {groups.map((group) => (
@@ -90,16 +126,19 @@ export function BloodworkTable() {
                   key={record.id}
                   className="flex items-center gap-3 rounded-xl border border-gray-100 px-4 py-3"
                 >
-                  <input
-                    type="checkbox"
-                    aria-label={m.blood.selectRecord}
-                    checked={selectedIds.includes(record.id)}
-                    disabled={isSelectionFull && !selectedIds.includes(record.id)}
-                    onChange={() => toggleSelected(record.id)}
-                    className="h-5 w-5 shrink-0 rounded border-gray-300 disabled:opacity-40"
-                  />
+                  {showCheckboxes && (
+                    <input
+                      type="checkbox"
+                      aria-label={m.blood.selectRecord}
+                      checked={selectedIds.includes(record.id)}
+                      disabled={isSelectionFull && !selectedIds.includes(record.id)}
+                      onChange={() => toggleSelected(record.id)}
+                      className="h-5 w-5 shrink-0 rounded border-gray-300 disabled:opacity-40"
+                    />
+                  )}
                   <Link to={`/bloodwork/${record.id}`} className="flex flex-1 items-center gap-3">
-                    <span className="text-sm text-gray-900">{formatTime(record.recordedAt)}</span>
+                    <span className="text-sm tabular-nums text-gray-500">{formatTime(record.recordedAt)}</span>
+                    <span className="text-sm text-gray-900">{m.blood.kind}</span>
                     {record.status === 'draft' ? (
                       <span className="rounded-full bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-700">
                         {m.blood.draft}
@@ -137,6 +176,12 @@ export function BloodworkTable() {
           >
             {m.blood.getAdvice}
           </button>
+        </div>
+      )}
+
+      {isListFirst && selectedIds.length === 0 && !isPicking && (
+        <div className="fixed inset-x-0 bottom-0 z-10 flex border-t border-gray-100 bg-white px-4 py-3">
+          {addLinks}
         </div>
       )}
     </div>

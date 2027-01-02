@@ -71,7 +71,7 @@ export function BloodworkPhoto() {
   }
 
   if (jobResult?.status === 'success') {
-    const target = jobResult.bloodworkRecordId ? `/bloodwork/${jobResult.bloodworkRecordId}` : '/bloodwork/table';
+    const target = jobResult.bloodworkRecordId ? `/bloodwork/${jobResult.bloodworkRecordId}` : '/health-checks';
     return <Navigate to={target} replace />;
   }
 
