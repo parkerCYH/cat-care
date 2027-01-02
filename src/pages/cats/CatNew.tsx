@@ -62,7 +62,7 @@ export function CatNew() {
             {...register('name')}
             className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm"
           />
-          {errors.name && <p className="mt-1 text-sm text-red-600">{m.cats.errors.nameRequired}</p>}
+          {errors.name?.type === 'too_small' && <p className="mt-1 text-sm text-red-600">{m.cats.errors.nameRequired}</p>}
           <TextLimitMessage text={name} short />
         </div>
 

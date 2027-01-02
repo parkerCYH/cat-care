@@ -128,6 +128,16 @@ describe("名字與其他說明字數上限", () => {
         await expectShortLimit(byName("name"));
     });
 
+    test("送出失敗過一次後,名字填 101 字只看得到字數說明", async () => {
+        await openPage("/cats/new");
+        await waitFor(() => expect(byName("name")()).toBeTruthy());
+        fireEvent.click(submit());
+        await waitFor(() => expect(screen.getByText(zh.cats.errors.nameRequired)).toBeTruthy());
+        fireEvent.change(byName("name")(), { target: { value: shortOver } });
+        await waitFor(() => expect(screen.queryByText(zh.cats.errors.nameRequired)).toBeNull());
+        expect(screen.getByRole("alert").textContent).toBe(zh.common.shortTextTooLong);
+    });
+
     test.each([
         ["/vomit/new", "vomitType", "vomitTypeOther"],
         ["/fluid-injection/new", "fluidType", "fluidTypeOther"],
