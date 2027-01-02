@@ -9,7 +9,7 @@ import {
 } from '@/api/generated/cat-care/cat-care';
 import { syncCats, useListedCat } from '@/lib/cats';
 import { RetryButton } from '@/components/RetryState/RetryButton';
-import { toDateParam } from '@/lib/date';
+import { todayInTaipei } from '@/lib/date';
 import type { CatFormError } from '@/i18n/messages/cats';
 import { LoginRequiredDialog } from '@/components/LoginRequiredDialog';
 import { useLoginRequired } from '@/lib/useLoginRequired';
@@ -21,7 +21,7 @@ const formSchema = z.object({
   birthdate: z
     .string()
     .optional()
-    .refine((value) => !value || value <= toDateParam(new Date()), 'birthdateFuture' satisfies CatFormError),
+    .refine((value) => !value || value <= todayInTaipei(), 'birthdateFuture' satisfies CatFormError),
   notes: z.string().optional(),
 });
 

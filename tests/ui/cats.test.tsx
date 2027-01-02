@@ -102,6 +102,41 @@ test.each(["zh", "en"] as const)("新增貓咪填台灣明天的出生日期(%s)
     await waitFor(() => expect(sent).toEqual([{ name: "Nori", birthdate: "2026-12-21", notes: "" }]));
 });
 
+test.each([
+    ["早", "Pacific/Auckland", "2026-12-20T14:00:00Z", "2026-12-20", "2026-12-21"],
+    ["晚", "America/Los_Angeles", "2026-12-20T16:00:00Z", "2026-12-21", "2026-12-22"],
+])("編輯貓咪,手機時區比台灣%s:台灣的明天顯示錯誤且不送出,台灣的今天可以送出", async (_, zone, now, today, tomorrow) => {
+    onTestFinished(() => {
+        vi.useRealTimers();
+        vi.unstubAllEnvs();
+    });
+    vi.stubEnv("TZ", zone);
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date(now));
+    const sent: unknown[] = [];
+    server.use(
+        http.patch(catPath, async ({ request }) => {
+            sent.push(await request.json());
+            return HttpResponse.json({ ...cat, birthdate: today });
+        }),
+    );
+    const { actor } = await openPage(`/cats/${cat.id}/edit`);
+
+    await waitFor(() => expect(document.querySelector<HTMLInputElement>("#name")?.value).toBe(cat.name));
+    const birthdate = screen.getByLabelText(cats.birthdateOptional);
+    await actor.type(birthdate, tomorrow);
+    await actor.click(screen.getByRole("button", { name: cats.save }));
+
+    expect(await screen.findByText(cats.errors.birthdateFuture)).toBeTruthy();
+    expect(sent).toEqual([]);
+
+    await actor.clear(birthdate);
+    await actor.type(birthdate, today);
+    await actor.click(screen.getByRole("button", { name: cats.save }));
+
+    await waitFor(() => expect(sent).toEqual([{ name: cat.name, birthdate: today, notes: null }]));
+});
+
 test("貓咪詳情的退出確認框:按退出開啟,取消後關閉並可再開", async () => {
     const { actor } = await openPage(`/cats/${cat.id}`);
 
