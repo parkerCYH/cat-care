@@ -21,6 +21,7 @@ export type FluidSite = "left" | "right" | "nape" | "other";
 export type FluidType = "normalSaline" | "lactatedRingers" | "other";
 export type VomitType = "hairball" | "food" | "liquid" | "bile" | "bloody" | "other";
 export type BloodworkStatus = "draft" | "confirmed";
+export type Food = "dry" | "can" | "pouch" | "treat" | "other";
 
 
 export const cats = catCareSchema.table("cats", {
@@ -60,6 +61,23 @@ export const bowelMovements = catCareSchema.table("bowel_movements", {
   notes: text("notes"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 }, (table) => [index("bowel_movements_cat_id_recorded_at_idx").on(table.catId, table.recordedAt)]);
+
+export const feedingRecords = catCareSchema.table("feeding_records", {
+  id: uuid("id")
+    .primaryKey()
+    .$defaultFn(() => randomUUID()),
+  catId: uuid("cat_id")
+    .notNull()
+    .references(() => cats.id, { onDelete: "cascade" }),
+  recordedBy: uuid("recorded_by").notNull(),
+  recordedAt: timestamp("recorded_at", { withTimezone: true }).notNull(),
+  food: text("food").$type<Food>().notNull(),
+  foodOther: text("food_other"),
+  grams: doublePrecision("grams"),
+  portions: doublePrecision("portions"),
+  notes: text("notes"),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+}, (table) => [index("feeding_records_cat_id_recorded_at_idx").on(table.catId, table.recordedAt)]);
 
 export const weightRecords = catCareSchema.table("weight_records", {
   id: uuid("id")

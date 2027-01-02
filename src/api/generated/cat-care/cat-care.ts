@@ -34,6 +34,9 @@ import type {
   DeleteApiV1CatCareCatsCatIdBowelMovementsId401,
   DeleteApiV1CatCareCatsCatIdBowelMovementsId403,
   DeleteApiV1CatCareCatsCatIdBowelMovementsId404,
+  DeleteApiV1CatCareCatsCatIdFeedingRecordsId401,
+  DeleteApiV1CatCareCatsCatIdFeedingRecordsId403,
+  DeleteApiV1CatCareCatsCatIdFeedingRecordsId404,
   DeleteApiV1CatCareCatsCatIdFluidInjectionsId401,
   DeleteApiV1CatCareCatsCatIdFluidInjectionsId403,
   DeleteApiV1CatCareCatsCatIdFluidInjectionsId404,
@@ -73,6 +76,10 @@ import type {
   GetApiV1CatCareCatsCatIdConversationsIdMessages200Item,
   GetApiV1CatCareCatsCatIdConversationsIdMessages401,
   GetApiV1CatCareCatsCatIdConversationsIdMessages404,
+  GetApiV1CatCareCatsCatIdFeedingRecords200Item,
+  GetApiV1CatCareCatsCatIdFeedingRecords401,
+  GetApiV1CatCareCatsCatIdFeedingRecords404,
+  GetApiV1CatCareCatsCatIdFeedingRecordsParams,
   GetApiV1CatCareCatsCatIdFluidInjections200Item,
   GetApiV1CatCareCatsCatIdFluidInjections401,
   GetApiV1CatCareCatsCatIdFluidInjections404,
@@ -94,6 +101,9 @@ import type {
   GetApiV1CatCareCatsCatIdWeightRecords401,
   GetApiV1CatCareCatsCatIdWeightRecords404,
   GetApiV1CatCareCatsCatIdWeightRecordsParams,
+  GetApiV1CatCareFeedingRecordsId200,
+  GetApiV1CatCareFeedingRecordsId401,
+  GetApiV1CatCareFeedingRecordsId404,
   PatchApiV1CatCareCatsCatId200,
   PatchApiV1CatCareCatsCatId401,
   PatchApiV1CatCareCatsCatId404,
@@ -108,6 +118,12 @@ import type {
   PatchApiV1CatCareCatsCatIdBowelMovementsId403,
   PatchApiV1CatCareCatsCatIdBowelMovementsId404,
   PatchApiV1CatCareCatsCatIdBowelMovementsIdBody,
+  PatchApiV1CatCareCatsCatIdFeedingRecordsId200,
+  PatchApiV1CatCareCatsCatIdFeedingRecordsId400,
+  PatchApiV1CatCareCatsCatIdFeedingRecordsId401,
+  PatchApiV1CatCareCatsCatIdFeedingRecordsId403,
+  PatchApiV1CatCareCatsCatIdFeedingRecordsId404,
+  PatchApiV1CatCareCatsCatIdFeedingRecordsIdBody,
   PatchApiV1CatCareCatsCatIdFluidInjectionsId200,
   PatchApiV1CatCareCatsCatIdFluidInjectionsId400,
   PatchApiV1CatCareCatsCatIdFluidInjectionsId401,
@@ -160,6 +176,11 @@ import type {
   PostApiV1CatCareCatsCatIdConversationsIdMessages429,
   PostApiV1CatCareCatsCatIdConversationsIdMessages502,
   PostApiV1CatCareCatsCatIdConversationsIdMessagesBody,
+  PostApiV1CatCareCatsCatIdFeedingRecords201,
+  PostApiV1CatCareCatsCatIdFeedingRecords400,
+  PostApiV1CatCareCatsCatIdFeedingRecords401,
+  PostApiV1CatCareCatsCatIdFeedingRecords404,
+  PostApiV1CatCareCatsCatIdFeedingRecordsBody,
   PostApiV1CatCareCatsCatIdFluidInjections201,
   PostApiV1CatCareCatsCatIdFluidInjections401,
   PostApiV1CatCareCatsCatIdFluidInjections404,
@@ -2590,6 +2611,390 @@ export const useDeleteApiV1CatCareCatsCatIdVisitRecordsId = <TError = ErrorType<
       > => {
 
       const mutationOptions = getDeleteApiV1CatCareCatsCatIdVisitRecordsIdMutationOptions(options);
+
+      return useMutation(mutationOptions, queryClient);
+    }
+    /**
+ * @summary Record a feeding for a cat
+ */
+export const postApiV1CatCareCatsCatIdFeedingRecords = (
+    catId: string,
+    postApiV1CatCareCatsCatIdFeedingRecordsBody: PostApiV1CatCareCatsCatIdFeedingRecordsBody,
+ signal?: AbortSignal
+) => {
+      
+      
+      return customInstance<PostApiV1CatCareCatsCatIdFeedingRecords201>(
+      {url: `/api/v1/cat-care/cats/${catId}/feeding-records`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: postApiV1CatCareCatsCatIdFeedingRecordsBody, signal
+    },
+      );
+    }
+  
+
+
+export const getPostApiV1CatCareCatsCatIdFeedingRecordsMutationOptions = <TError = ErrorType<PostApiV1CatCareCatsCatIdFeedingRecords400 | PostApiV1CatCareCatsCatIdFeedingRecords401 | PostApiV1CatCareCatsCatIdFeedingRecords404>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postApiV1CatCareCatsCatIdFeedingRecords>>, TError,{catId: string;data: PostApiV1CatCareCatsCatIdFeedingRecordsBody}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof postApiV1CatCareCatsCatIdFeedingRecords>>, TError,{catId: string;data: PostApiV1CatCareCatsCatIdFeedingRecordsBody}, TContext> => {
+
+const mutationKey = ['postApiV1CatCareCatsCatIdFeedingRecords'];
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+      
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof postApiV1CatCareCatsCatIdFeedingRecords>>, {catId: string;data: PostApiV1CatCareCatsCatIdFeedingRecordsBody}> = (props) => {
+          const {catId,data} = props ?? {};
+
+          return  postApiV1CatCareCatsCatIdFeedingRecords(catId,data,)
+        }
+
+        
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PostApiV1CatCareCatsCatIdFeedingRecordsMutationResult = NonNullable<Awaited<ReturnType<typeof postApiV1CatCareCatsCatIdFeedingRecords>>>
+    export type PostApiV1CatCareCatsCatIdFeedingRecordsMutationBody = PostApiV1CatCareCatsCatIdFeedingRecordsBody
+    export type PostApiV1CatCareCatsCatIdFeedingRecordsMutationError = ErrorType<PostApiV1CatCareCatsCatIdFeedingRecords400 | PostApiV1CatCareCatsCatIdFeedingRecords401 | PostApiV1CatCareCatsCatIdFeedingRecords404>
+
+    /**
+ * @summary Record a feeding for a cat
+ */
+export const usePostApiV1CatCareCatsCatIdFeedingRecords = <TError = ErrorType<PostApiV1CatCareCatsCatIdFeedingRecords400 | PostApiV1CatCareCatsCatIdFeedingRecords401 | PostApiV1CatCareCatsCatIdFeedingRecords404>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postApiV1CatCareCatsCatIdFeedingRecords>>, TError,{catId: string;data: PostApiV1CatCareCatsCatIdFeedingRecordsBody}, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof postApiV1CatCareCatsCatIdFeedingRecords>>,
+        TError,
+        {catId: string;data: PostApiV1CatCareCatsCatIdFeedingRecordsBody},
+        TContext
+      > => {
+
+      const mutationOptions = getPostApiV1CatCareCatsCatIdFeedingRecordsMutationOptions(options);
+
+      return useMutation(mutationOptions, queryClient);
+    }
+    /**
+ * @summary List feeding history for a cat (optionally filtered by ?from=&to= date range)
+ */
+export const getApiV1CatCareCatsCatIdFeedingRecords = (
+    catId: string,
+    params?: GetApiV1CatCareCatsCatIdFeedingRecordsParams,
+ signal?: AbortSignal
+) => {
+      
+      
+      return customInstance<GetApiV1CatCareCatsCatIdFeedingRecords200Item[]>(
+      {url: `/api/v1/cat-care/cats/${catId}/feeding-records`, method: 'GET',
+        params, signal
+    },
+      );
+    }
+  
+
+
+
+export const getGetApiV1CatCareCatsCatIdFeedingRecordsQueryKey = (catId?: string,
+    params?: GetApiV1CatCareCatsCatIdFeedingRecordsParams,) => {
+    return [
+    `/api/v1/cat-care/cats/${catId}/feeding-records`, ...(params ? [params]: [])
+    ] as const;
+    }
+
+    
+export const getGetApiV1CatCareCatsCatIdFeedingRecordsQueryOptions = <TData = Awaited<ReturnType<typeof getApiV1CatCareCatsCatIdFeedingRecords>>, TError = ErrorType<GetApiV1CatCareCatsCatIdFeedingRecords401 | GetApiV1CatCareCatsCatIdFeedingRecords404>>(catId: string,
+    params?: GetApiV1CatCareCatsCatIdFeedingRecordsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV1CatCareCatsCatIdFeedingRecords>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetApiV1CatCareCatsCatIdFeedingRecordsQueryKey(catId,params);
+
+  
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getApiV1CatCareCatsCatIdFeedingRecords>>> = ({ signal }) => getApiV1CatCareCatsCatIdFeedingRecords(catId,params, signal);
+
+      
+
+      
+
+   return  { queryKey, queryFn, enabled: !!(catId), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getApiV1CatCareCatsCatIdFeedingRecords>>, TError, TData> & { queryKey: DataTag<QueryKey, TData> }
+}
+
+export type GetApiV1CatCareCatsCatIdFeedingRecordsQueryResult = NonNullable<Awaited<ReturnType<typeof getApiV1CatCareCatsCatIdFeedingRecords>>>
+export type GetApiV1CatCareCatsCatIdFeedingRecordsQueryError = ErrorType<GetApiV1CatCareCatsCatIdFeedingRecords401 | GetApiV1CatCareCatsCatIdFeedingRecords404>
+
+
+export function useGetApiV1CatCareCatsCatIdFeedingRecords<TData = Awaited<ReturnType<typeof getApiV1CatCareCatsCatIdFeedingRecords>>, TError = ErrorType<GetApiV1CatCareCatsCatIdFeedingRecords401 | GetApiV1CatCareCatsCatIdFeedingRecords404>>(
+ catId: string,
+    params: undefined |  GetApiV1CatCareCatsCatIdFeedingRecordsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV1CatCareCatsCatIdFeedingRecords>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getApiV1CatCareCatsCatIdFeedingRecords>>,
+          TError,
+          Awaited<ReturnType<typeof getApiV1CatCareCatsCatIdFeedingRecords>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> }
+export function useGetApiV1CatCareCatsCatIdFeedingRecords<TData = Awaited<ReturnType<typeof getApiV1CatCareCatsCatIdFeedingRecords>>, TError = ErrorType<GetApiV1CatCareCatsCatIdFeedingRecords401 | GetApiV1CatCareCatsCatIdFeedingRecords404>>(
+ catId: string,
+    params?: GetApiV1CatCareCatsCatIdFeedingRecordsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV1CatCareCatsCatIdFeedingRecords>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getApiV1CatCareCatsCatIdFeedingRecords>>,
+          TError,
+          Awaited<ReturnType<typeof getApiV1CatCareCatsCatIdFeedingRecords>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> }
+export function useGetApiV1CatCareCatsCatIdFeedingRecords<TData = Awaited<ReturnType<typeof getApiV1CatCareCatsCatIdFeedingRecords>>, TError = ErrorType<GetApiV1CatCareCatsCatIdFeedingRecords401 | GetApiV1CatCareCatsCatIdFeedingRecords404>>(
+ catId: string,
+    params?: GetApiV1CatCareCatsCatIdFeedingRecordsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV1CatCareCatsCatIdFeedingRecords>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> }
+/**
+ * @summary List feeding history for a cat (optionally filtered by ?from=&to= date range)
+ */
+
+export function useGetApiV1CatCareCatsCatIdFeedingRecords<TData = Awaited<ReturnType<typeof getApiV1CatCareCatsCatIdFeedingRecords>>, TError = ErrorType<GetApiV1CatCareCatsCatIdFeedingRecords401 | GetApiV1CatCareCatsCatIdFeedingRecords404>>(
+ catId: string,
+    params?: GetApiV1CatCareCatsCatIdFeedingRecordsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV1CatCareCatsCatIdFeedingRecords>>, TError, TData>>, }
+ , queryClient?: QueryClient 
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> } {
+
+  const queryOptions = getGetApiV1CatCareCatsCatIdFeedingRecordsQueryOptions(catId,params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> };
+
+  query.queryKey = queryOptions.queryKey ;
+
+  return query;
+}
+
+
+
+
+/**
+ * @summary Read one feeding record
+ */
+export const getApiV1CatCareFeedingRecordsId = (
+    id: string,
+ signal?: AbortSignal
+) => {
+      
+      
+      return customInstance<GetApiV1CatCareFeedingRecordsId200>(
+      {url: `/api/v1/cat-care/feeding-records/${id}`, method: 'GET', signal
+    },
+      );
+    }
+  
+
+
+
+export const getGetApiV1CatCareFeedingRecordsIdQueryKey = (id?: string,) => {
+    return [
+    `/api/v1/cat-care/feeding-records/${id}`
+    ] as const;
+    }
+
+    
+export const getGetApiV1CatCareFeedingRecordsIdQueryOptions = <TData = Awaited<ReturnType<typeof getApiV1CatCareFeedingRecordsId>>, TError = ErrorType<GetApiV1CatCareFeedingRecordsId401 | GetApiV1CatCareFeedingRecordsId404>>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV1CatCareFeedingRecordsId>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetApiV1CatCareFeedingRecordsIdQueryKey(id);
+
+  
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getApiV1CatCareFeedingRecordsId>>> = ({ signal }) => getApiV1CatCareFeedingRecordsId(id, signal);
+
+      
+
+      
+
+   return  { queryKey, queryFn, enabled: !!(id), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getApiV1CatCareFeedingRecordsId>>, TError, TData> & { queryKey: DataTag<QueryKey, TData> }
+}
+
+export type GetApiV1CatCareFeedingRecordsIdQueryResult = NonNullable<Awaited<ReturnType<typeof getApiV1CatCareFeedingRecordsId>>>
+export type GetApiV1CatCareFeedingRecordsIdQueryError = ErrorType<GetApiV1CatCareFeedingRecordsId401 | GetApiV1CatCareFeedingRecordsId404>
+
+
+export function useGetApiV1CatCareFeedingRecordsId<TData = Awaited<ReturnType<typeof getApiV1CatCareFeedingRecordsId>>, TError = ErrorType<GetApiV1CatCareFeedingRecordsId401 | GetApiV1CatCareFeedingRecordsId404>>(
+ id: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV1CatCareFeedingRecordsId>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getApiV1CatCareFeedingRecordsId>>,
+          TError,
+          Awaited<ReturnType<typeof getApiV1CatCareFeedingRecordsId>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> }
+export function useGetApiV1CatCareFeedingRecordsId<TData = Awaited<ReturnType<typeof getApiV1CatCareFeedingRecordsId>>, TError = ErrorType<GetApiV1CatCareFeedingRecordsId401 | GetApiV1CatCareFeedingRecordsId404>>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV1CatCareFeedingRecordsId>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getApiV1CatCareFeedingRecordsId>>,
+          TError,
+          Awaited<ReturnType<typeof getApiV1CatCareFeedingRecordsId>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> }
+export function useGetApiV1CatCareFeedingRecordsId<TData = Awaited<ReturnType<typeof getApiV1CatCareFeedingRecordsId>>, TError = ErrorType<GetApiV1CatCareFeedingRecordsId401 | GetApiV1CatCareFeedingRecordsId404>>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV1CatCareFeedingRecordsId>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> }
+/**
+ * @summary Read one feeding record
+ */
+
+export function useGetApiV1CatCareFeedingRecordsId<TData = Awaited<ReturnType<typeof getApiV1CatCareFeedingRecordsId>>, TError = ErrorType<GetApiV1CatCareFeedingRecordsId401 | GetApiV1CatCareFeedingRecordsId404>>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV1CatCareFeedingRecordsId>>, TError, TData>>, }
+ , queryClient?: QueryClient 
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> } {
+
+  const queryOptions = getGetApiV1CatCareFeedingRecordsIdQueryOptions(id,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> };
+
+  query.queryKey = queryOptions.queryKey ;
+
+  return query;
+}
+
+
+
+
+/**
+ * @summary Edit a feeding record (only the recording Player may edit)
+ */
+export const patchApiV1CatCareCatsCatIdFeedingRecordsId = (
+    catId: string,
+    id: string,
+    patchApiV1CatCareCatsCatIdFeedingRecordsIdBody: PatchApiV1CatCareCatsCatIdFeedingRecordsIdBody,
+ ) => {
+      
+      
+      return customInstance<PatchApiV1CatCareCatsCatIdFeedingRecordsId200>(
+      {url: `/api/v1/cat-care/cats/${catId}/feeding-records/${id}`, method: 'PATCH',
+      headers: {'Content-Type': 'application/json', },
+      data: patchApiV1CatCareCatsCatIdFeedingRecordsIdBody
+    },
+      );
+    }
+  
+
+
+export const getPatchApiV1CatCareCatsCatIdFeedingRecordsIdMutationOptions = <TError = ErrorType<PatchApiV1CatCareCatsCatIdFeedingRecordsId400 | PatchApiV1CatCareCatsCatIdFeedingRecordsId401 | PatchApiV1CatCareCatsCatIdFeedingRecordsId403 | PatchApiV1CatCareCatsCatIdFeedingRecordsId404>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof patchApiV1CatCareCatsCatIdFeedingRecordsId>>, TError,{catId: string;id: string;data: PatchApiV1CatCareCatsCatIdFeedingRecordsIdBody}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof patchApiV1CatCareCatsCatIdFeedingRecordsId>>, TError,{catId: string;id: string;data: PatchApiV1CatCareCatsCatIdFeedingRecordsIdBody}, TContext> => {
+
+const mutationKey = ['patchApiV1CatCareCatsCatIdFeedingRecordsId'];
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+      
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof patchApiV1CatCareCatsCatIdFeedingRecordsId>>, {catId: string;id: string;data: PatchApiV1CatCareCatsCatIdFeedingRecordsIdBody}> = (props) => {
+          const {catId,id,data} = props ?? {};
+
+          return  patchApiV1CatCareCatsCatIdFeedingRecordsId(catId,id,data,)
+        }
+
+        
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PatchApiV1CatCareCatsCatIdFeedingRecordsIdMutationResult = NonNullable<Awaited<ReturnType<typeof patchApiV1CatCareCatsCatIdFeedingRecordsId>>>
+    export type PatchApiV1CatCareCatsCatIdFeedingRecordsIdMutationBody = PatchApiV1CatCareCatsCatIdFeedingRecordsIdBody
+    export type PatchApiV1CatCareCatsCatIdFeedingRecordsIdMutationError = ErrorType<PatchApiV1CatCareCatsCatIdFeedingRecordsId400 | PatchApiV1CatCareCatsCatIdFeedingRecordsId401 | PatchApiV1CatCareCatsCatIdFeedingRecordsId403 | PatchApiV1CatCareCatsCatIdFeedingRecordsId404>
+
+    /**
+ * @summary Edit a feeding record (only the recording Player may edit)
+ */
+export const usePatchApiV1CatCareCatsCatIdFeedingRecordsId = <TError = ErrorType<PatchApiV1CatCareCatsCatIdFeedingRecordsId400 | PatchApiV1CatCareCatsCatIdFeedingRecordsId401 | PatchApiV1CatCareCatsCatIdFeedingRecordsId403 | PatchApiV1CatCareCatsCatIdFeedingRecordsId404>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof patchApiV1CatCareCatsCatIdFeedingRecordsId>>, TError,{catId: string;id: string;data: PatchApiV1CatCareCatsCatIdFeedingRecordsIdBody}, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof patchApiV1CatCareCatsCatIdFeedingRecordsId>>,
+        TError,
+        {catId: string;id: string;data: PatchApiV1CatCareCatsCatIdFeedingRecordsIdBody},
+        TContext
+      > => {
+
+      const mutationOptions = getPatchApiV1CatCareCatsCatIdFeedingRecordsIdMutationOptions(options);
+
+      return useMutation(mutationOptions, queryClient);
+    }
+    /**
+ * @summary Hard-delete a feeding record (only the recording Player may delete)
+ */
+export const deleteApiV1CatCareCatsCatIdFeedingRecordsId = (
+    catId: string,
+    id: string,
+ ) => {
+      
+      
+      return customInstance<void>(
+      {url: `/api/v1/cat-care/cats/${catId}/feeding-records/${id}`, method: 'DELETE'
+    },
+      );
+    }
+  
+
+
+export const getDeleteApiV1CatCareCatsCatIdFeedingRecordsIdMutationOptions = <TError = ErrorType<DeleteApiV1CatCareCatsCatIdFeedingRecordsId401 | DeleteApiV1CatCareCatsCatIdFeedingRecordsId403 | DeleteApiV1CatCareCatsCatIdFeedingRecordsId404>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteApiV1CatCareCatsCatIdFeedingRecordsId>>, TError,{catId: string;id: string}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof deleteApiV1CatCareCatsCatIdFeedingRecordsId>>, TError,{catId: string;id: string}, TContext> => {
+
+const mutationKey = ['deleteApiV1CatCareCatsCatIdFeedingRecordsId'];
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+      
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteApiV1CatCareCatsCatIdFeedingRecordsId>>, {catId: string;id: string}> = (props) => {
+          const {catId,id} = props ?? {};
+
+          return  deleteApiV1CatCareCatsCatIdFeedingRecordsId(catId,id,)
+        }
+
+        
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeleteApiV1CatCareCatsCatIdFeedingRecordsIdMutationResult = NonNullable<Awaited<ReturnType<typeof deleteApiV1CatCareCatsCatIdFeedingRecordsId>>>
+    
+    export type DeleteApiV1CatCareCatsCatIdFeedingRecordsIdMutationError = ErrorType<DeleteApiV1CatCareCatsCatIdFeedingRecordsId401 | DeleteApiV1CatCareCatsCatIdFeedingRecordsId403 | DeleteApiV1CatCareCatsCatIdFeedingRecordsId404>
+
+    /**
+ * @summary Hard-delete a feeding record (only the recording Player may delete)
+ */
+export const useDeleteApiV1CatCareCatsCatIdFeedingRecordsId = <TError = ErrorType<DeleteApiV1CatCareCatsCatIdFeedingRecordsId401 | DeleteApiV1CatCareCatsCatIdFeedingRecordsId403 | DeleteApiV1CatCareCatsCatIdFeedingRecordsId404>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteApiV1CatCareCatsCatIdFeedingRecordsId>>, TError,{catId: string;id: string}, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof deleteApiV1CatCareCatsCatIdFeedingRecordsId>>,
+        TError,
+        {catId: string;id: string},
+        TContext
+      > => {
+
+      const mutationOptions = getDeleteApiV1CatCareCatsCatIdFeedingRecordsIdMutationOptions(options);
 
       return useMutation(mutationOptions, queryClient);
     }

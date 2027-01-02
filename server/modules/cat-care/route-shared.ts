@@ -43,6 +43,8 @@ export const fluidSiteSchema = z.enum(["left", "right", "nape", "other"]);
 
 export const vomitTypeSchema = z.enum(["hairball", "food", "liquid", "bile", "bloody", "other"]);
 
+export const foodSchema = z.enum(["dry", "can", "pouch", "treat", "other"]);
+
 export const bloodworkStatusSchema = z.enum(["draft", "confirmed"]);
 
 export const catRecordParamSchema = z.object({ catId: z.string().uuid(), id: z.string().uuid() });

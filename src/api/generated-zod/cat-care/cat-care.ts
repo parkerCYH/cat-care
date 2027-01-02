@@ -785,6 +785,130 @@ export const deleteApiV1CatCareCatsCatIdVisitRecordsIdParams = zod.object({
 })
 
 /**
+ * @summary Record a feeding for a cat
+ */
+export const postApiV1CatCareCatsCatIdFeedingRecordsParams = zod.object({
+  "catId": zod.string().uuid()
+})
+
+export const postApiV1CatCareCatsCatIdFeedingRecordsBodyFoodOtherMax = 100;
+
+export const postApiV1CatCareCatsCatIdFeedingRecordsBodyGramsMin = 0;
+export const postApiV1CatCareCatsCatIdFeedingRecordsBodyGramsMax = 10000;
+
+export const postApiV1CatCareCatsCatIdFeedingRecordsBodyPortionsMin = 0.5;
+export const postApiV1CatCareCatsCatIdFeedingRecordsBodyPortionsMax = 100;
+
+export const postApiV1CatCareCatsCatIdFeedingRecordsBodyNotesMax = 2000;
+
+
+
+export const postApiV1CatCareCatsCatIdFeedingRecordsBody = zod.object({
+  "recordedAt": zod.string().datetime({}).optional(),
+  "food": zod.enum(['dry', 'can', 'pouch', 'treat', 'other']).optional(),
+  "foodOther": zod.string().max(postApiV1CatCareCatsCatIdFeedingRecordsBodyFoodOtherMax).optional(),
+  "grams": zod.number().min(postApiV1CatCareCatsCatIdFeedingRecordsBodyGramsMin).max(postApiV1CatCareCatsCatIdFeedingRecordsBodyGramsMax).optional(),
+  "portions": zod.number().min(postApiV1CatCareCatsCatIdFeedingRecordsBodyPortionsMin).max(postApiV1CatCareCatsCatIdFeedingRecordsBodyPortionsMax).optional(),
+  "notes": zod.string().max(postApiV1CatCareCatsCatIdFeedingRecordsBodyNotesMax).optional()
+})
+
+/**
+ * @summary List feeding history for a cat (optionally filtered by ?from=&to= date range)
+ */
+export const getApiV1CatCareCatsCatIdFeedingRecordsParams = zod.object({
+  "catId": zod.string().uuid()
+})
+
+export const getApiV1CatCareCatsCatIdFeedingRecordsQueryParams = zod.object({
+  "from": zod.string().date().optional(),
+  "to": zod.string().date().optional()
+})
+
+export const getApiV1CatCareCatsCatIdFeedingRecordsResponseItem = zod.object({
+  "id": zod.string().uuid(),
+  "catId": zod.string().uuid(),
+  "recordedBy": zod.string().uuid(),
+  "recordedAt": zod.string(),
+  "food": zod.enum(['dry', 'can', 'pouch', 'treat', 'other']),
+  "foodOther": zod.string().nullable(),
+  "grams": zod.number().nullable(),
+  "portions": zod.number().nullable(),
+  "notes": zod.string().nullable(),
+  "createdAt": zod.string()
+})
+export const getApiV1CatCareCatsCatIdFeedingRecordsResponse = zod.array(getApiV1CatCareCatsCatIdFeedingRecordsResponseItem)
+
+/**
+ * @summary Read one feeding record
+ */
+export const getApiV1CatCareFeedingRecordsIdParams = zod.object({
+  "id": zod.string().uuid()
+})
+
+export const getApiV1CatCareFeedingRecordsIdResponse = zod.object({
+  "id": zod.string().uuid(),
+  "catId": zod.string().uuid(),
+  "recordedBy": zod.string().uuid(),
+  "recordedAt": zod.string(),
+  "food": zod.enum(['dry', 'can', 'pouch', 'treat', 'other']),
+  "foodOther": zod.string().nullable(),
+  "grams": zod.number().nullable(),
+  "portions": zod.number().nullable(),
+  "notes": zod.string().nullable(),
+  "createdAt": zod.string()
+})
+
+/**
+ * @summary Edit a feeding record (only the recording Player may edit)
+ */
+export const patchApiV1CatCareCatsCatIdFeedingRecordsIdParams = zod.object({
+  "catId": zod.string().uuid(),
+  "id": zod.string().uuid()
+})
+
+export const patchApiV1CatCareCatsCatIdFeedingRecordsIdBodyFoodOtherMax = 100;
+
+export const patchApiV1CatCareCatsCatIdFeedingRecordsIdBodyGramsMin = 0;
+export const patchApiV1CatCareCatsCatIdFeedingRecordsIdBodyGramsMax = 10000;
+
+export const patchApiV1CatCareCatsCatIdFeedingRecordsIdBodyPortionsMin = 0.5;
+export const patchApiV1CatCareCatsCatIdFeedingRecordsIdBodyPortionsMax = 100;
+
+export const patchApiV1CatCareCatsCatIdFeedingRecordsIdBodyNotesMax = 2000;
+
+
+
+export const patchApiV1CatCareCatsCatIdFeedingRecordsIdBody = zod.object({
+  "recordedAt": zod.string().datetime({}).optional(),
+  "food": zod.enum(['dry', 'can', 'pouch', 'treat', 'other']).optional(),
+  "foodOther": zod.string().max(patchApiV1CatCareCatsCatIdFeedingRecordsIdBodyFoodOtherMax).optional(),
+  "grams": zod.number().min(patchApiV1CatCareCatsCatIdFeedingRecordsIdBodyGramsMin).max(patchApiV1CatCareCatsCatIdFeedingRecordsIdBodyGramsMax).optional(),
+  "portions": zod.number().min(patchApiV1CatCareCatsCatIdFeedingRecordsIdBodyPortionsMin).max(patchApiV1CatCareCatsCatIdFeedingRecordsIdBodyPortionsMax).optional(),
+  "notes": zod.string().max(patchApiV1CatCareCatsCatIdFeedingRecordsIdBodyNotesMax).optional()
+})
+
+export const patchApiV1CatCareCatsCatIdFeedingRecordsIdResponse = zod.object({
+  "id": zod.string().uuid(),
+  "catId": zod.string().uuid(),
+  "recordedBy": zod.string().uuid(),
+  "recordedAt": zod.string(),
+  "food": zod.enum(['dry', 'can', 'pouch', 'treat', 'other']),
+  "foodOther": zod.string().nullable(),
+  "grams": zod.number().nullable(),
+  "portions": zod.number().nullable(),
+  "notes": zod.string().nullable(),
+  "createdAt": zod.string()
+})
+
+/**
+ * @summary Hard-delete a feeding record (only the recording Player may delete)
+ */
+export const deleteApiV1CatCareCatsCatIdFeedingRecordsIdParams = zod.object({
+  "catId": zod.string().uuid(),
+  "id": zod.string().uuid()
+})
+
+/**
  * @summary List all care records of a cat between ?from= and ?to= (Taipei dates, inclusive), newest first
  */
 export const getApiV1CatCareCatsCatIdTimelineParams = zod.object({
@@ -803,6 +927,14 @@ export const getApiV1CatCareCatsCatIdTimelineResponse = zod.object({
   "type": zod.enum(['bowel']),
   "stoolType": zod.enum(['normal', 'hard', 'soft', 'watery', 'bloody', 'mucous']).nullable(),
   "isAbnormal": zod.boolean()
+}),zod.object({
+  "id": zod.string().uuid(),
+  "occurredAt": zod.string().datetime({}),
+  "type": zod.enum(['feeding']),
+  "food": zod.enum(['dry', 'can', 'pouch', 'treat', 'other']),
+  "foodOther": zod.string().nullable(),
+  "grams": zod.number().nullable(),
+  "portions": zod.number().nullable()
 }),zod.object({
   "id": zod.string().uuid(),
   "occurredAt": zod.string().datetime({}),

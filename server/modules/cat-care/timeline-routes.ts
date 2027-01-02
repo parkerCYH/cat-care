@@ -7,6 +7,7 @@ import {
   fluidSiteSchema,
   vomitTypeSchema,
   bloodworkStatusSchema,
+  foodSchema,
   authorizeActiveCatMember,
   invalidAccessTokenResponse,
   catNotFoundResponse,
@@ -24,6 +25,16 @@ const timelineItemSchema = z.discriminatedUnion("type", [
       isAbnormal: z.boolean(),
     })
     .openapi("TimelineBowelItem"),
+  z
+    .object({
+      ...timelineBaseShape,
+      type: z.literal("feeding"),
+      food: foodSchema,
+      foodOther: z.string().nullable(),
+      grams: z.number().nullable(),
+      portions: z.number().nullable(),
+    })
+    .openapi("TimelineFeedingItem"),
   z
     .object({
       ...timelineBaseShape,

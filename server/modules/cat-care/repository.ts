@@ -12,6 +12,7 @@ import {
   bowelMovements,
   catPlayers,
   cats,
+  feedingRecords,
   fluidInjections,
   vomitRecords,
   weightRecords,
@@ -126,6 +127,36 @@ export async function setChipPlayer(catId: string, playerId: string) {
   return cat;
 }
 
+
+export async function createFeedingRecord(input: typeof feedingRecords.$inferInsert) {
+  const [row] = await db.insert(feedingRecords).values(input).returning();
+  return row!;
+}
+
+export async function listFeedingRecords(catId: string, range?: { from?: Date; to?: Date }) {
+  const conditions = [eq(feedingRecords.catId, catId)];
+  if (range?.from) conditions.push(gte(feedingRecords.recordedAt, range.from));
+  if (range?.to) conditions.push(lte(feedingRecords.recordedAt, range.to));
+  return db
+    .select()
+    .from(feedingRecords)
+    .where(and(...conditions))
+    .orderBy(desc(feedingRecords.recordedAt));
+}
+
+export async function findFeedingRecordById(id: string) {
+  const [row] = await db.select().from(feedingRecords).where(eq(feedingRecords.id, id)).limit(1);
+  return row;
+}
+
+export async function updateFeedingRecord(id: string, patch: Partial<typeof feedingRecords.$inferInsert>) {
+  const [row] = await db.update(feedingRecords).set(patch).where(eq(feedingRecords.id, id)).returning();
+  return row!;
+}
+
+export async function deleteFeedingRecord(id: string): Promise<void> {
+  await db.delete(feedingRecords).where(eq(feedingRecords.id, id));
+}
 
 export async function createBowelMovement(input: {
   catId: string;
@@ -350,6 +381,7 @@ export async function deleteBloodworkRecord(id: string): Promise<void> {
 
 const timelineSources = {
   bowel: { table: bowelMovements, time: bowelMovements.recordedAt },
+  feeding: { table: feedingRecords, time: feedingRecords.recordedAt },
   vomit: { table: vomitRecords, time: vomitRecords.recordedAt },
   fluid: { table: fluidInjections, time: fluidInjections.injectedAt },
   weight: { table: weightRecords, time: weightRecords.measuredAt },
@@ -357,7 +389,7 @@ const timelineSources = {
 };
 
 export async function listTimelineRecords(catId: string, from: Date, to: Date) {
-  const { bowel, vomit, fluid, weight, bloodwork } = timelineSources;
+  const { bowel, feeding, vomit, fluid, weight, bloodwork } = timelineSources;
   const inRange = (source: { table: { catId: AnyPgColumn }; time: AnyPgColumn }) =>
     and(eq(source.table.catId, catId), gte(source.time, from), lte(source.time, to));
   return Promise.all([
@@ -402,6 +434,17 @@ export async function listTimelineRecords(catId: string, from: Date, to: Date) {
       .select({ id: bloodworkRecords.id, occurredAt: bloodwork.time, status: bloodworkRecords.status })
       .from(bloodwork.table)
       .where(inRange(bloodwork)),
+    db
+      .select({
+        id: feedingRecords.id,
+        occurredAt: feeding.time,
+        food: feedingRecords.food,
+        foodOther: feedingRecords.foodOther,
+        grams: feedingRecords.grams,
+        portions: feedingRecords.portions,
+      })
+      .from(feeding.table)
+      .where(inRange(feeding)),
   ]);
 }
 

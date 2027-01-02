@@ -1,7 +1,7 @@
 import { findPlayerByEmail, findPlayerById } from "../auth/index.js";
 import * as repo from "./repository.js";
 import { z } from "@hono/zod-openapi";
-import type { BloodworkValues, FluidSite, FluidType, Method, StoolType, VomitType } from "./schema.js";
+import type { BloodworkValues, FluidSite, FluidType, Method, Food, StoolType, VomitType } from "./schema.js";
 
 function taipeiDayStart(date: string) {
   return new Date(`${date}T00:00:00.000+08:00`);
@@ -164,6 +164,70 @@ export async function deleteBowelMovement(
   if (record.recordedBy !== playerId) return { kind: "forbidden" };
 
   await repo.deleteBowelMovement(recordId);
+  return { kind: "ok" };
+}
+
+export type FeedingInput = {
+  recordedAt?: string;
+  food?: Food;
+  foodOther?: string;
+  grams?: number;
+  portions?: number;
+  notes?: string;
+};
+
+function resolveFeeding(input: { food?: Food; foodOther?: string | null; grams?: number | null; portions?: number | null }) {
+  const { food } = input;
+  if (!food) return { ok: false as const, message: "food is required" };
+  const foodOther = food === "other" ? input.foodOther?.trim() || null : null;
+  if (food === "other" && !foodOther) return { ok: false as const, message: "foodOther is required" };
+  const grams = food === "dry" ? (input.grams ?? null) : null;
+  const portions = food === "dry" ? null : (input.portions ?? null);
+  if (food === "dry" && grams === null) return { ok: false as const, message: "grams is required" };
+  if (food !== "dry" && portions === null) return { ok: false as const, message: "portions is required" };
+  return { ok: true as const, values: { food, foodOther, grams, portions } };
+}
+
+export async function recordFeeding(catId: string, playerId: string, input: FeedingInput) {
+  const resolved = resolveFeeding(input);
+  if (!resolved.ok) return { kind: "invalid" as const, message: resolved.message };
+  const record = await repo.createFeedingRecord({
+    ...resolved.values,
+    catId,
+    recordedBy: playerId,
+    recordedAt: input.recordedAt ? new Date(input.recordedAt) : new Date(),
+    notes: input.notes,
+  });
+  return { kind: "ok" as const, record };
+}
+
+export async function listFeedingRecords(catId: string, range?: { from?: string; to?: string }) {
+  return repo.listFeedingRecords(catId, taipeiDateRange(range));
+}
+
+export async function findFeedingRecord(recordId: string) {
+  return repo.findFeedingRecordById(recordId);
+}
+
+export async function updateFeedingRecord(catId: string, recordId: string, playerId: string, input: FeedingInput) {
+  const record = await repo.findFeedingRecordById(recordId);
+  if (!record || record.catId !== catId) return { kind: "not_found" as const };
+  if (record.recordedBy !== playerId) return { kind: "forbidden" as const };
+  const resolved = resolveFeeding({ ...record, ...input });
+  if (!resolved.ok) return { kind: "invalid" as const, message: resolved.message };
+  const updated = await repo.updateFeedingRecord(recordId, {
+    ...resolved.values,
+    ...(input.recordedAt !== undefined ? { recordedAt: new Date(input.recordedAt) } : {}),
+    ...(input.notes !== undefined ? { notes: input.notes } : {}),
+  });
+  return { kind: "ok" as const, record: updated };
+}
+
+export async function deleteFeedingRecord(catId: string, recordId: string, playerId: string): Promise<DeleteResult> {
+  const record = await repo.findFeedingRecordById(recordId);
+  if (!record || record.catId !== catId) return { kind: "not_found" };
+  if (record.recordedBy !== playerId) return { kind: "forbidden" };
+  await repo.deleteFeedingRecord(recordId);
   return { kind: "ok" };
 }
 
@@ -534,7 +598,7 @@ export async function deleteVisitRecord(catId: string, recordId: string): Promis
 export async function getTimeline(catId: string, range: { from: string; to: string }) {
   const from = taipeiDayStart(range.from);
   const to = taipeiDayEnd(range.to);
-  const [[bowel, vomit, fluid, weight, bloodwork], previousRecordTime, visits, previousVisitDate] = await Promise.all([
+  const [[bowel, vomit, fluid, weight, bloodwork, feeding], previousRecordTime, visits, previousVisitDate] = await Promise.all([
     repo.listTimelineRecords(catId, from, to),
     repo.findLatestRecordTimeBefore(catId, from),
     repo.listTimelineVisits(catId, range.from, range.to),
@@ -547,6 +611,7 @@ export async function getTimeline(catId: string, range: { from: string; to: stri
 
   const items = [
     ...bowel.map((row) => ({ ...row, type: "bowel" as const })),
+    ...feeding.map((row) => ({ ...row, type: "feeding" as const })),
     ...vomit.map((row) => ({ ...row, type: "vomit" as const })),
     ...fluid.map((row) => ({ ...row, type: "fluid" as const })),
     ...weight.map((row) => ({ ...row, type: "weight" as const })),

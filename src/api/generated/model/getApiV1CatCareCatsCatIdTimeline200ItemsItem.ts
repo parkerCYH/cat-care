@@ -5,10 +5,11 @@
  * OpenAPI spec version: 0.1.0
  */
 import type { TimelineBowelItem } from './timelineBowelItem';
+import type { TimelineFeedingItem } from './timelineFeedingItem';
 import type { TimelineVomitItem } from './timelineVomitItem';
 import type { TimelineFluidItem } from './timelineFluidItem';
 import type { TimelineWeightItem } from './timelineWeightItem';
 import type { TimelineBloodworkItem } from './timelineBloodworkItem';
 import type { TimelineVisitItem } from './timelineVisitItem';
 
-export type GetApiV1CatCareCatsCatIdTimeline200ItemsItem = TimelineBowelItem | TimelineVomitItem | TimelineFluidItem | TimelineWeightItem | TimelineBloodworkItem | TimelineVisitItem;
+export type GetApiV1CatCareCatsCatIdTimeline200ItemsItem = TimelineBowelItem | TimelineFeedingItem | TimelineVomitItem | TimelineFluidItem | TimelineWeightItem | TimelineBloodworkItem | TimelineVisitItem;
