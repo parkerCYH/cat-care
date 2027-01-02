@@ -24,6 +24,10 @@ const record = {
     method: null,
     site: "nape",
     volumeMl: 10,
+    food: "can",
+    foodOther: null,
+    grams: null,
+    portions: 1,
     fluidType: "normalSaline",
     notes: overLimit,
 };
@@ -32,7 +36,7 @@ beforeEach(() => {
     server.use(
         http.get("*/api/v1/cat-care/cats", () => HttpResponse.json([{ ...cat, notes: overLimit }])),
         http.get(catPath, () => HttpResponse.json({ ...cat, notes: overLimit })),
-        ...["bowel-movements", "vomit-records", "weight-records", "fluid-injections"].map((path) =>
+        ...["bowel-movements", "vomit-records", "weight-records", "fluid-injections", "feeding-records"].map((path) =>
             http.get(`${catPath}/${path}`, () => HttpResponse.json([record])),
         ),
         http.get(`${catPath}/conversations/talk-1/messages`, () => HttpResponse.json([])),
@@ -59,7 +63,7 @@ describe("備註字數上限", () => {
         await expectLimit(textarea);
     });
 
-    test.each(["/bowel/r-1/edit", "/vomit/r-1/edit", "/fluid-injection/r-1/edit", "/weight/r-1/edit", `/cats/${cat.id}/edit`])(
+    test.each(["/bowel/r-1/edit", "/vomit/r-1/edit", "/fluid-injection/r-1/edit", "/weight/r-1/edit", "/feeding/r-1/edit", `/cats/${cat.id}/edit`])(
         "編輯 %s 帶出超過上限的全文且要改短才能存",
         async (path) => {
             await openPage(path);
@@ -69,6 +73,12 @@ describe("備註字數上限", () => {
             await expectLimit(textarea);
         },
     );
+});
+
+test("新增餵食的備註", async () => {
+    const { actor } = await openPage("/feeding/new");
+    await actor.click(await screen.findByRole("button", { name: zh.feeding.foods.can }));
+    await expectLimit(textarea);
 });
 
 test("聊天超過上限", async () => {
@@ -99,7 +109,7 @@ test("切換中英文,說明跟著換", async () => {
 
 const shortAt = "貓".repeat(100);
 const shortOver = "貓".repeat(101);
-const otherRecord = { ...record, notes: null, vomitType: "other", vomitTypeOther: shortOver, site: "other", siteOther: shortOver, fluidType: "other", fluidTypeOther: shortOver };
+const otherRecord = { ...record, notes: null, vomitType: "other", vomitTypeOther: shortOver, site: "other", siteOther: shortOver, fluidType: "other", fluidTypeOther: shortOver, food: "other", foodOther: shortOver };
 
 const byName = (name: string) => () => document.querySelector<HTMLInputElement>(`input[name="${name}"]`)!;
 
@@ -118,7 +128,7 @@ describe("名字與其他說明字數上限", () => {
         server.use(
             http.get("*/api/v1/cat-care/cats", () => HttpResponse.json([{ ...cat, name: shortOver }])),
             http.get(catPath, () => HttpResponse.json({ ...cat, name: shortOver })),
-            ...["vomit-records", "fluid-injections"].map((path) => http.get(`${catPath}/${path}`, () => HttpResponse.json([otherRecord]))),
+            ...["vomit-records", "fluid-injections", "feeding-records"].map((path) => http.get(`${catPath}/${path}`, () => HttpResponse.json([otherRecord]))),
         );
     });
 
@@ -153,6 +163,21 @@ describe("名字與其他說明字數上限", () => {
         await waitFor(() => expect(screen.getByRole("button", { name: zh.fluid.sites.other })).toBeTruthy());
         await actor.click(screen.getByRole("button", { name: zh.fluid.sites.other }));
         await expectShortLimit(byName("siteOther"));
+    });
+
+    const foodOther = () => screen.getByLabelText<HTMLInputElement>(zh.feeding.foodOther);
+
+    test("新增餵食的其他說明", async () => {
+        const { actor } = await openPage("/feeding/new");
+        await actor.click(await screen.findByRole("button", { name: zh.feeding.foods.other }));
+        await expectShortLimit(foodOther);
+    });
+
+    test("編輯餵食帶出超過上限的其他說明且要改短才能存", async () => {
+        await openPage("/feeding/r-1/edit");
+        await waitFor(() => expect(foodOther().value).toBe(shortOver));
+        expect(submit().disabled).toBe(true);
+        await expectShortLimit(foodOther);
     });
 
     test.each([

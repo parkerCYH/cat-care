@@ -11,6 +11,7 @@ const { home, history, timeline } = messages.zh;
 const actions = [
     [timeline.bowel, "/bowel/new"],
     [timeline.weight, "/weight/new"],
+    [timeline.feeding, "/feeding/new"],
 ] as const;
 
 const fluid = (occurredAt: string, volumeMl: number) => ({
@@ -168,6 +169,16 @@ test("首頁沒有驗血的兩顆按鈕,其他按鈕都在", async () => {
         expect(screen.getByRole("link", { name }).getAttribute("href")).toBe(path);
     }
     expect(document.querySelector('main a[href^="/bloodwork"]')).toBeNull();
+});
+
+test("首頁餵食按鈕排在排便、體重後面", async () => {
+    serveTimeline([]);
+    await openPage("/");
+    await screen.findByRole("link", { name: timeline.feeding });
+
+    const paths = actions.map(([, path]) => path);
+    const links = [...document.querySelectorAll("main a")].map((link) => link.getAttribute("href"));
+    expect(links.filter((href) => paths.some((path) => path === href))).toEqual(["/bowel/new", "/weight/new", "/feeding/new"]);
 });
 
 test("首頁沒有點滴、嘔吐按鈕,排便和體重都在", async () => {

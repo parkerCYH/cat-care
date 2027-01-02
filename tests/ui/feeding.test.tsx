@@ -1,8 +1,12 @@
-import { cleanup, screen, waitFor } from "@testing-library/react";
+import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
-import { expect, test } from "vitest";
+import { MemoryRouter } from "react-router-dom";
+import { expect, test, vi } from "vitest";
 import { queryClient } from "@/api/queryClient";
 import { messages } from "@/i18n/messages";
+import { toDateTimeLocalValue } from "@/lib/date";
+import { Landing } from "@/pages/Landing";
 import { catPath, user as player } from "./api";
 import { openPage } from "./render";
 import { server } from "./setup";
@@ -80,6 +84,12 @@ test("餵食新增:乾糧帶上一次公克數,其他四種填份數預設 1 份
     await actor.click(button(feeding.less));
     expect(screen.getByText(feeding.portionCount(0.5))).toBeTruthy();
     expect(button(feeding.less).disabled).toBe(true);
+    await actor.click(button(feeding.more));
+    expect(screen.getByText(feeding.portionCount(1))).toBeTruthy();
+    await actor.click(button(feeding.more));
+    expect(screen.getByText(feeding.portionCount(1.5))).toBeTruthy();
+    await actor.click(button(feeding.less));
+    await actor.click(button(feeding.less));
     await actor.click(button(common.save));
 
     await waitFor(() => expect(posts).toMatchObject([{ food: "other", foodOther: "雞胸肉", portions: 0.5 }]));
@@ -126,4 +136,49 @@ test("餵食詳細與編輯:沒備註不顯示那一列,清空備註和換種類
     await waitFor(() => expect(pathname()).toBe("/feeding"));
     expect(patches).toMatchObject([{ food: "can", portions: 1, notes: "" }]);
     expect(patches[0].grams).toBeUndefined();
+});
+
+test("餵食新增:時間預設現在", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-03-10T08:30:00+08:00"));
+    try {
+        const posts = serveFeedings();
+        const { actor } = await openPage("/feeding/new");
+
+        expect((screen.getByLabelText(common.time) as HTMLInputElement).value).toBe(toDateTimeLocalValue("2026-03-10T00:30:00.000Z"));
+        await actor.click(food("can"));
+        await actor.click(button(common.save));
+
+        await waitFor(() => expect(posts).toMatchObject([{ recordedAt: "2026-03-10T00:30:00.000Z" }]));
+    } finally {
+        vi.useRealTimers();
+    }
+});
+
+test("餵食詳細:欄位名稱不寫「(選填)」", async () => {
+    serveFeedings([
+        { id: "f1", food: "can", grams: null, portions: 1, foodOther: null, notes: "早上", recordedAt: "2026-01-02T03:04:00.000Z" },
+    ]);
+    await openPage("/feeding/f1");
+
+    await screen.findByText("早上");
+    const labels = [...document.querySelectorAll("dt")].map((label) => label.textContent);
+    expect(labels).toEqual([feeding.food, feeding.amount, common.time, common.notes]);
+    expect(labels.join()).not.toMatch(/選填/);
+});
+
+test("介紹首頁寫現在有的六種紀錄,中文和英文", async () => {
+    const actor = userEvent.setup();
+    render(
+        <MemoryRouter>
+            <Landing />
+        </MemoryRouter>,
+    );
+
+    expect(screen.getByText("六種紀錄")).toBeTruthy();
+    expect(screen.getByText(/排便、體重、餵食、嘔吐、點滴、驗血/)).toBeTruthy();
+    await actor.click(button("English"));
+    expect(screen.getByText("Six kinds of records")).toBeTruthy();
+    expect(screen.getByText(/Bowel movements, weight, feeding/)).toBeTruthy();
+    await actor.click(button("中文"));
 });

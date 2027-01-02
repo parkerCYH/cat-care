@@ -26,6 +26,13 @@ const records = [
         record: { id: "fluid-1", injectedAt: at, injectedBy: player.id, site: "left", fluidType: "normalSaline", volumeMl: 88, notes: "紀錄備註" },
         owner: "injectedBy",
     },
+    {
+        name: "餵食",
+        path: "/feeding/feeding-1",
+        collection: "feeding-records",
+        record: { id: "feeding-1", recordedAt: at, recordedBy: player.id, food: "dry", foodOther: null, grams: 10, portions: null, notes: "紀錄備註" },
+        owner: "recordedBy",
+    },
 ];
 
 const serve = (collection: string, record: { id: string }) =>
