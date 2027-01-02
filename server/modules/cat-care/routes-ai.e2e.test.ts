@@ -339,7 +339,7 @@ describe("聊天內容與分段", () => {
     const { systemInstruction } = JSON.parse(aiBodies[0]!) as { systemInstruction: { parts: { text: string }[] } };
     const prompt = systemInstruction.parts.map((part) => part.text).join("");
     const [instructions] = prompt.split("這隻貓目前的全部 cat-care 資料(JSON):");
-    expect(instructions).toMatch(/([^)]*餵食[^)]*)/);
+    expect(instructions).toMatch(/\([^)]*餵食[^)]*\)/);
     expect(instructions).toContain("餵食紀錄記的是給了多少,不是吃了多少");
   });
 
