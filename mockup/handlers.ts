@@ -14,21 +14,11 @@ async function respond(build: () => Promise<Response>) {
 export const handlers = [
   http.get(`${BASE}/auth/get-session`, () => HttpResponse.json(session)),
   http.get(`${BASE}/cats`, async ({ request }) => HttpResponse.json(await readDemo(request.url))),
-  http.get(`${BASE}/cats/:catId/timeline`, ({ request }) =>
-    respond(async () =>
-      HttpResponse.json(await readDemo(request.url, { empty: scenario === 'empty' })),
-    ),
-  ),
-  ...['bowel-movements', 'weight-records', 'vomit-records'].map((resource) =>
+  ...['timeline', 'bowel-movements', 'weight-records', 'vomit-records', 'visit-records'].map((resource) =>
     http.get(`${BASE}/cats/:catId/${resource}`, ({ request }) =>
       respond(async () =>
         HttpResponse.json(await readDemo(request.url, { empty: scenario === 'empty' })),
       ),
-    ),
-  ),
-  http.get(`${BASE}/cats/:catId/visit-records`, ({ request }) =>
-    respond(async () =>
-      HttpResponse.json(await readDemo(request.url, { empty: scenario === 'empty' })),
     ),
   ),
   http.all('/api/*', ({ request }) => {
