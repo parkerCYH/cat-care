@@ -1,5 +1,5 @@
 export const PRIVACY_EMAIL = "parker.cheng.dev@gmail.com";
-const EFFECTIVE_DATE = "2027-01-01";
+const EFFECTIVE_DATE = "2027-01-02";
 
 const zh = {
   privacy: {
@@ -15,7 +15,7 @@ const zh = {
         items: [
           "Google 帳號的名字、Email、大頭貼網址。",
           "登入紀錄，包括 IP 和瀏覽器資訊。",
-          "貓的名字、出生日期、備註，和排便、體重、點滴、嘔吐、驗血數值，以及就醫紀錄。",
+          "貓的名字、出生日期、備註，和排便、餵食、體重、點滴、嘔吐、驗血數值，以及就醫紀錄。",
           "AI 聊天內容和健康建議。",
           "AI 使用次數：哪個使用者、哪一天、用了哪一種 AI 功能，用來算每天的次數。",
           "登入經由 Parker 的帳號服務，那裡也存你的帳號與登入紀錄（包括 IP）。刪除帳號時一起刪。",
@@ -100,7 +100,7 @@ const en: typeof zh = {
         items: [
           "The name, email and profile picture address of your Google account.",
           "Sign-in records, including IP address and browser information.",
-          "Your cat's name, birthdate and notes, plus bowel movement, weight, fluid injection, vomiting and bloodwork values, and vet visit records.",
+          "Your cat's name, birthdate and notes, plus bowel movement, feeding, weight, fluid injection, vomiting and bloodwork values, and vet visit records.",
           "AI chat messages and health advice.",
           "AI usage counts: which user used which AI feature on which day, to enforce the daily limit.",
           "Sign-in goes through Parker's account service, which also stores your account and sign-in records (including IP address). They are deleted when your account is deleted.",

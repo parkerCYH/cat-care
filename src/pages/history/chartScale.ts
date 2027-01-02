@@ -1,6 +1,6 @@
 import type { TimelineType } from '@/lib/timeline';
 
-export const DOT_TYPES: TimelineType[] = ['bowel', 'vomit', 'fluid', 'visit', 'bloodwork'];
+export const DOT_TYPES: TimelineType[] = ['bowel', 'feeding', 'vomit', 'fluid', 'visit', 'bloodwork'];
 export const WIDTH = 358;
 export const PLOT = { left: 34, right: 350 };
 

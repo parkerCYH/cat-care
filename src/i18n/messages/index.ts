@@ -4,6 +4,7 @@ import { browse } from "./browse";
 import { bowel } from "./bowel";
 import { cats } from "./cats";
 import { common } from "./common";
+import { feeding } from "./feeding";
 import { fluid } from "./fluid";
 import { landing } from "./landing";
 import { privacy } from "./privacy";
@@ -23,6 +24,7 @@ export const messages = {
     ...browse.zh,
     ...cats.zh,
     ...common.zh,
+    ...feeding.zh,
     ...fluid.zh,
     ...landing.zh,
     ...privacy.zh,
@@ -39,6 +41,7 @@ export const messages = {
     ...browse.en,
     ...cats.en,
     ...common.en,
+    ...feeding.en,
     ...fluid.en,
     ...landing.en,
     ...privacy.en,

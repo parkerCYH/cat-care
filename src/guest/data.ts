@@ -1,3 +1,4 @@
+import { FOODS } from '@/lib/feeding';
 import { z } from 'zod';
 import {
   GetApiV1CatCareCatsCatIdBloodworkRecords200ItemStatus as BloodworkStatus,
@@ -36,6 +37,15 @@ export const recordSchema = z.discriminatedUnion('type', [
     type: z.literal('vomit'),
     vomitType: z.nativeEnum(VomitType),
     vomitTypeOther: text.nullable(),
+    notes,
+  }),
+  z.object({
+    ...base,
+    type: z.literal('feeding'),
+    food: z.enum(FOODS),
+    foodOther: text.nullable(),
+    grams: z.number().positive().nullable(),
+    portions: z.number().positive().nullable(),
     notes,
   }),
   z.object({
@@ -158,6 +168,23 @@ export function createSeedData(now = Date.now()): GuestData {
       weight('demo-weight-1', 2, 4200, guestDemoText.weightNote),
       weight('demo-weight-2', 16, 4260),
       weight('demo-weight-3', 45, 4350),
+      ...(
+        [
+          ['demo-feeding-1', 0, 'dry', 10, null],
+          ['demo-feeding-2', 1, 'can', null, 1],
+          ['demo-feeding-3', 2, 'pouch', null, 0.5],
+        ] as const
+      ).map(([id, days, food, grams, portions]): GuestRecord => ({
+        id,
+        catId,
+        at: daysAgo(days),
+        type: 'feeding',
+        food,
+        foodOther: null,
+        grams,
+        portions,
+        notes: null,
+      })),
       {
         id: 'demo-vomit-1',
         catId,

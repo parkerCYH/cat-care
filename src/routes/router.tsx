@@ -4,6 +4,9 @@ import { AppLayout } from '@/components/layout/AppLayout';
 import { GuestBloodworkPhoto } from '@/components/GuestOnly';
 import { ProtectedRoute } from './ProtectedRoute';
 import { Home } from '@/pages/Home';
+import { FeedingNew } from '@/pages/FeedingNew';
+import { FeedingDetail } from '@/pages/feeding/FeedingDetail';
+import { FeedingEdit } from '@/pages/feeding/FeedingEdit';
 import { BowelNew } from '@/pages/BowelNew';
 import { WeightNew } from '@/pages/WeightNew';
 import { VisitNew } from '@/pages/visit/VisitNew';
@@ -86,6 +89,18 @@ const routes: RouteObject[] = [
         element: <BowelNew />,
       },
       {
+        path: '/feeding/new',
+        element: <FeedingNew />,
+      },
+      {
+        path: '/feeding/:id',
+        element: <FeedingDetail />,
+      },
+      {
+        path: '/feeding/:id/edit',
+        element: <FeedingEdit />,
+      },
+      {
         path: '/visit/new',
         element: <VisitNew />,
       },
@@ -100,6 +115,10 @@ const routes: RouteObject[] = [
       {
         path: '/weight/new',
         element: <WeightNew />,
+      },
+      {
+        path: TIMELINE_TYPES.feeding.path,
+        element: <RecordTypePage key="feeding" type="feeding" />,
       },
       {
         path: TIMELINE_TYPES.vomit.path,

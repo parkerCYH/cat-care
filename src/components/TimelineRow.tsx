@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import type { GetApiV1CatCareCatsCatIdTimeline200ItemsItem as TimelineItem } from '@/api/generated/model';
-import { feedingTexts, formatFeedingAmount } from '@/lib/feeding';
+import { formatFeedingAmount, formatFoodName } from '@/lib/feeding';
 import { formatTime } from '@/lib/date';
 import { formatSite, formatVolume } from '@/lib/fluidInjection';
 import { formatStoolType } from '@/lib/stoolType';
@@ -15,10 +15,8 @@ function summarize(item: TimelineItem, m: ReturnType<typeof useMessages>): strin
       return [item.hospital, item.reason].filter(Boolean).join(' · ') || m.visit.rowFallback;
     case 'bowel':
       return formatStoolType(item.stoolType);
-    case 'feeding': {
-      const t = feedingTexts();
-      return `${item.food === 'other' ? item.foodOther : t.foods[item.food]} · ${formatFeedingAmount(item)}`;
-    }
+    case 'feeding':
+      return `${formatFoodName(item.food, item.foodOther)} · ${formatFeedingAmount(item)}`;
     case 'vomit':
       return formatVomitType(item.vomitType, item.vomitTypeOther);
     case 'fluid':

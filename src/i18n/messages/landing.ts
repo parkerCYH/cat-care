@@ -6,7 +6,7 @@ const zh = {
     aiNote: "AI 功能還在測試：驗血單拍照辨識、健康建議、聊天。",
     screenshots: "畫面範例（示範資料）",
     shots: {
-      home: { title: "五種紀錄", body: "排便、體重、點滴、嘔吐、驗血。可以養好幾隻貓，用 Email 邀請其他已註冊的照護者。" },
+      home: { title: "六種紀錄", body: "排便、體重、餵食、嘔吐、點滴、驗血。可以養好幾隻貓，用 Email 邀請其他已註冊的照護者。" },
       chart: { title: "看得到變化", body: "歷史可以用列表、月曆或圖表看，圖表涵蓋 1 個月、3 個月或 1 年。" },
       bloodwork: { title: "驗血紀錄", body: "手動填寫每次的數值，之後隨時翻得到。" },
     },
@@ -21,7 +21,7 @@ const en: typeof zh = {
     aiNote: "AI features are still in testing: bloodwork photo recognition, health advice and chat.",
     screenshots: "Screenshots (sample data)",
     shots: {
-      home: { title: "Five kinds of records", body: "Bowel movements, weight, fluid injections, vomiting and bloodwork. Keep several cats and invite other registered caregivers by email." },
+      home: { title: "Six kinds of records", body: "Bowel movements, weight, feeding, fluid injections, vomiting and bloodwork. Keep several cats and invite other registered caregivers by email." },
       chart: { title: "See the trend", body: "Browse history as a list, a calendar or a chart covering 1 month, 3 months or 1 year." },
       bloodwork: { title: "Bloodwork records", body: "Enter the values from each test by hand and look them up any time later." },
     },

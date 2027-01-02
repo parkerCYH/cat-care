@@ -6,7 +6,7 @@ import { useMessages } from '@/i18n/language';
 import { TIMELINE_TYPES } from '@/lib/timeline';
 import { TimelineList } from './history/TimelineList';
 
-export function RecordTypePage({ type }: { type: 'vomit' | 'fluid' }) {
+export function RecordTypePage({ type }: { type: 'vomit' | 'fluid' | 'feeding' }) {
   const m = useMessages();
   const { catId, isLoading, isError, refetch } = useCurrentCat();
   const { icon, path } = TIMELINE_TYPES[type];

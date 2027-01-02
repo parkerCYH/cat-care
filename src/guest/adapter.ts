@@ -9,6 +9,7 @@ import type {
   GetApiV1CatCareCatsCatIdPlayers200Item,
   GetApiV1CatCareCatsCatIdTimeline200,
   GetApiV1CatCareCatsCatIdTimeline200ItemsItem,
+  GetApiV1CatCareCatsCatIdFeedingRecords200Item,
   GetApiV1CatCareCatsCatIdVomitRecords200Item,
   GetApiV1CatCareCatsCatIdWeightRecords200Item,
   PostApiV1CatCareCatsCatIdBloodworkRecordsHealthAdvice200,
@@ -30,6 +31,7 @@ const RECORD_ROUTES = {
   'bowel-movements': { type: 'bowel', at: 'recordedAt' },
   'weight-records': { type: 'weight', at: 'measuredAt' },
   'vomit-records': { type: 'vomit', at: 'recordedAt' },
+  'feeding-records': { type: 'feeding', at: 'recordedAt' },
   'fluid-injections': { type: 'fluid', at: 'injectedAt' },
   'bloodwork-records': { type: 'bloodwork', at: 'recordedAt' },
   'visit-records': { type: 'visit', at: 'visitDate' },
@@ -41,12 +43,13 @@ const RECORD_DEFAULTS = {
   bowel: { stoolType: null, isAbnormal: false, notes: null },
   weight: { method: null, notes: null },
   vomit: { vomitTypeOther: null, notes: null },
+  feeding: { foodOther: null, grams: null, portions: null, notes: null },
   fluid: { siteOther: null, fluidTypeOther: null, notes: null },
   bloodwork: { status: 'confirmed' },
   visit: { hospital: null, reason: null, vetAdvice: null, medication: null, nextVisitDate: null, bloodworkRecordId: null },
 } as const;
 
-const TEXT_FIELDS = ['name', 'notes', 'vomitTypeOther', 'siteOther', 'fluidTypeOther', 'hospital', 'reason', 'vetAdvice', 'medication'];
+const TEXT_FIELDS = ['name', 'notes', 'vomitTypeOther', 'foodOther', 'siteOther', 'fluidTypeOther', 'hospital', 'reason', 'vetAdvice', 'medication'];
 
 interface Reply {
   status: number;
@@ -106,6 +109,15 @@ export function createGuestAdapter(store: GuestStore, getLanguage: () => Languag
           vomitTypeOther: localize(record.vomitTypeOther),
           notes: localize(record.notes),
         } satisfies GetApiV1CatCareCatsCatIdVomitRecords200Item;
+      case 'feeding':
+        return {
+          ...recorded,
+          food: record.food,
+          foodOther: localize(record.foodOther),
+          grams: record.grams,
+          portions: record.portions,
+          notes: localize(record.notes),
+        } satisfies GetApiV1CatCareCatsCatIdFeedingRecords200Item;
       case 'fluid':
         return {
           ...common,
@@ -149,6 +161,15 @@ export function createGuestAdapter(store: GuestStore, getLanguage: () => Languag
         return { ...base, type: record.type, weightGrams: record.weightGrams, method: record.method };
       case 'vomit':
         return { ...base, type: record.type, vomitType: record.vomitType, vomitTypeOther: localize(record.vomitTypeOther) };
+      case 'feeding':
+        return {
+          ...base,
+          type: record.type,
+          food: record.food,
+          foodOther: localize(record.foodOther),
+          grams: record.grams,
+          portions: record.portions,
+        };
       case 'fluid':
         return {
           ...base,
@@ -236,6 +257,7 @@ export function createGuestAdapter(store: GuestStore, getLanguage: () => Languag
       } else {
         candidate = {
           ...(current ?? RECORD_DEFAULTS[route.type]),
+          ...(route.type === 'feeding' && input.food ? { foodOther: null, grams: null, portions: null } : {}),
           ...keepTranslations(input, current),
           ...common,
         };

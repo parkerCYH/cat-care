@@ -12,6 +12,7 @@ import { addDays, toDateParam, toTaipeiDateParam } from '@/lib/date';
 const QUICK_ACTIONS = [
   { to: '/bowel/new', icon: '💩', key: 'bowel' },
   { to: '/weight/new', icon: '⚖️', key: 'weight' },
+  { to: '/feeding/new', icon: '🐟', key: 'feeding' },
 ] as const;
 
 export function Home() {
@@ -53,7 +54,7 @@ function HomeContent({ catId }: { catId: string }) {
   const m = useMessages();
   return (
     <div className="flex flex-col gap-4 px-4 py-4">
-      <div className="grid grid-cols-2 gap-2">
+      <div className="grid grid-cols-3 gap-2">
         {QUICK_ACTIONS.map((action) => (
           <Link
             key={action.to}
