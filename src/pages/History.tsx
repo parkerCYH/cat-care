@@ -81,7 +81,7 @@ function HistoryViews({ catId }: { catId: string }) {
             type="button"
             aria-pressed={filter === option}
             onClick={() => updateParams({ type: option })}
-            className={`min-h-9 grow whitespace-nowrap rounded-full border px-3 text-[13px] ${
+            className={`min-h-9 whitespace-nowrap rounded-full border px-4 text-[13px] ${
               filter === option
                 ? 'border-gray-900 bg-gray-900 text-white'
                 : 'border-gray-200 text-gray-700'

@@ -1,5 +1,5 @@
 const zh = {
-  timeline: { visit: "就醫", bowel: "排便", vomit: "嘔吐", fluid: "點滴", weight: "體重", bloodwork: "健康檢查" },
+  timeline: { visit: "就醫", bowel: "排便", feeding: "餵食", vomit: "嘔吐", fluid: "點滴", weight: "體重", bloodwork: "健康檢查" },
   home: {
     catsFailed: "貓咪資料載入失敗",
     tapRetry: "點擊重試",
@@ -64,7 +64,7 @@ const zh = {
 };
 
 const en: typeof zh = {
-  timeline: { visit: "Vet", bowel: "Stool", vomit: "Vomit", fluid: "Fluids", weight: "Weight", bloodwork: "Health checks" },
+  timeline: { visit: "Vet", bowel: "Stool", feeding: "Feeding", vomit: "Vomit", fluid: "Fluids", weight: "Weight", bloodwork: "Health checks" },
   home: {
     catsFailed: "Could not load your cats",
     tapRetry: "Tap to retry",
