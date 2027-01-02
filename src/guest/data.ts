@@ -1,10 +1,10 @@
-import { FOODS } from '@/lib/feeding';
 import { z } from 'zod';
 import {
   GetApiV1CatCareCatsCatIdBloodworkRecords200ItemStatus as BloodworkStatus,
   PostApiV1CatCareCatsCatIdBowelMovementsBodyStoolType as StoolType,
   PostApiV1CatCareCatsCatIdFluidInjectionsBodyFluidType as FluidType,
   PostApiV1CatCareCatsCatIdFluidInjectionsBodySite as FluidSite,
+  PostApiV1CatCareCatsCatIdFeedingRecordsBodyFood as FeedingFood,
   PostApiV1CatCareCatsCatIdVomitRecordsBodyVomitType as VomitType,
   PostApiV1CatCareCatsCatIdWeightRecordsBodyMethod as WeightMethod,
 } from '../api/generated/model';
@@ -42,7 +42,7 @@ export const recordSchema = z.discriminatedUnion('type', [
   z.object({
     ...base,
     type: z.literal('feeding'),
-    food: z.enum(FOODS),
+    food: z.nativeEnum(FeedingFood),
     foodOther: text.nullable(),
     grams: z.number().positive().nullable(),
     portions: z.number().positive().nullable(),

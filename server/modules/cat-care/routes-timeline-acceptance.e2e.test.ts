@@ -149,6 +149,7 @@ describe("cat-care timeline acceptance", () => {
       fluid: [...base, "site", "siteOther", "volumeMl"].sort(),
       weight: [...base, "weightGrams", "method"].sort(),
       bloodwork: [...base, "status"].sort(),
+      feeding: [...base, "food", "foodOther", "grams", "portions"].sort(),
     });
   });
 
