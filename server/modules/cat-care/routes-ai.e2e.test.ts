@@ -332,6 +332,17 @@ describe("聊天內容與分段", () => {
     expect(aiBodies[0]).not.toContain("recordedBy");
   });
 
+  it("系統提示詞列出餵食,並說明餵食記的是給的量", async () => {
+    aiText = "好";
+    const res = await post(await newConversationPath(), { content: "今天好嗎" });
+    await res.text();
+    const { systemInstruction } = JSON.parse(aiBodies[0]!) as { systemInstruction: { parts: { text: string }[] } };
+    const prompt = systemInstruction.parts.map((part) => part.text).join("");
+    const [instructions] = prompt.split("這隻貓目前的全部 cat-care 資料(JSON):");
+    expect(instructions).toMatch(/([^)]*餵食[^)]*)/);
+    expect(instructions).toContain("餵食紀錄記的是給了多少,不是吃了多少");
+  });
+
   it("回覆一段一段出來", async () => {
     let release = () => {};
     const released = new Promise<void>((resolve) => (release = resolve));
