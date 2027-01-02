@@ -30,7 +30,7 @@ demo.store.setState(({ records }) => ({
           ...record,
           id: `mockup-bloodwork-${daysBefore}`,
           status: daysBefore === 0 ? ('draft' as const) : record.status,
-          recordedAt: new Date(Date.now() - daysBefore * DAY_MS).toISOString(),
+          at: new Date(Date.now() - daysBefore * DAY_MS).toISOString(),
         })),
       ),
   ],
