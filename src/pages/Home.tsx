@@ -5,6 +5,7 @@ import { EmptyState } from '@/components/EmptyState';
 import { RetryButton } from '@/components/RetryState/RetryButton';
 import { TimelineRow } from '@/components/TimelineRow';
 import { useCurrentCat } from '@/hooks/useCurrentCat';
+import { RecentStatus } from '@/pages/home/RecentStatus';
 import { VisitCard } from '@/pages/visit/VisitCard';
 import { addDays, toDateParam, toTaipeiDateParam } from '@/lib/date';
 
@@ -56,6 +57,8 @@ function HomeContent({ catId }: { catId: string }) {
   const m = useMessages();
   return (
     <div className="flex flex-col gap-4 px-4 py-4">
+      <RecentStatus catId={catId} />
+
       <div className="grid grid-cols-3 gap-2">
         {QUICK_ACTIONS.map((action) => (
           <Link

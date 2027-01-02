@@ -1,4 +1,4 @@
-const SCENARIOS = ['normal', 'empty', 'error', 'loading'] as const;
+const SCENARIOS = ['normal', 'partial', 'empty', 'error', 'loading'] as const;
 const VARIANTS = ['a', 'b'] as const;
 
 function readSetting<T extends string>(name: string, allowed: readonly T[]): T {
