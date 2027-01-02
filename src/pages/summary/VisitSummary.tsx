@@ -12,6 +12,7 @@ import { todayInTaipei } from '@/lib/date';
 import { recentBloodworks, summarize, summaryPeriod } from '@/lib/visitSummary';
 import { SummaryBloodwork } from './SummaryBloodwork';
 import { Card } from './SummaryCard';
+import { SummaryFeeding } from './SummaryFeeding';
 import { SummaryNumbers } from './SummaryNumbers';
 
 export function VisitSummary() {
@@ -46,6 +47,7 @@ function SummaryOfCat({ catId }: { catId: string }) {
   const queries = [visits, timeline, bloodworks];
   const failed = queries.some((query) => query.isError);
   const lastVisit = list[0];
+  const stats = timeline.data && summarize(timeline.data.items, today);
 
   return (
     <div className="flex flex-col gap-3 px-4 py-4">
@@ -90,11 +92,12 @@ function SummaryOfCat({ catId }: { catId: string }) {
           <p className="text-sm font-semibold text-gray-900">{period.from} ~ {period.to}</p>
           {period.clipped && <p className="text-sm text-amber-700">{m.summary.clipped}</p>}
 
-          {!timeline.data || !bloodworks.data ? (
+          {!stats || !bloodworks.data ? (
             <p className="py-8 text-center text-sm text-gray-400">{m.common.loading}</p>
           ) : (
             <>
-              <SummaryNumbers stats={summarize(timeline.data.items, today)} />
+              <SummaryNumbers stats={stats} />
+              <SummaryFeeding feeding={stats.feeding} />
               <SummaryBloodwork records={recentBloodworks(bloodworks.data, period.from, period.to)} />
               {lastVisit && (
                 <Card title={`${m.summary.lastVisit} ${lastVisit.visitDate}`}>

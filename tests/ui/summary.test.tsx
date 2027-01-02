@@ -113,7 +113,7 @@ test("改選別次就醫紀錄或自己選日期,每一項跟著變", async () =
     expect(await screen.findByText(since(89))).toBeTruthy();
     fireEvent.change(screen.getByLabelText(summary.custom, { selector: "input" }), { target: { value: daysAgo(3) } });
     expect(await screen.findByText(since(3))).toBeTruthy();
-    await waitFor(() => expect(screen.getAllByText(summary.none)).toHaveLength(4));
+    await waitFor(() => expect(screen.getAllByText(summary.none)).toHaveLength(5));
     expect(text()).toContain("4.20");
     expect(text()).not.toContain("共 100 mL");
 });
@@ -140,6 +140,32 @@ test("改選期間後驗血跟著變", async () => {
     expect(screen.queryByRole("cell", { name: "22" })).toBeNull();
 });
 
+const feeding = (id: string, days: number, food: string, grams: number | null, portions: number | null) =>
+    ({ type: "feeding", id, occurredAt: at(days), food, foodOther: null, grams, portions });
+const feedings = [
+    feeding("e1", 2, "dry", 10, null),
+    feeding("e2", 3, "dry", 15, null),
+    feeding("e3", 4, "can", null, 1),
+    feeding("e4", 4, "can", null, 0.5),
+    feeding("e5", 5, "pouch", null, 1),
+    feeding("e6", 30, "treat", null, 2),
+];
+
+test("餵食只算期間內,列出有的種類,中英文跟著換", async () => {
+    serveItems(feedings);
+    await openPage("/summary");
+    expect(await screen.findByText(summary.dryGiven(2, 25))).toBeTruthy();
+    expect(screen.getByText("給了 1.5 份")).toBeTruthy();
+    expect(screen.getByText("給了 1 份")).toBeTruthy();
+    expect(screen.queryByText(messages.zh.feeding.foods.treat)).toBeNull();
+    chooseLanguage("en");
+    expect(screen.getByRole("heading", { name: messages.en.timeline.feeding })).toBeTruthy();
+    expect(screen.getByText("Given 2 times, 25 g in total")).toBeTruthy();
+    expect(screen.getByText("Given 1.5 servings")).toBeTruthy();
+    expect(screen.getByText(messages.en.feeding.foods.can)).toBeTruthy();
+    expect(text()).not.toContain("給了");
+});
+
 test("體重只有一筆時只顯示那一筆", async () => {
     serveItems(items.filter((item) => item.id === "w2"));
     await openPage("/summary");
@@ -150,7 +176,7 @@ test("體重只有一筆時只顯示那一筆", async () => {
 test("沒有紀錄的項目看得到說明", async () => {
     serveItems([]);
     await openPage("/summary");
-    await waitFor(() => expect(screen.getAllByText(summary.none)).toHaveLength(5));
+    await waitFor(() => expect(screen.getAllByText(summary.none)).toHaveLength(6));
 });
 
 test("驗血只放已確認的最近兩次", async () => {

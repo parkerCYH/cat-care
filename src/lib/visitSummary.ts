@@ -3,6 +3,7 @@ import type {
   GetApiV1CatCareCatsCatIdTimeline200ItemsItem as TimelineItem,
 } from '@/api/generated/model';
 import { fromDayNumber, toDayNumber, toTaipeiDateParam } from '@/lib/date';
+import { FOODS } from '@/lib/feeding';
 import { formatVomitType } from '@/lib/vomit';
 
 export const MAX_SUMMARY_DAYS = 366;
@@ -44,6 +45,12 @@ export function summarize(items: TimelineItem[], today: string) {
   const bowels = sorted.flatMap((item) => (item.type === 'bowel' ? [item] : []));
   const vomits = sorted.flatMap((item) => (item.type === 'vomit' ? [item] : []));
   const fluids = sorted.flatMap((item) => (item.type === 'fluid' ? [item] : []));
+  const feedings = sorted.flatMap((item) => (item.type === 'feeding' ? [item] : []));
+  const dry = feedings.filter((item) => item.food === 'dry');
+  const portions = FOODS.filter((food) => food !== 'dry').flatMap((food) => {
+    const given = feedings.filter((item) => item.food === food);
+    return given.length ? [{ food, total: given.reduce((sum, item) => sum + (item.portions ?? 1), 0) }] : [];
+  });
   const bowelDays = bowels.map(dayOf);
   const gaps = bowelDays.slice(1).map((day, index) => day - bowelDays[index]!);
   const lastBowelDay = bowelDays.at(-1);
@@ -56,6 +63,7 @@ export function summarize(items: TimelineItem[], today: string) {
 
   return {
     weights,
+    feeding: { dry: { count: dry.length, grams: dry.reduce((sum, item) => sum + (item.grams ?? 0), 0) }, portions },
     bowel: {
       count: bowels.length,
       abnormal: bowels.filter((item) => item.isAbnormal).length,

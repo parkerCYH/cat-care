@@ -21,9 +21,21 @@ describe('summaryPeriod', () => {
 });
 
 describe('summarize', () => {
+  it('餵食:乾糧算次數和公克數,其他種類加總份數', () => {
+    const feeding = (food: string, grams: number | null, portions: number | null) =>
+      ({ type: 'feeding', occurredAt: at('2026-06-01'), food, grams, portions });
+    expect(run([
+      feeding('dry', 10, null), feeding('dry', 15, null),
+      feeding('can', null, 1), feeding('can', null, 0.5), feeding('treat', null, 2),
+    ]).feeding).toEqual({
+      dry: { count: 2, grams: 25 },
+      portions: [{ food: 'can', total: 1.5 }, { food: 'treat', total: 2 }],
+    });
+  });
   it('沒有紀錄', () => {
     expect(run([])).toEqual({
       weights: [],
+      feeding: { dry: { count: 0, grams: 0 }, portions: [] },
       bowel: { count: 0, abnormal: 0, averageGap: null, longestGap: null },
       vomit: { count: 0, kinds: [] },
       fluid: { count: 0, totalMl: 0 },

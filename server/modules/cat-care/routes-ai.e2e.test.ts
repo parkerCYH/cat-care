@@ -315,6 +315,17 @@ describe("聊天內容與分段", () => {
     for (const foreign of ["別隻貓的名字", "別隻貓的備註", "313131"]) expect(aiBodies[0]).not.toContain(foreign);
   });
 
+  it("送給 AI 的內容有餵食紀錄,沒有記錄者", async () => {
+    const created = await post("/feeding-records", { recordedAt: "2026-01-02T00:00:00.000Z", food: "dry", grams: 4321 });
+    expect(created.status).toBe(201);
+    aiText = "好";
+    const res = await post(await newConversationPath(), { content: "今天好嗎" });
+    await res.text();
+    expect(aiBodies[0]).toContain("feedingRecords");
+    expect(aiBodies[0]).toContain("4321");
+    expect(aiBodies[0]).not.toContain("recordedBy");
+  });
+
   it("回覆一段一段出來", async () => {
     let release = () => {};
     const released = new Promise<void>((resolve) => (release = resolve));

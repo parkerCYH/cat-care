@@ -17,5 +17,7 @@ test("訪客版看得到示範資料的摘要,不打任何 API", async () => {
     await openRoute("/summary");
     expect(await screen.findByRole("heading", { name: messages.zh.summary.title })).toBeTruthy();
     await waitFor(() => expect(document.body.textContent).toContain(" kg"));
+    expect(screen.getByRole("heading", { name: messages.zh.timeline.feeding })).toBeTruthy();
+    expect(document.body.textContent).toContain("給了");
     expect(apiRequests).toEqual([]);
 });

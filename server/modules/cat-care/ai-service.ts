@@ -77,13 +77,14 @@ export async function listMessages(catId: string, conversationId: string) {
 }
 
 async function gatherCatCareData(catId: string) {
-  const [cat, bowel, weight, fluid, vomit, bloodwork] = await Promise.all([
+  const [cat, bowel, weight, fluid, vomit, bloodwork, feeding] = await Promise.all([
     repo.findCatById(catId),
     repo.listBowelMovements(catId),
     repo.listWeightRecords(catId),
     repo.listFluidInjections(catId),
     repo.listVomitRecords(catId),
     repo.listBloodworkRecords(catId),
+    repo.listFeedingRecords(catId),
   ]);
 
   return {
@@ -93,6 +94,7 @@ async function gatherCatCareData(catId: string) {
     fluidInjections: fluid.map((row) => omit(row, "id", "catId", "injectedBy")),
     vomitRecords: vomit.map((row) => omit(row, "id", "catId", "recordedBy")),
     bloodworkRecords: bloodwork.map((row) => omit(row, "id", "catId", "recordedBy")),
+    feedingRecords: feeding.map((row) => omit(row, "id", "catId", "recordedBy")),
   };
 }
 
