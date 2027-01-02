@@ -47,6 +47,7 @@ export function summarize(items: TimelineItem[], today: string) {
   const fluids = sorted.flatMap((item) => (item.type === 'fluid' ? [item] : []));
   const feedings = sorted.flatMap((item) => (item.type === 'feeding' ? [item] : []));
   const dry = feedings.filter((item) => item.food === 'dry');
+  const dryGrams = dry.reduce((sum, item) => sum + (item.grams ?? 0), 0);
   const portions = FOODS.filter((food) => food !== 'dry').flatMap((food) => {
     const given = feedings.filter((item) => item.food === food);
     return given.length ? [{ food, total: given.reduce((sum, item) => sum + (item.portions ?? 1), 0) }] : [];
@@ -63,7 +64,7 @@ export function summarize(items: TimelineItem[], today: string) {
 
   return {
     weights,
-    feeding: { dry: { count: dry.length, grams: dry.reduce((sum, item) => sum + (item.grams ?? 0), 0) }, portions },
+    feeding: { dry: { count: dry.length, grams: Math.round(dryGrams * 100) / 100 }, portions },
     bowel: {
       count: bowels.length,
       abnormal: bowels.filter((item) => item.isAbnormal).length,

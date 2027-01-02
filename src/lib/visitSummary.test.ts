@@ -32,6 +32,12 @@ describe('summarize', () => {
       portions: [{ food: 'can', total: 1.5 }, { food: 'treat', total: 2 }],
     });
   });
+  it('餵食:小數公克加總不帶浮點誤差', () => {
+    const dry = (grams: number) =>
+      ({ type: 'feeding', occurredAt: at('2026-06-01'), food: 'dry', grams, portions: null });
+    expect(run([dry(10.1), dry(10.2)]).feeding.dry.grams).toBe(20.3);
+    expect(run([dry(3.3), dry(3.3), dry(3.3)]).feeding.dry.grams).toBe(9.9);
+  });
   it('沒有紀錄', () => {
     expect(run([])).toEqual({
       weights: [],
