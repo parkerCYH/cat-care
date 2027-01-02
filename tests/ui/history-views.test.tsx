@@ -57,7 +57,7 @@ const fewKinds = (): Item[] => [
 ];
 const allKinds = (): Item[] => [
     bowel("b1", at("2026-12-21", "07:05"), true),
-    { id: "fe1", type: "feeding", occurredAt: at("2026-12-21", "07:02"), foodType: "dry", foodOther: null, grams: 10, servings: null },
+    { id: "fe1", type: "feeding", occurredAt: at("2026-12-21", "07:02"), food: "dry", foodOther: null, grams: 10, portions: null },
     vomit("v1", at("2026-12-21", "07:04"), "bile"),
     { id: "f1", type: "fluid", occurredAt: at("2026-12-21", "07:03"), site: "right", siteOther: null, volumeMl: 90 },
     { id: "bw1", type: "bloodwork", occurredAt: at("2026-12-21", "07:01"), status: "confirmed" },

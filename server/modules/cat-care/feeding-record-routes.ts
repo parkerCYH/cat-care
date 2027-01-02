@@ -13,11 +13,8 @@ import {
   notRecorderResponse,
 } from "./route-shared.js";
 import * as service from "./service.js";
-import { TEXT_MAX_LENGTH } from "../../shared/text-limit.js";
-
-const FOOD_OTHER_MAX_LENGTH = 100;
-const GRAMS_MAX = 10000;
-const PORTIONS_MAX = 100;
+import { SHORT_TEXT_MAX_LENGTH, TEXT_MAX_LENGTH } from "../../shared/text-limit.js";
+import { GRAMS_MAX, PORTION_STEP, PORTIONS_MAX } from "../../shared/feeding-limit.js";
 
 const feedingRecordSchema = z.object({
   id: z.string().uuid(),
@@ -35,9 +32,9 @@ const feedingRecordSchema = z.object({
 const feedingBodySchema = z.object({
   recordedAt: recordTimeSchema.optional(),
   food: foodSchema.optional(),
-  foodOther: z.string().max(FOOD_OTHER_MAX_LENGTH).optional(),
+  foodOther: z.string().max(SHORT_TEXT_MAX_LENGTH).optional(),
   grams: z.number().positive().max(GRAMS_MAX).optional(),
-  portions: z.number().min(0.5).max(PORTIONS_MAX).multipleOf(0.5).optional(),
+  portions: z.number().min(PORTION_STEP).max(PORTIONS_MAX).multipleOf(PORTION_STEP).optional(),
   notes: z.string().max(TEXT_MAX_LENGTH).optional(),
 });
 

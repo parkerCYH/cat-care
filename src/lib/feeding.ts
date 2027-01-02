@@ -1,33 +1,19 @@
 import { getMessages } from '@/i18n/language';
 import { dateTimeLocalSchema } from '@/lib/date';
+import { PostApiV1CatCareCatsCatIdFeedingRecordsBodyFood } from '@/api/generated/model';
+import { GRAMS_MAX } from '../../server/shared/feeding-limit';
 
-export const FOODS = ['dry', 'can', 'pouch', 'treat', 'other'] as const;
+export const FOODS = Object.values(
+  PostApiV1CatCareCatsCatIdFeedingRecordsBodyFood,
+) as PostApiV1CatCareCatsCatIdFeedingRecordsBodyFood[];
 
 export interface FeedingAmount {
-  food: (typeof FOODS)[number];
+  food: PostApiV1CatCareCatsCatIdFeedingRecordsBodyFood;
   grams: number | null;
   portions: number | null;
 }
 
-export interface FeedingRecord extends FeedingAmount {
-  id: string;
-  recordedAt: string;
-  foodOther: string | null;
-  notes: string | null;
-}
-
-export interface TimelineFeedingItem extends FeedingAmount {
-  id: string;
-  occurredAt: string;
-  type: 'feeding';
-  foodOther: string | null;
-}
-
 export const FOOD_ICONS = { dry: '🥣', can: '🥫', pouch: '🐟', treat: '🍪', other: '❓' };
-
-export const PORTION_STEP = 0.5;
-
-export const PORTIONS_MAX = 100;
 
 export function hasPortionHint(food: FeedingAmount['food']) {
   return food === 'can' || food === 'pouch';
@@ -41,6 +27,7 @@ export function findFeedingIssue(draft: {
 }) {
   if (!draft.food) return 'requiredFood';
   if (draft.food === 'dry' && !(Number(draft.grams) > 0)) return 'requiredGrams';
+  if (draft.food === 'dry' && Number(draft.grams) > GRAMS_MAX) return 'gramsTooLarge';
   if (draft.food === 'other' && !draft.foodOther.trim()) return 'requiredOther';
   const time = dateTimeLocalSchema('timeRequired').safeParse(draft.recordedAt);
   if (time.success) return null;

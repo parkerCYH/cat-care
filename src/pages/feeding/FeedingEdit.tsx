@@ -10,11 +10,12 @@ import type { GetApiV1CatCareCatsCatIdFeedingRecords200Item } from '@/api/genera
 import { RetryButton } from '@/components/RetryState/RetryButton';
 import { useCurrentCat } from '@/hooks/useCurrentCat';
 import { useCurrentUserId } from '@/lib/currentUser';
-import { FOODS, FOOD_ICONS, PORTIONS_MAX, PORTION_STEP, findFeedingIssue, hasPortionHint } from '@/lib/feeding';
+import { FOODS, FOOD_ICONS, findFeedingIssue, hasPortionHint, type FeedingAmount } from '@/lib/feeding';
 import { fromDateTimeLocalValue, toDateTimeLocalValue } from '@/lib/date';
 import { TextLimitMessage } from '@/components/TextLimitMessage';
 import { TIMELINE_TYPES } from '@/lib/timeline';
 import { useMessages } from '@/i18n/language';
+import { PORTION_STEP, PORTIONS_MAX } from '../../../server/shared/feeding-limit';
 import { isTextTooLong, SHORT_TEXT_MAX_LENGTH } from '../../../server/shared/text-limit';
 
 export function FeedingEdit() {
@@ -53,13 +54,12 @@ function FeedingEditForm({ record }: { record: GetApiV1CatCareCatsCatIdFeedingRe
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const { common, feeding: t } = useMessages();
-  const [food, setFood] = useState<(typeof FOODS)[number]>(record.food);
+  const [food, setFood] = useState<FeedingAmount['food']>(record.food);
   const [foodOther, setFoodOther] = useState(record.foodOther ?? '');
-  const [typedGrams, setTypedGrams] = useState(String(record.grams ?? ''));
+  const [grams, setGrams] = useState(String(record.grams ?? ''));
   const [portions, setPortions] = useState(record.portions ?? 1);
   const [notes, setNotes] = useState(record.notes ?? '');
   const [recordedAt, setRecordedAt] = useState(() => toDateTimeLocalValue(record.recordedAt));
-  const grams = typedGrams;
   const issue = findFeedingIssue({ food, foodOther, grams, recordedAt });
   const mutation = usePatchApiV1CatCareCatsCatIdFeedingRecordsId({
     mutation: {
@@ -82,9 +82,6 @@ function FeedingEditForm({ record }: { record: GetApiV1CatCareCatsCatIdFeedingRe
         notes: notes.trim(),
       },
     });
-  const input = 'rounded-lg border border-gray-300 px-3 py-2.5 text-base';
-  const label = 'text-sm font-medium text-gray-700';
-  const step = 'size-12 rounded-full border border-gray-300 bg-white text-xl text-gray-900 disabled:opacity-30';
 
   return (
     <form
@@ -96,63 +93,63 @@ function FeedingEditForm({ record }: { record: GetApiV1CatCareCatsCatIdFeedingRe
       className="flex flex-col gap-6 px-4 py-6"
     >
       <h1 className="text-base font-semibold text-gray-900">{t.editTitle}</h1>
-        <div className="flex flex-col gap-1.5">
-          <span className={label}>{t.food}</span>
-          <div className="grid grid-cols-2 gap-2">
-            {FOODS.map((option) => (
-              <button
-                key={option}
-                type="button"
-                aria-pressed={food === option}
-                onClick={() => setFood(option)}
-                className={`flex min-h-20 flex-col items-center justify-center rounded-xl border text-sm font-semibold ${food === option ? 'border-gray-900 bg-gray-900 text-white' : 'border-gray-300 text-gray-700'}`}
-              >
-                <span aria-hidden="true" className="text-2xl">{FOOD_ICONS[option]}</span>
-                {t.foods[option]}
-              </button>
-            ))}
-          </div>
+      <div className="flex flex-col gap-1.5">
+        <span className="text-sm font-medium text-gray-700">{t.food}</span>
+        <div className="grid grid-cols-2 gap-2">
+          {FOODS.map((option) => (
+            <button
+              key={option}
+              type="button"
+              aria-pressed={food === option}
+              onClick={() => setFood(option)}
+              className={`flex min-h-20 flex-col items-center justify-center rounded-xl border text-sm font-semibold ${food === option ? 'border-gray-900 bg-gray-900 text-white' : 'border-gray-300 text-gray-700'}`}
+            >
+              <span aria-hidden="true" className="text-2xl">{FOOD_ICONS[option]}</span>
+              {t.foods[option]}
+            </button>
+          ))}
         </div>
-        {food === 'other' && (
-          <div className="flex flex-col gap-1.5">
-            <label className="flex flex-col gap-1.5">
-              <span className={label}>{t.foodOther}</span>
-              <input value={foodOther} onChange={(e) => setFoodOther(e.target.value)} className={input} />
-            </label>
-            <TextLimitMessage text={foodOther.trim()} short />
-          </div>
-        )}
-        {food === 'dry' && (
+      </div>
+      {food === 'other' && (
+        <div className="flex flex-col gap-1.5">
           <label className="flex flex-col gap-1.5">
-            <span className={label}>{t.grams}</span>
-            <input type="number" inputMode="decimal" step="any" value={grams} onChange={(e) => setTypedGrams(e.target.value)} className={input} />
+            <span className="text-sm font-medium text-gray-700">{t.foodOther}</span>
+            <input value={foodOther} onChange={(e) => setFoodOther(e.target.value)} className="rounded-lg border border-gray-300 px-3 py-2.5 text-base" />
           </label>
-        )}
-        {food && food !== 'dry' && (
-          <div className="flex flex-col gap-1.5">
-            <span className={label}>{t.portions}</span>
-            <div className="flex items-center justify-between rounded-xl bg-gray-100 p-2">
-              <button type="button" aria-label={t.less} disabled={portions <= PORTION_STEP} onClick={() => setPortions(portions - PORTION_STEP)} className={step}>
-                −
-              </button>
-              <output className="text-lg font-semibold text-gray-900">{t.portionCount(portions)}</output>
-              <button type="button" aria-label={t.more} disabled={portions >= PORTIONS_MAX} onClick={() => setPortions(portions + PORTION_STEP)} className={step}>
-                +
-              </button>
-            </div>
-            {hasPortionHint(food) && <span className="text-xs text-gray-500">{t.portionHint}</span>}
+          <TextLimitMessage text={foodOther.trim()} short />
+        </div>
+      )}
+      {food === 'dry' && (
+        <label className="flex flex-col gap-1.5">
+          <span className="text-sm font-medium text-gray-700">{t.grams}</span>
+          <input type="number" inputMode="decimal" step="any" value={grams} onChange={(e) => setGrams(e.target.value)} className="rounded-lg border border-gray-300 px-3 py-2.5 text-base" />
+        </label>
+      )}
+      {food !== 'dry' && (
+        <div className="flex flex-col gap-1.5">
+          <span className="text-sm font-medium text-gray-700">{t.portions}</span>
+          <div className="flex items-center justify-between rounded-xl bg-gray-100 p-2">
+            <button type="button" aria-label={t.less} disabled={portions <= PORTION_STEP} onClick={() => setPortions(portions - PORTION_STEP)} className="size-12 rounded-full border border-gray-300 bg-white text-xl text-gray-900 disabled:opacity-30">
+              −
+            </button>
+            <output className="text-lg font-semibold text-gray-900">{t.portionCount(portions)}</output>
+            <button type="button" aria-label={t.more} disabled={portions >= PORTIONS_MAX} onClick={() => setPortions(portions + PORTION_STEP)} className="size-12 rounded-full border border-gray-300 bg-white text-xl text-gray-900 disabled:opacity-30">
+              +
+            </button>
           </div>
-        )}
-        <label className="flex flex-col gap-1.5">
-          <span className={label}>{common.time}</span>
-          <input type="datetime-local" value={recordedAt} onChange={(e) => setRecordedAt(e.target.value)} className={input} />
-        </label>
-        <label className="flex flex-col gap-1.5">
-          <span className={label}>{common.notes}</span>
-          <textarea rows={3} value={notes} onChange={(e) => setNotes(e.target.value)} className={input} />
-          <TextLimitMessage text={notes} />
-        </label>
-        {issue && <p className="text-sm text-gray-500">{t[issue]}</p>}
+          {hasPortionHint(food) && <span className="text-xs text-gray-500">{t.portionHint}</span>}
+        </div>
+      )}
+      <label className="flex flex-col gap-1.5">
+        <span className="text-sm font-medium text-gray-700">{common.time}</span>
+        <input type="datetime-local" value={recordedAt} onChange={(e) => setRecordedAt(e.target.value)} className="rounded-lg border border-gray-300 px-3 py-2.5 text-base" />
+      </label>
+      <label className="flex flex-col gap-1.5">
+        <span className="text-sm font-medium text-gray-700">{common.notes}</span>
+        <textarea rows={3} value={notes} onChange={(e) => setNotes(e.target.value)} className="rounded-lg border border-gray-300 px-3 py-2.5 text-base" />
+        <TextLimitMessage text={notes} />
+      </label>
+      {issue && <p className="text-sm text-gray-500">{t[issue]}</p>}
       {mutation.isError && (
         <div className="flex items-center justify-between">
           <p className="text-sm font-medium text-red-600">{t.saveFailed}</p>

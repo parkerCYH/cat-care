@@ -46,6 +46,10 @@ test("餵食:從首頁按「餵食」到存好,回首頁看得到那一筆", asy
     await actor.click(food("dry"));
     expect(grams().value).toBe("");
     expect(screen.getByText(feeding.requiredGrams)).toBeTruthy();
+    await actor.type(grams(), "10001");
+    expect(screen.getByText(feeding.gramsTooLarge)).toBeTruthy();
+    expect(button(common.save).disabled).toBe(true);
+    await actor.clear(grams());
     await actor.type(grams(), "10");
     await actor.click(button(common.save));
 
